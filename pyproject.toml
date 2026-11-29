@@ -22,7 +22,7 @@ revisionist = "revisionist.cli:app"
 
 [dependency-groups]
 dev = [
-    "pytest>=8.3",
+    "pytest>=9.2.0",
     "hypothesis>=6.120",
     "ruff>=0.9",
     "mypy>=1.14",

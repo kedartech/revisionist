@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-postgres = ["psycopg[binary]>=3.2"]
+postgres = ["psycopg[binary]>=3.3.9"]
 discord = ["discord.py>=2.7"]
 seal = ["cryptography>=43"]
 
@@ -28,7 +28,7 @@ dev = [
     "mypy>=1.14",
     "pytest-cov>=6.0",
     "types-pyyaml>=6.0",
-    "psycopg[binary]>=3.2",
+    "psycopg[binary]>=3.3.9",
     "discord.py>=2.7",
     "cryptography>=43",
 ]

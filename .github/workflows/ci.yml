@@ -34,7 +34,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v7
       - run: uv python install 3.12
       - run: uv lock --check
       - run: uv sync --frozen
@@ -60,7 +60,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v7
       - run: uv python install 3.12
       - name: Export the locked dependencies
         run: |
@@ -115,7 +115,7 @@ jobs:
       REVISIONIST_REQUIRE_PG: "1"
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v7
       - run: uv python install 3.12
       - name: Install the Postgres 16 client
         run: bash scripts/ci_pg_client.sh
@@ -160,7 +160,7 @@ jobs:
       SMOKE_OUT: /tmp/smoke
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v7
       - run: uv python install 3.12
       - run: uv sync --frozen
       - name: Create and migrate the database
@@ -234,7 +234,7 @@ jobs:
       REVISIONIST_REQUIRE_PG: "1"
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v7
       - run: uv python install 3.12
       - name: Install the Postgres 16 client
         run: bash scripts/ci_pg_client.sh

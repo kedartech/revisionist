@@ -9,7 +9,7 @@
     "lint": "eslint js test"
   },
   "devDependencies": {
-    "@eslint/js": "^9.13.0",
+    "@eslint/js": "^10.0.1",
     "eslint": "^9.13.0",
     "globals": "^15.11.0"
   }

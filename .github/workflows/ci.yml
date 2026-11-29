@@ -15,7 +15,7 @@ jobs:
       web: ${{ steps.decide.outputs.web }}
     steps:
       # A pull request checks out its merge commit; its first parent is the base.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 2
       - name: Decide whether the Python tests and the browser test run
@@ -33,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v5
       - run: uv python install 3.12
       - run: uv lock --check
@@ -46,7 +46,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Run node tests
         run: node --test test/*.test.js
         working-directory: web
@@ -59,7 +59,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v5
       - run: uv python install 3.12
       - name: Export the locked dependencies
@@ -114,7 +114,7 @@ jobs:
       # Postgres tests fail rather than skip when the database is missing.
       REVISIONIST_REQUIRE_PG: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v5
       - run: uv python install 3.12
       - name: Install the Postgres 16 client
@@ -159,7 +159,7 @@ jobs:
       REVISIONIST_BRIEFINGS_DIR: /tmp/briefings
       SMOKE_OUT: /tmp/smoke
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v5
       - run: uv python install 3.12
       - run: uv sync --frozen
@@ -233,7 +233,7 @@ jobs:
       REVISIONIST_TEST_PG_ADMIN_DSN: postgresql://postgres:postgres@localhost:5432/postgres
       REVISIONIST_REQUIRE_PG: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v5
       - run: uv python install 3.12
       - name: Install the Postgres 16 client
@@ -248,7 +248,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check every job passed or was skipped on purpose
         env:
           RESULT_CHANGES: ${{ needs.changes.result }}

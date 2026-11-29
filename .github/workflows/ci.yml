@@ -205,7 +205,7 @@ jobs:
           done
       - name: Keep the screenshots and the server log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: browser-smoke
           path: /tmp/smoke

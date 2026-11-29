@@ -6,7 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
 dependencies = [
-    "pydantic>=2.10",
+    "pydantic>=2.14.4",
     "python-ulid>=3.0",
     "pyyaml>=6.0",
     "typer>=0.15",

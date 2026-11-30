@@ -68,6 +68,7 @@ from revisionist.core.realism import (
     opponents,
     posts,
     process,
+    territory,
 )
 from revisionist.core.realism.advance import Wake, next_wake
 from revisionist.core.realism.agenda import Ask
@@ -1113,10 +1114,19 @@ def _fits(spec: ParamSpec, raw: str) -> ParamValue:
 
 
 def _place(state: State, spec: ParamSpec, raw: str) -> str:
-    """A destination: one of the form's own choices, or any place with a position."""
-    if raw in spec.choices or place_named(state, raw) is not None:
+    """A destination: one of the form's own choices, any place with a position, or with
+    territories on, any area of the board."""
+    if raw in spec.choices or place_named(state, raw) is not None or _board_area(state, raw):
         return raw
     raise ValueError(f"{spec.name}: {raw!r} is not a place on the map")
+
+
+def _board_area(state: State, key: str) -> bool:
+    """Whether ``key`` names a territory or sea zone of the board, with ``territories`` on."""
+    if not territory.on(state):
+        return False
+    assert state.map is not None
+    return key in {t.key for t in state.map.territories} | {z.key for z in state.map.sea_zones}
 
 
 def _force(state: State, spec: ParamSpec, raw: str) -> str:

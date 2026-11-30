@@ -8,7 +8,7 @@
 import { h, svg } from '../dom.js';
 import { worldDate } from '../rules.js';
 import { boxOf, holderRelation, territoryProjection } from '../realism-rules.js';
-import { DONE_HINT, dayKey, dayWords, itemHeading } from './realism-wake.js';
+import { dayKey, dayWords, itemHeading } from './realism-wake.js';
 import { floorMeasures, promisesMade } from './realism-home.js';
 import { ANYWAY, anywayChoice, askLines, heldLines, incidentLines, lockTag, outcomeWords, verdictWord } from './realism-locks.js';
 import { WAY_WORDS, officeQuestions } from './realism-office.js';
@@ -259,9 +259,9 @@ const rowId = (kind, key) => `rl-need-d-${kind}-${String(key).replace(/[^\w-]/g,
 
 /**
  * One row of the list: a button with the kind's mark, the title and the due words, which opens in
- * place to `detail` (the nodes under it); `onKeydown` listens on the opened part.
+ * place to `detail` (the nodes under it), and `act` beside it; `onKeydown` listens on the opened part.
  */
-function needRow({ kind, key, what, due, urgent: hot = false, detail, onKeydown = null }) {
+function needRow({ kind, key, what, due, urgent: hot = false, detail, act = null, onKeydown = null }) {
   const id = rowId(kind, key);
   const open = openRows.has(`${kind}:${key}`);
   const body = h('div', { class: 'rl-need-detail', id, hidden: open ? null : true, onkeydown: onKeydown }, detail);
@@ -277,7 +277,8 @@ function needRow({ kind, key, what, due, urgent: hot = false, detail, onKeydown 
   kindMark(kind),
   h('span', { class: 'rl-need-what' }, what),
   due ? h('span', { class: 'rl-need-due' }, due) : null);
-  return h('li', { class: `rl-need${hot ? ' urgent' : ''}`, 'data-kind': kind, 'data-need': key }, head, body);
+  return h('li', { class: `rl-need${hot ? ' urgent' : ''}`, 'data-kind': kind, 'data-need': key },
+    act ? h('div', { class: 'rl-need-line' }, head, act) : head, body);
 }
 
 /** A held order's third choice in its row: the server's price, and Send it anyway with its confirm step. */
@@ -300,14 +301,14 @@ function firstRow(first) {
 }
 
 /**
- * The list: its heading with one badge, the come-back line (`comeBack`), the first-day card as its
- * first row (`first`: the card's words with `onDismiss`), a row per matter (its kind's mark, what
- * it is and by when, opening in place to who it is from and one action button calling
- * `onAction(line)`), the empty line, and Done at its foot. With `top` set, only that many lines
+ * The list: its heading with one badge, the first-day card as its first row (`first`: the card's
+ * words with `onDismiss`), a row per matter (its kind's mark, what it is and by when, opening in
+ * place to who it is from, with its action beside it as a short link calling `onAction(line)`),
+ * the empty line, and Done at its foot. With `top` set, only that many lines
  * show and the rest sit behind "More". From 1024 px it is a rail beside the map; below that it is
  * a half sheet, shown while `open`, which Escape or Close shuts through `onClose`.
  */
-export function needsList(rv, lines, { open = false, onAction, onDone, onClose, top = null, comeBack = null, first = null } = {}) {
+export function needsList(rv, lines, { open = false, onAction, onDone, onClose, top = null, first = null } = {}) {
   const today = rv.clock?.world_date;
   const line = (l) => needRow({
     kind: l.kind, key: l.key, what: l.what, due: dueWords(l), urgent: urgent(l, today),
@@ -316,16 +317,16 @@ export function needsList(rv, lines, { open = false, onAction, onDone, onClose, 
       l.lock ? h('p', { class: 'rl-need-lock' }, lockTag(l.lock), l.status ? h('span', { class: `rl-need-status${l.status === 'Asked' ? ' asked' : ''}` }, l.status) : null) : null,
       l.from ? h('p', { class: 'rl-need-from' }, `From ${l.from}`) : null,
       l.outcome ? h('p', { class: 'rl-need-outcome' }, l.outcome) : null,
-      l.action ? h('button', {
-        type: 'button', class: 'rl-btn rl-need-act', 'data-need': l.key, 'aria-label': `${l.action.word}: ${l.what}`,
-        onclick: () => onAction?.(l),
-      }, l.action.word) : null,
       l.answers?.length ? h('div', { class: 'rl-lock-acts rl-need-answers', role: 'group', 'aria-label': `Answer: ${l.what}` },
         l.answers.map((a) => h('button', {
           type: 'button', class: 'rl-btn rl-need-answer', 'aria-label': `${a.word}: ${l.what}`, onclick: () => onAction?.({ ...l, action: a }),
         }, a.word))) : null,
       l.anyway ? anywayRow(l, onAction) : null,
     ],
+    act: l.action ? h('button', {
+      type: 'button', class: 'rl-need-act rl-need-link', 'data-need': l.key, 'aria-label': `${l.action.word}: ${l.what}`,
+      onclick: () => onAction?.(l),
+    }, l.action.word) : null,
   });
   const shown = top === null ? lines : lines.slice(0, top);
   const rest = top === null ? [] : lines.slice(top);
@@ -338,7 +339,6 @@ export function needsList(rv, lines, { open = false, onAction, onDone, onClose, 
     h('h2', { id: 'rl-needs-h', tabindex: '-1' }, NEEDS_TITLE, lines.length ? [' ', badge(lines.length)] : null),
     h('span', { class: 'rl-needs-order' }, 'By due day'),
     h('button', { type: 'button', class: 'rl-btn rl-needs-close', onclick: () => onClose?.() }, 'Close')),
-  comeBack ? h('p', { class: 'rl-comeback' }, comeBack) : null,
   rows.length ? h('ul', { class: 'rl-needs-lines', role: 'list' }, rows) : null,
   // a seat with no post never opens on an empty list: it is shown what it can still do
   lines.length ? null : rv.posts && !rv.posts.post ? postRoom(rv.posts.room) : h('p', { class: 'rl-needs-none' }, NEEDS_NONE),
@@ -347,9 +347,7 @@ export function needsList(rv, lines, { open = false, onAction, onDone, onClose, 
       h('summary', {}, `${MORE} (${rest.length})`),
       h('ul', { class: 'rl-needs-lines', role: 'list' }, rest.map(line)))
     : null,
-  h('div', { class: 'rl-needs-done' },
-    h('p', { class: 'hint' }, `Press Done for today when you have answered what you want to. ${DONE_HINT}`),
-    doneControl(rv.wake, onDone, 'rl-needs-commit')));
+  h('div', { class: 'rl-needs-done' }, doneControl(rv.wake, onDone, 'rl-needs-commit')));
 }
 
 /** The sheets a seat's list points at: sheet key -> how many of its lines open that sheet. */

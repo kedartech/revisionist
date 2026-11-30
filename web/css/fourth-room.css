@@ -1,3 +1,34 @@
 .rl-field-label { font: 600 13px/1.3 var(--font-chrome); }
 .rl-fixed-box { min-width: 0; }
 .rl-fixed { display: block; min-width: 0; padding: var(--space-2); background: var(--field); color: var(--fg-strong); border: 1px solid var(--field-border); border-radius: var(--radius); font: 14px/1.4 var(--font-chrome); overflow-wrap: anywhere; }
+
+/* The room bar's identity chip (realism-room.js identityChip): the flag, then the name over the
+   office in the bar's 44 px; below 1280 px the flag and the surname. */
+.rl-roombar .rl-chip { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; max-width: 18rem; min-height: 44px; max-height: 44px; padding: 0 var(--space-2); background: transparent; border: 1px solid var(--chrome-rule); border-radius: var(--radius); color: var(--chrome-fg); text-align: left; cursor: pointer; overflow: hidden; }
+.rl-roombar .rl-chip:hover { border-color: var(--chrome-field-border); }
+.rl-roombar .rl-chip:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.rl-roombar .rl-chip .flag { flex: none; }
+.rl-chip-words { display: grid; min-width: 0; }
+.rl-chip-name { font: 600 13px/1.2 var(--font-chrome); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rl-chip-office { font: 11px/1.2 var(--font-chrome); color: var(--chrome-fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rl-chip-short { display: none; }
+@media (max-width: 1279px) {
+  .rl-roombar .rl-chip { max-width: 9rem; padding: 0 var(--space-1); }
+  .rl-chip-name, .rl-chip-office { display: none; }
+  .rl-chip-short { display: inline; font: 600 13px/1.2 var(--font-chrome); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 767px) {
+  .rl-roombar .rl-chip { order: -1; border: 0; }
+}
+
+/* A line of What needs you: the row, and its action beside it as a short link. */
+.rl-need-line { display: flex; align-items: flex-start; }
+.rl-need-line > .rl-need-row { flex: 1 1 0; min-width: 0; }
+.rl-need-act.rl-need-link { flex: none; align-self: center; min-height: 44px; margin-right: var(--space-2); padding: 0 var(--space-2); background: transparent; border: 0; color: var(--accent); font: 600 13px/1.2 var(--font-chrome); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+
+/* Beginner's quiet parts: drawn in their group, quieter until a line is in them. */
+.rl-parts .rl-part.rl-part-quiet { color: var(--fg-muted); border-style: dashed; }
+
+/* The Game menu's named groups of commands. */
+.rl-menu-cmds { display: grid; gap: var(--space-2); }
+.rl-menu-cmds .row { flex-wrap: wrap; }

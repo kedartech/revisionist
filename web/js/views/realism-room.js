@@ -3,9 +3,9 @@
 // written or signed, the standard forms and the commit; the seat's orders on the right.
 // Board, the view it opens on: the Theatre or the Court beside the selected piece and the
 // order form. The messenger floats over either. The header's two names open the setting and
-// the character dossiers. The map-first room has no header: one bar holds the day, the aims,
-// the four groups' tabs, the chat button, Done and the game menu, and the menu holds the two
-// names. Built from
+// the character dossiers. The map-first room has no header: one bar holds the seat's identity
+// chip (which opens the character dossier), the day, the aims, the four groups' tabs, the chat
+// button, Done and the game menu, and the menu holds the game's name. Built from
 // view.realism (realism_api.py).
 
 import { api } from '../api.js';
@@ -14,6 +14,7 @@ import { afterLayout, reducedMotion } from '../motion.js';
 import { STEP_ACTIONS, entityChoices } from '../realism-rules.js';
 import { worldDate } from '../rules.js';
 import { browserStorage } from '../theme.js';
+import { flagBadge } from '../flags.js';
 import { briefBlock, directiveForm, paceHeader } from './realism.js';
 import { battleAt, battleSheet, battleTitle } from './realism-battle.js';
 import { boardView, piecePanel, viewSwitch, withBoard } from './realism-board.js';
@@ -310,24 +311,10 @@ function handoverSection({ api, run }) {
 }
 
 /**
- * The menu's quiet route to every sheet on Beginner: each group by name with one button per
- * part, `groups` as `[{ label, parts: [[key, label]] }]`; `onOpen(key)` on a press.
- */
-export function allSheetsList(groups, onOpen) {
-  return h('div', { class: 'rl-allsheets', role: 'group', 'aria-labelledby': 'rl-allsheets-h' },
-    h('h3', { id: 'rl-allsheets-h' }, 'All sheets'),
-    groups.map((g) => h('div', { class: 'rl-allsheets-group', role: 'group', 'aria-label': g.label },
-      h('h4', {}, g.label),
-      h('div', { class: 'row' }, g.parts.map(([key, label]) => h('button', {
-        type: 'button', class: 'ghost', 'data-sheet': key, 'aria-label': `${g.label}: ${label}`, onclick: () => onOpen(key),
-      }, label))))));
-}
-
-/**
  * The game menu: pause, resume and end for the host; how to start another game. `extra(close)`,
  * when given, answers nodes drawn under the game's name (the map-first room's names, wake and account).
  */
-export function gameMenu(game, ctx, work, onLayout = null, allSheets = null, extra = null) {
+export function gameMenu(game, ctx, work, onLayout = null, extra = null) {
   const out = h('div', { class: 'outcome', role: 'status', 'aria-live': 'polite' });
   const dialog = h('dialog', { class: 'sheet rl-menu', 'aria-labelledby': 'rl-menu-h' });
   const close = () => dialog.close();
@@ -418,7 +405,6 @@ export function gameMenu(game, ctx, work, onLayout = null, allSheets = null, ext
     host,
     notices.nodes,
     onLayout ? layoutChoice((key) => { close(); onLayout(key); }) : null,
-    allSheets ? allSheetsList(allSheets.sheets, (key) => { close(); allSheets.onOpen(key); }) : null,
     h('h3', {}, 'A new game'),
     h('p', { class: 'hint' }, game.host
       ? 'You play one game at a time. End this one, and you can start another straight away.'
@@ -1335,7 +1321,7 @@ export function realismRoom(ctx) {
   function sheetBody(name) {
     if (name === 'papers') return papers();
     // what waits on the seat is in the list; its matters open their own sheet
-    if (name === 'orders') return [ideasSlot, sentPart(), commitPanel(rv.wake, { act })];
+    if (name === 'orders') return [sentPart(), commitPanel(rv.wake, { act })];
     if (name === 'matter') {
       const found = matterOf(rv, ui.matter);
       if (!found) return null;
@@ -1348,7 +1334,7 @@ export function realismRoom(ctx) {
       const forms = standardForms(rv.desk, { onSubmit: fileLever, entities: entityChoices(rv.desk), check: sendCheck(), onAsk: fileAndAsk, onAnyway: fileAndSend });
       if (forms) forms.open = true;
       const find = formSearch(withCostStrips(forms, rv.desk?.levers, rv.court), rv.desk?.levers, ui.formQuery, (q) => { ui.formQuery = q; });
-      return [h('p', { class: 'hint rl-write-hint' }, WRITE_HINT), writeBlock(), find, stylePicker(rv.style, { act })];
+      return [h('p', { class: 'hint rl-write-hint' }, WRITE_HINT), writeBlock(), ideasSlot, find, stylePicker(rv.style, { act })];
     }
     if (name === 'messages') {
       const panel = dock().querySelector('.rl-msgr-panel');
@@ -1431,11 +1417,17 @@ export function realismRoom(ctx) {
   /** Whether part `key` has a body in this game: Nations and Standing need a nation to list, Home and Diplomacy their blocks. */
   const hasPart = (key) => (key === 'nations' ? nationRows(rv).length > 0 : key === 'home' ? Boolean(rv.home)
     : key === 'diplomacy' ? hasDiplomacy(rv) : key === 'standing' ? nationRows(rv).length > 0 : true);
-  /** Every part the room has, by group, for the menu's quiet route on Beginner. */
-  const everyPart = () => GROUPS.map((g) => ({ ...g, parts: g.parts.filter(([key]) => hasPart(key)) })).filter((g) => g.parts.length);
-  /** The parts drawn in their groups: on Beginner a quiet part only while a line is in it or it is open. */
-  const drawnParts = (open, marks) => GROUPS.flatMap((g) => g.parts.map(([key]) => key))
-    .filter((key) => hasPart(key) && (!beginner() || !QUIET.includes(key) || marks[key] || key === open));
+  /** Every part the room draws in its group: on Beginner a quiet part is drawn too, dimmed by `quietParts`. */
+  const drawnParts = () => GROUPS.flatMap((g) => g.parts.map(([key]) => key)).filter(hasPart);
+  /** The quiet parts Beginner dims: none of their lines is in the list and none is open. */
+  const quietParts = (open, marks) => (beginner() ? QUIET.filter((key) => hasPart(key) && !marks[key] && key !== open) : []);
+  /** A group's part tabs with its quiet parts dimmed: still a press away, drawn quieter. */
+  const dimQuiet = (tabs, quiet) => {
+    for (const b of tabs?.querySelectorAll('button[data-sheet]') ?? []) {
+      if (quiet.includes(b.getAttribute('data-sheet'))) b.classList.add('rl-part-quiet');
+    }
+    return tabs;
+  };
 
   /** The Nations part: the nations as a bar chart, with a card each; null with neither an economy nor a home block. */
   function nationsBody() {
@@ -1599,8 +1591,28 @@ export function realismRoom(ctx) {
     return words && { ...words, onDismiss: dismissFirstWake };
   }
 
+  /**
+   * The bar's identity chip, at its left: the seat's flag, name and office (on a phone the flag
+   * and surname, css/fourth-room.css); it opens the seat's dossier. Null for a seat with no name.
+   */
+  function identityChip(dossier) {
+    if (!seatName) return null;
+    const own = nationRows(rv).find((r) => r.nation?.relation === 'own')?.nation ?? null;
+    const office = rv.desk?.office ?? null;
+    return h('button', {
+      type: 'button', class: 'rl-chip', 'aria-haspopup': 'dialog',
+      'aria-label': `${seatName}${office ? `, ${office}` : ''}: open the dossier`,
+      onclick: () => { if (work.idle()) dossier?.showModal(); },
+    },
+    flagBadge({ world: rv.world_key, key: own ? rv.nation_keys?.[own.key] ?? null : null, name: own?.name ?? seatName, relation: 'own' }, { height: 20 }),
+    h('span', { class: 'rl-chip-words' },
+      h('span', { class: 'rl-chip-name' }, seatName),
+      h('span', { class: 'rl-chip-short', 'aria-hidden': 'true' }, seatName.split(' ').at(-1)),
+      office ? h('span', { class: 'rl-chip-office' }, office) : null));
+  }
+
   /** The map-first room: one bar, the map filling the rest with the status line over its foot, and the open sheet over it. */
-  function mapFirstRoom({ menuBtn, status }) {
+  function mapFirstRoom({ menuBtn, status, character }) {
     let name = openSheetOf(ui);
     const board = shownBoard(name);
     const map = board === 'map' ? theatreBoard(rv, ui, { pick, act: boardAct, open, onCapital: openCapitalLine, hooks: { overlay: true, onFull: setFull } }) : null;
@@ -1635,16 +1647,16 @@ export function realismRoom(ctx) {
     const lines = needLines(rv);
     const marks = Object.fromEntries(QUIET.map((key) => [key, sheetMarks(lines)[key] ?? 0]));
     const counts = beginner() ? { ...sheetCounts(), ...marks } : sheetCounts();
-    const shown = drawnParts(name, marks);
+    const shown = drawnParts();
+    const quiet = quietParts(name, marks);
     // the list is its own sheet on a phone, and a rail beside the map from 1024 px
     const sheet = name && name !== 'needs'
-      ? overSheet({ name, title, piece, body: piece ? pieceBody(forms) : sheetBody(name), onClose: closeOver, parts: partTabs(name, counts, pickPart, shown) })
+      ? overSheet({ name, title, piece, body: piece ? pieceBody(forms) : sheetBody(name), onClose: closeOver, parts: dimQuiet(partTabs(name, counts, pickPart, shown), quiet) })
       : null;
     if (sheet) restoreForms(sheet, ui.sheetForms);
     const done = () => act(commitBusy(rv.wake), 'commit', {});
     const listed = needsList(rv, lines, {
-      open: name === 'needs', onAction: needAction, onDone: done, onClose: closeOver, top: beginner() ? 1 : null,
-      comeBack: comeBackLine(rv), first: firstWake(),
+      open: name === 'needs', onAction: needAction, onDone: done, onClose: closeOver, top: beginner() ? 1 : null, first: firstWake(),
     });
     const tabs = [groupTabs(name, counts, (key) => toggleGroup(key, shown), shown), chatButton(name === 'messages', chatUnread(), toggleChat)];
     const aims = aimMarks(rv.stakes?.aims, { open: name === 'aims', onOpen: toggleAims });
@@ -1652,7 +1664,10 @@ export function realismRoom(ctx) {
     const at = season ? ` rl-tl-on${ui.timeline ? ' rl-tl-open' : ''}` : '';
     const section = lightTogether(h('section', { class: `rl-mapfirst-map${at}`, 'aria-label': board === 'capital' ? 'The Capital' : 'The map', 'data-board': board }, drawn, season, status));
     if (season && ui.timeline) afterLayout(() => fitStrip(section));
-    return [roomBar(rv, { tabs, menu: menuBtn, aims, act }),
+    const bar = roomBar(rv, { tabs, menu: menuBtn, aims, act });
+    const chip = identityChip(character);
+    if (chip) bar.prepend(chip);
+    return [bar,
       h('main', { class: `rl-mapfirst${sheet ? ' sheeted' : ''}`, 'aria-label': 'Map' },
         listed, section, sheet),
       needsBar(rv, lines, { open: name === 'needs', onToggle: toggleNeeds, onDone: done })];
@@ -1673,20 +1688,45 @@ export function realismRoom(ctx) {
     return h('div', { class: 'rl-menu-board' }, boardSwitch(shownBoard(openSheetOf(ui)), pick));
   }
 
-  /** The map-first room's game menu adds what the page header holds in today's room. */
-  const menuExtra = ({ character, setting, bug }) => (close) => h('section', { class: 'rl-menu-game', 'aria-labelledby': 'rl-menu-game-h' },
-    h('h3', { id: 'rl-menu-game-h' }, 'This game'),
-    menuBoard(close),
-    h('div', { class: 'row' },
-      h('button', { type: 'button', class: 'ghost', 'aria-haspopup': 'dialog', 'aria-label': `${game.name}: open the setting`, onclick: () => { close(); setting?.showModal(); } }, game.name),
-      seatName ? h('button', { type: 'button', class: 'ghost', 'aria-haspopup': 'dialog', 'aria-label': `${seatName}: open the dossier`, onclick: () => { close(); character?.showModal(); } }, seatName) : null),
-    rv.desk?.office ? h('p', { class: 'hint' }, [rv.desk.office, rv.desk.principals?.length ? `answers to ${rv.desk.principals.join(', ')}` : null].filter(Boolean).join(', ')) : null,
-    wakeHeader(rv.wake, { act }),
-    paceHeader(rv.clock),
-    h('p', { class: 'hint' }, `Signed in as ${me.account.handle}`),
-    h('div', { class: 'row' },
-      h('button', { type: 'button', class: 'ghost', 'aria-haspopup': 'dialog', onclick: () => { close(); bug.showModal(); } }, icon('bug', 14), 'Report'),
-      h('button', { type: 'button', class: 'ghost', onclick: () => { close(); ctx.signOut?.(); } }, icon('out', 14), 'Sign out')));
+  /** Whether the map is drawn as its list (the map's own Show as toggle, or the menu's copy of it). */
+  const listShown = () => ui.theatre?.mode === 'list';
+
+  /** The menu's copy of the map's Show as toggle: the map as its list, or back; the keyboard goes back to the Game button. */
+  function menuList(close) {
+    if (!rv.map) return null;
+    const on = listShown();
+    return h('button', {
+      type: 'button', class: 'ghost rl-menu-list', 'aria-pressed': String(on),
+      onclick: () => {
+        close();
+        ui.theatre = { ...(ui.theatre ?? { mode: 'map', scope: 'reports' }), mode: on ? 'map' : 'list' };
+        ui.mapBoard = 'map';
+        if (openSheetOf(ui)) closeSheet(ui);
+        rerender();
+        root.querySelector('.rl-menu-btn')?.focus();
+      },
+    }, 'Show map as list');
+  }
+
+  /** One named group of the menu's commands. */
+  const cmds = (label, cls, ...nodes) => h('section', { class: `rl-menu-cmds ${cls}`, role: 'group', 'aria-label': label },
+    h('h3', {}, label), ...nodes);
+
+  /** The map-first room's game menu adds what the page header holds in today's room, in three named groups. */
+  const menuExtra = ({ setting, bug }) => (close) => [
+    cmds('This game', 'rl-menu-game',
+      h('div', { class: 'row' },
+        h('button', { type: 'button', class: 'ghost', 'aria-haspopup': 'dialog', 'aria-label': `${game.name}: open the setting`, onclick: () => { close(); setting?.showModal(); } }, game.name)),
+      rv.desk?.office ? h('p', { class: 'hint' }, [rv.desk.office, rv.desk.principals?.length ? `answers to ${rv.desk.principals.join(', ')}` : null].filter(Boolean).join(', ')) : null,
+      wakeHeader(rv.wake, { act }),
+      paceHeader(rv.clock)),
+    cmds('The map', 'rl-menu-map', menuBoard(close), h('div', { class: 'row' }, menuList(close))),
+    cmds('Your account', 'rl-menu-account',
+      h('p', { class: 'hint' }, `Signed in as ${me.account.handle}`),
+      h('div', { class: 'row' },
+        h('button', { type: 'button', class: 'ghost', 'aria-haspopup': 'dialog', onclick: () => { close(); bug.showModal(); } }, icon('bug', 14), 'Report'),
+        h('button', { type: 'button', class: 'ghost', onclick: () => { close(); ctx.signOut?.(); } }, icon('out', 14), 'Sign out'))),
+  ];
 
   function build() {
     root.classList.toggle('rl-layout-map', mapFirst()); // c-sheets.css trims the header on a phone
@@ -1699,13 +1739,12 @@ export function realismRoom(ctx) {
       setRoomLayout(next);
       rerender();
       root.querySelector('.rl-menu-btn')?.focus();
-    }, beginner() ? { sheets: everyPart(), onOpen: (key) => { openSheet(ui, key); rerender(); } } : null,
-    mapFirst() ? menuExtra({ character, setting, bug }) : null);
+    }, mapFirst() ? menuExtra({ setting, bug }) : null);
     pending = opening ?? happened;
     status = h('div', { class: 'rl-status', role: 'status', 'aria-live': 'polite' });
     showStatus();
     const dialogs = [menu, character, setting, bug, happened, opening, missedDialog(), playingDialog()];
-    if (mapFirst()) return [...mapFirstRoom({ menuBtn, status }), ...dialogs].filter(Boolean);
+    if (mapFirst()) return [...mapFirstRoom({ menuBtn, status, character }), ...dialogs].filter(Boolean);
     const extra = [
       h('span', { class: 'divider', 'aria-hidden': 'true' }),
       h('div', { class: 'stack rl-clock' }, paceHeader(rv.clock)),

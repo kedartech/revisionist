@@ -1,8 +1,8 @@
 // Beginner shows less (BGN), one test or more per plan rule: 1. on Beginner the map-first room shows
 // the board, the seat's three aims (the bar's marks) and one next step, the top line of "What needs you"; 2. the Court,
 // Home and Diplomacy parts carry a mark when something in them is a line in the list, and with
-// nothing waiting leave their groups and stay reachable by the game menu's "All sheets", which
-// lists the groups and their parts (SHG), so every proactive composer opens in a quiet wake; 3. the economy's components and the odds table's rows sit behind "More"; 4. the
+// nothing waiting stay in their groups as dimmed tabs (the game menu has no "All sheets"), so
+// every proactive composer opens in a quiet wake; 3. the economy's components and the odds table's rows sit behind "More"; 4. the
 // first-wake card's words match the new room. Keeps: no style sees more or better odds, so what
 // Beginner folds away still opens. Mutants: a sheet unreachable on Beginner; the court marked with
 // nothing in it.
@@ -69,16 +69,21 @@ const tabKeys = (root) => groupTabs(root).flatMap((g) => {
 });
 /** Part `key`'s tab in its group's sheet, opened for it, or undefined when the part is left out. */
 const tabOf = (root, key) => {
-  const group = { court: 'people', home: 'world', diplomacy: 'world' }[key];
+  const group = { people: 'people', court: 'people', nations: 'world', standing: 'world', home: 'world', diplomacy: 'world' }[key];
   const g = groupTabs(root).find((b) => b.getAttribute('data-group') === group);
   if (g.getAttribute('aria-expanded') !== 'true') g.click();
   return root.querySelectorAll('.rl-over .rl-parts button').find((b) => b.getAttribute('data-sheet') === key);
 };
 const groupOfTab = (root, group) => groupTabs(root).find((b) => b.getAttribute('data-group') === group);
-const menuKeys = (root) => root.querySelectorAll('.rl-allsheets button').map((b) => b.getAttribute('data-sheet'));
 const openName = (root) => root.querySelectorAll('.rl-over').map((s) => s.getAttribute('data-sheet'));
 const openMenu = (root) => root.querySelector('.rl-menu-btn').click();
-const allSheets = (root, key) => root.querySelectorAll('.rl-allsheets button').find((b) => b.getAttribute('data-sheet') === key);
+/** Whether part `key`'s tab is drawn dimmed in its group's sheet. */
+const dimmed = (root, key) => tabOf(root, key).classList.contains('rl-part-quiet');
+/** Part `key` opened from its tab in its group, from a room with no sheet open. */
+const fromTab = (root, key) => {
+  if (root.querySelector('.rl-over')) root.querySelector('.rl-over .rl-over-close').click();
+  tabOf(root, key).click();
+};
 const waiting = (root) => root.querySelectorAll('.rl-needs .rl-need');
 
 /** Two lines in the list, due on different days. */
@@ -117,11 +122,13 @@ test('Free shows every line, and the same aim marks', () => {
 
 // rule 2: marks, and the quiet route
 
-test('with nothing waiting the Court, Home and Diplomacy leave their groups and carry no mark', () => {
+test('with nothing waiting the Court, Home and Diplomacy stay in their groups dimmed and carry no mark', () => {
   const rv = seat('beginner');
   assert.deepEqual(needLines(rv), []);
   const root = room(rv);
-  assert.deepEqual(tabKeys(root), ['papers', 'press', 'forms', 'orders', 'people', 'nations', 'standing']);
+  assert.deepEqual(tabKeys(root), ['papers', 'press', 'forms', 'orders', 'people', 'court', 'nations', 'standing', 'home', 'diplomacy']);
+  for (const key of ['court', 'home', 'diplomacy']) assert.ok(dimmed(root, key), `${key} is dimmed`);
+  for (const key of ['people', 'nations', 'standing']) assert.ok(!dimmed(root, key), `${key} is not`);
   assert.equal(groupOfTab(root, 'people').querySelectorAll('.rl-tab-count').length, 0);
   assert.equal(groupOfTab(root, 'world').querySelectorAll('.rl-tab-count').length, 0);
 });
@@ -134,8 +141,9 @@ test('a line that opens the Home part or the Diplomacy part puts that part in Wo
   assert.ok(tabOf(root, 'diplomacy'));
   assert.equal(tabOf(root, 'diplomacy').querySelectorAll('.rl-tab-count').length, 1);
   assert.equal(groupOfTab(root, 'world').querySelectorAll('.rl-tab-count').length, 1, 'the group carries the mark');
-  assert.equal(tabOf(root, 'home'), undefined);
-  assert.equal(tabOf(root, 'court'), undefined, 'the court holds nothing and stays off');
+  assert.ok(!dimmed(root, 'diplomacy'), 'a part with a line in it is not dimmed');
+  assert.ok(dimmed(root, 'home'));
+  assert.ok(dimmed(root, 'court'), 'the court holds nothing and stays dimmed');
 });
 
 test('a line in the Court marks the Court; with none, the Court carries no mark on Free either', () => {
@@ -143,54 +151,55 @@ test('a line in the Court marks the Court; with none, the Court carries no mark 
   try {
     const root = room(seat('beginner'));
     assert.equal(tabOf(root, 'court').querySelectorAll('.rl-tab-count').length, 1);
+    assert.ok(!dimmed(root, 'court'));
   } finally { off(); }
-  assert.equal(tabOf(room(seat('beginner')), 'court'), undefined);
+  assert.ok(dimmed(room(seat('beginner')), 'court'));
   assert.equal(tabOf(room(seat('free')), 'court').querySelectorAll('.rl-tab-count').length, 0);
 });
 
-test('every part Free draws is reachable on Beginner: in its group, or All sheets in the game menu', () => {
+test('every part Free draws is reachable on Beginner in its group', () => {
   const free = room(seat('free'));
   const drawn = tabKeys(free);
   assert.deepEqual(drawn, ['papers', 'press', 'forms', 'orders', 'people', 'court', 'nations', 'standing', 'home', 'diplomacy']);
   const root = room(seat('beginner'));
   const reach = new Set(tabKeys(root));
-  openMenu(root);
-  for (const key of menuKeys(root)) reach.add(key);
   for (const key of drawn) assert.ok(reach.has(key), `${key} is reachable on Beginner`);
   for (const key of SHEET_KEYS) assert.ok(reach.has(key), key);
   assert.ok(root.querySelector('.rl-roombar .rl-chat-btn'), 'the messenger, by the chat button');
 });
 
-test('All sheets lists the groups by name, each with its parts', () => {
+test('the groups keep their names and parts on Beginner, and the game menu has no All sheets', () => {
   const root = room(seat('beginner'));
+  assert.deepEqual(groupTabs(root).map((g) => words(g).split(' ')[0]), ['Inbox', 'Orders', 'People', 'World']);
+  const parts = groupTabs(root).map((g) => {
+    g.click();
+    const names = root.querySelectorAll('.rl-over .rl-parts button').map((b) => words(b).replace(/ \d+$/, ''));
+    root.querySelector('.rl-over .rl-over-close').click();
+    return names;
+  });
+  assert.deepEqual(parts, [['Papers', 'Press'], ['Write', 'Sent'], ['Roster', 'Court'], ['Nations', 'Standing', 'Home', 'Diplomacy']]);
   openMenu(root);
-  const groups = root.querySelectorAll('.rl-allsheets .rl-allsheets-group');
-  assert.deepEqual(groups.map((g) => words(g.querySelector('h4'))), ['Inbox', 'Orders', 'People', 'World']);
-  assert.deepEqual(groups.map((g) => g.querySelectorAll('button').map(words)),
-    [['Papers', 'Press'], ['Write', 'Sent'], ['Roster', 'Court'], ['Nations', 'Standing', 'Home', 'Diplomacy']]);
-  assert.equal(allSheets(root, 'forms').getAttribute('aria-label'), 'Orders: Write');
+  assert.equal(root.querySelector('.rl-allsheets'), null);
+  assert.ok(!words(root.querySelector('dialog.rl-menu')).includes('All sheets'));
 });
 
-test('every proactive composer opens from All sheets in a quiet wake with only Done waiting', () => {
+test('every proactive composer opens from its dimmed tab in a quiet wake with only Done waiting', () => {
   const root = room(seat('beginner'));
   assert.deepEqual(needLines(seat('beginner')), []);
   assert.equal(waiting(root).length, 0);
   assert.ok(root.querySelector('.rl-needs-commit'), 'only Done waits');
   // a statement: the Home sheet's Speak opens the writing form
-  openMenu(root);
-  allSheets(root, 'home').click();
+  fromTab(root, 'home');
   assert.deepEqual(openName(root), ['home']);
   assert.ok(buttons(root.querySelector('.rl-over'), 'Speak to the nation').length, 'a statement can be started');
   // an offer and a conference: the Diplomacy sheet
-  openMenu(root);
-  allSheets(root, 'diplomacy').click();
+  fromTab(root, 'diplomacy');
   assert.deepEqual(openName(root), ['diplomacy']);
   const sheet = root.querySelector('.rl-over');
   assert.ok(words(sheet).includes('Call a conference'), 'a conference can be called');
   assert.ok(words(sheet).includes('Offer'), 'an offer can be made');
   // the Court
-  openMenu(root);
-  allSheets(root, 'court').click();
+  fromTab(root, 'court');
   assert.deepEqual(openName(root), ['court']);
 });
 

@@ -584,7 +584,8 @@ def room_top(page: Page, report: dict[str, object]) -> None:
     page.wait_for_timeout(300)
 
 
-# The season on one timeline (STL): a strip at the map's foot, 44 px closed; open, a list over
+# The season on one timeline (STL): a strip at the map's foot, 40 px closed (32 px on a phone);
+# open, a list over
 # at most 40 percent of the map with the map's controls above it; a row opens its item.
 TL_SHARE = 0.40  # [proposed]
 TL_MEASURE = """() => {
@@ -631,8 +632,8 @@ def season_timeline(page: Page, report: dict[str, object]) -> None:
         str(closed),
     )
     check(
-        "closed, the strip is 44 px tall",
-        abs(closed["head"]["height"] - 44) < 1,
+        "closed, the strip is 40 px tall (32 px on a phone)",
+        abs(closed["head"]["height"] - (32 if PHONE else 40)) < 1,
         str(closed["head"]),
     )
     check(
@@ -736,8 +737,8 @@ def groups_walk(page: Page, report: dict[str, object]) -> None:
         sheet_close(page, word)
     report["shg_parts"] = seen
     report["shg_drawn"] = drawn
-    # on Beginner a quiet part (the Court, Home, Diplomacy) is left out of its group while
-    # nothing in it waits; the game menu's All sheets reaches it
+    # on Beginner a quiet part (the Court, Home, Diplomacy) stays in its group, dimmed, while
+    # nothing in it waits, so the walk above reaches it there
     check(
         "every part drawn in the four groups was reached",
         len(seen) == 4 and seen == drawn,
@@ -755,23 +756,38 @@ def groups_walk(page: Page, report: dict[str, object]) -> None:
 
 
 def quiet_parts(page: Page, report: dict[str, object]) -> None:
-    """A part left out of its group on Beginner (the Court, Home, Diplomacy) opens from the game
-    menu's All sheets, which names it by its group."""
+    """A quiet part on Beginner (the Court, Home, Diplomacy) is a dimmed tab in its own group,
+    which opens it; the game menu has no All sheets."""
     opened = []
-    for name in ("People: Court", "World: Home", "World: Diplomacy"):
+    press(page, "button", "Game")
+    menu = page.locator("dialog.rl-menu[open]")
+    menu.wait_for(timeout=10_000)
+    check("the game menu has no All sheets", menu.get_by_text("All sheets").count() == 0)
+    page.keyboard.press("Escape")
+    for group, key, name in (
+        ("People", "court", "Court"),
+        ("World", "home", "Home"),
+        ("World", "diplomacy", "Diplomacy"),
+    ):
         page.wait_for_timeout(300)
-        press(page, "button", "Game")
-        menu = page.locator("dialog.rl-menu[open]")
-        menu.wait_for(timeout=10_000)
-        if menu.get_by_role("button", name=name).count() == 0:
-            page.keyboard.press("Escape")
+        if not check_open(
+            page, press(page, ".rl-roombar .rl-sheettab", group), f"the {group} group"
+        ):
             continue
-        check(f"All sheets opens {name}", press(page, "dialog.rl-menu button", name))
-        over(page).wait_for(timeout=10_000)
+        tab = over(page).locator(f".rl-parts button[data-sheet='{key}']")
+        if tab.count() == 0:
+            sheet_close(page, group)
+            continue
+        quiet = "rl-part-quiet" in (tab.get_attribute("class") or "")
+        report[f"shg_quiet_{key}"] = quiet
+        check(
+            f"{group}: the {name} tab opens {name}", press(page, ".rl-over .rl-parts button", name)
+        )
         page.wait_for_timeout(300)
-        key = over(page).get_attribute("data-sheet") or ""
-        opened.append(key)
-        shoot(page, f"41-shg-{name.split(':')[0].lower()}-{key}")
+        got = over(page).get_attribute("data-sheet") or ""
+        if got == key:
+            opened.append(key)
+        shoot(page, f"41-shg-{group.lower()}-{key}")
         sheet_close(page, name)
     report["shg_quiet_parts"] = opened
 
@@ -2187,14 +2203,16 @@ def over(page: Page) -> Locator:
 
 
 def sheet_open(page: Page, word: str) -> None:
-    """Open a sheet of the room from the Game menu's list of every sheet, which is the quiet
-    route to each on Beginner."""
+    """Open a sheet of the room, named "Group: Part", from its group's tab and then its part's
+    tab, which on Beginner is drawn dimmed while nothing in it waits."""
+    group, part = word.split(": ")
     page.wait_for_timeout(300)
-    press(page, "button", "Game")
-    menu = page.locator("dialog.rl-menu[open]")
-    menu.wait_for(timeout=10_000)
-    check(f"the Game menu lists the {word} sheet", press(page, "dialog.rl-menu button", word))
+    if page.locator(".rl-over").count():
+        sheet_close(page, "open")
+    check(f"the {group} group opens", press(page, ".rl-roombar .rl-sheettab", group))
     over(page).wait_for(timeout=10_000)
+    if (over(page).get_attribute("data-sheet") or "") != part.lower():
+        check(f"the {group} group lists {part}", press(page, ".rl-over .rl-parts button", part))
     page.wait_for_timeout(500)
 
 

@@ -364,9 +364,10 @@ class App:
                     state, log_now, link.seat_id
                 )
                 seat_view["realism"]["setting"] = dossiers.setting(state, log_now)
+                own = state.seats[link.seat_id].embodies
                 seat_view["realism"]["dossier"] = dossiers.for_people(state, log_now).get(
-                    state.seats[link.seat_id].embodies, dossiers.empty_dossier()
-                )
+                    own, dossiers.empty_dossier()
+                ) | {"opening_paragraphs": dossiers.opening_for(state, log_now, own)}
                 now_open = state.wake.number if state.wake and not state.wake.closed else None
                 game["held"] = held_orders.listing(store, link.campaign_id, link.seat_id, now_open)
             out["game"] = game | {"view": seat_view}

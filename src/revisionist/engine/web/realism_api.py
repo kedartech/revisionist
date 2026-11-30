@@ -2680,6 +2680,9 @@ class Dossier(TypedDict):
     """A file name under ``/assets/portraits/``; None: the client draws a monogram."""
     credit: str | None
     """The portrait's author and licence, shown under it."""
+    opening_paragraphs: list[str]
+    """At most three paragraphs: the shared opening, then two for this person. Served only in
+    the seat's own room block, never in the roster; empty keeps the setting crawl."""
 
 
 class SettingDate(TypedDict):
@@ -2700,6 +2703,8 @@ class Setting(TypedDict):
     """Short period lines for the overlay while a wake runs."""
     dates: list[SettingDate]
     """The dates history has on its clock, oldest first."""
+    opening_paragraphs: list[str]
+    """The one shared opening paragraph, public to every reader; empty when the world has none."""
 
 
 __all__ = [

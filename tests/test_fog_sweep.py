@@ -113,7 +113,7 @@ def test_the_opening_reads_the_same_whether_a_seat_is_a_person_or_code(
             ft.close_wake(b)
 
 
-SESSION_ZERO_OPENING = "e5d3c477be2d35f50c040d152d4a611f389fa3e64890abd4719461504b515a49"
+SESSION_ZERO_OPENING = "28c686d5379ef5b63a6bb248934a1697fb9663b863a0f4038cde66fe4fff714b"
 """The sha-256 of the toy world's opening as Kara reads it in Session Zero, with Ilse and
 Kara seated: the reply the room's cast screen is built from, byte for byte."""
 NOT_CHOOSING = {"status": 400, "error": "This game is not choosing its people."}

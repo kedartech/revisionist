@@ -524,7 +524,7 @@ Frontend (static, no build):
   - `web/js/flags.js`: a nation's flag from `assets/flags/index.json`, by the world's key and the nation's key; a nation with none sourced draws a plain block (FLG).
   - `web/js/motion.js`: the room's motion sheet, `MOTIONS`: every motion the room plays, what change it shows, how long it runs and what reduced motion shows instead, and the helpers every board motion goes through (MOT).
   - `web/js/shell.js`: the app shell: marks the root `data-shell="app"` or `"tab"`, registers the service worker `/sw.js` (or removes it and its stores with `?no-worker`), and offers a new version on the player's word (SHL, SWK).
-  - `web/js/map/projection.js`: map projections and frames; longitude-latitude maps are drawn in Equal Earth (MXT, MPJ).
+  - `web/js/map/projection.js`: map projections and frames; longitude-latitude maps are drawn in Miller (MXT, MPJ, MLR).
   - `web/js/map/view.js`: the window on a map: zoom steps, the part of a frame shown, pixel sizing, the pinch rule and the browser's full screen (MPN, MFS).
   - `web/js/map/gestures.js`: live pan and zoom by finger, mouse, wheel and keys, with momentum (MPN).
   - `web/js/map/hit.js`: which area a point lies in.

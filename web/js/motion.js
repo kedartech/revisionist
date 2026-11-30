@@ -35,6 +35,8 @@ export const MOTIONS = Object.freeze({
   // the opening's crawl
   'crawl-char': entry(25, 'The setting\'s crawl types itself, a character at a time (forty a second), as the game is set up.', 'Every paragraph is whole at once.', { clock: true }),
   'crawl-pause': entry(600, 'The pause between two paragraphs of the crawl.', 'No pause.', { clock: true }),
+  // the room's notices
+  'notice-out': entry(5000, 'A success notice on the room\'s status line goes five seconds after the room shows it; Dismiss takes it at once. An error stays until it is dismissed.', 'The notice goes at the same time, with no fade.'),
   // the stylesheets' animations
   'call-out': entry(800, 'A spinner while a call is out, on the button that made it and on the status line.', 'The spinner stands still, a closed ring.', css('rl-spin', 'c-shell.css')),
   'commit-due': entry(2400, 'Today\'s room only: the strip\'s Done for today pulses its outline while the day waits on the seat.', 'The button stands outlined, with no pulse.', css('rl-pulse', 'c-header.css')),

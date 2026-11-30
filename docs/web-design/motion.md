@@ -67,6 +67,15 @@ Built before this sheet; their clocks now come from the module.
 | `crawl-char` | The setting's crawl types itself, a character at a time (forty a second), as the game is set up. | 25 ms a character | Every paragraph is whole at once. | js/views/realism-crawl.js |
 | `crawl-pause` | The pause between two paragraphs of the crawl. | 600 ms, once | No pause. | js/views/realism-crawl.js |
 
+## The room's notices
+
+A timer, not a motion: nothing moves. It is listed here because the room keeps every timer that
+changes what the seat sees on this sheet.
+
+| Motion | The change it shows | How long | Under reduced motion | Where |
+|---|---|---|---|---|
+| `notice-out` | A success notice on the room's status line goes five seconds after the room shows it; Dismiss takes it at once. An error stays until it is dismissed. | 5000 ms, once | The notice goes at the same time, with no fade. | js/views/realism-room.js |
+
 ## The stylesheets' animations
 
 Built before this sheet. A stylesheet cannot import the module, so each is listed by its keyframes at the time its stylesheet gives it, and the motion test holds the two to each other. `c-base.css` stops every one of them under reduced motion.

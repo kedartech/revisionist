@@ -32,3 +32,7 @@
 /* The Game menu's named groups of commands. */
 .rl-menu-cmds { display: grid; gap: var(--space-2); }
 .rl-menu-cmds .row { flex-wrap: wrap; }
+
+/* The status line's Dismiss (realism-room.js showStatus): at the line's end, a full-size target
+   that does not make the line taller. */
+.rl-status .rl-dismiss { flex: none; margin: calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-2)) auto; min-height: 44px; padding: 0 var(--space-2); color: inherit; font: 600 13px/1.2 var(--font-chrome); }

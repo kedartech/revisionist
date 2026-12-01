@@ -590,6 +590,7 @@ def _check_realism(world: WorldFile, sections: Mapping[str, str], problems: list
     _check_posts(world, sections, problems)
     _check_office(world, sections, problems)
     _check_defiance(world, problems)
+    _check_government(world, problems)
     _check_laws(world, problems)
     _check_locks(world, sections, problems)
     for seat in world.seats:
@@ -2143,6 +2144,44 @@ def _check_defiance(world: WorldFile, problems: list[str]) -> None:
     for a in world.assets:
         if a.without_leave and a.kind is not AssetKind.OFFICE:
             problems.append(f"asset {a.key}: only an office names acts without leave")
+
+
+GOVERNMENT_NEEDS: Mapping[Rule, tuple[Rule, ...]] = {
+    Rule.OFFICE_REMITS: (Rule.POSTS,),
+    Rule.POLITICAL_ACTIONS: (),
+    Rule.POLITICAL_ROUNDS: (Rule.POLITICAL_ACTIONS,),
+    Rule.POLITICAL_PROGRAMS: (Rule.POLITICAL_ACTIONS,),
+    Rule.ARRANGEMENTS: (Rule.POLITICAL_ROUNDS,),
+    Rule.DELEGATIONS: (Rule.ARRANGEMENTS,),
+    Rule.GROUP_ACTIONS: (Rule.POLITICAL_ROUNDS, Rule.GROUPS),
+    Rule.PUBLICATION: (Rule.ARRANGEMENTS,),
+    Rule.SERVICE_BUDGETS: (Rule.POLITICAL_ROUNDS, Rule.ECONOMY),
+    Rule.SERVICE_RAISING: (Rule.SERVICE_BUDGETS, Rule.RAISING, Rule.COMMAND, Rule.POSTS),
+    Rule.FORCE_LOANS: (Rule.SERVICE_RAISING, Rule.ARRANGEMENTS),
+    Rule.POLITICAL_OPPOSITION: (Rule.POLITICAL_PROGRAMS, Rule.POLITICAL_ROUNDS, Rule.GROUP_ACTIONS),
+    Rule.CABINET_COMMAND: (Rule.POLITICAL_PROGRAMS, Rule.POLITICAL_ROUNDS, Rule.SERVICE_RAISING),
+    Rule.CABINET_CRISIS: (Rule.POLITICAL_PROGRAMS, Rule.POLITICAL_ROUNDS, Rule.ARRANGEMENTS),
+    Rule.WAKE_NARRATIVE: (Rule.OFFICE_REMITS,),
+    Rule.SEASON_CARRY: (Rule.OFFICE_REMITS,),
+}
+"""The government table's switches and the rules each rests on, one step down; each of
+those is checked in turn, so a switch needs the whole chain under it."""
+
+ANSWERED = frozenset({Rule.POLITICAL_OPPOSITION, Rule.CABINET_COMMAND})
+"""The switches that also need the answers written on the world's cards."""
+
+
+def _check_government(world: WorldFile, problems: list[str]) -> None:
+    """A government switch is refused at compilation without every rule it rests on, so a
+    game never starts on a combination that would fail when a later rule first reads it."""
+    for rule, needs in GOVERNMENT_NEEDS.items():
+        if rule not in world.rules:
+            continue
+        problems.extend(
+            f"rules: {rule.value} needs {n.value}" for n in needs if n not in world.rules
+        )
+        if rule in ANSWERED and not any(c.answers for c in world.cards):
+            problems.append(f"rules: {rule.value} needs a card with answers")
 
 
 def _check_office(world: WorldFile, sections: Mapping[str, str], problems: list[str]) -> None:

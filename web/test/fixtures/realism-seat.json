@@ -3306,6 +3306,37 @@
           }
         }
       ]
+    },
+    "heat": {
+      "scale": [
+        0.0,
+        1.0,
+        5.0,
+        10.0,
+        20.0
+      ],
+      "entries": [
+        {
+          "territory_key": "isle",
+          "value": 0.0,
+          "as_of": "1900-04-02"
+        },
+        {
+          "territory_key": "norra_hills",
+          "value": 4.0,
+          "as_of": "1900-04-02"
+        },
+        {
+          "territory_key": "norra_plain",
+          "value": 6.0,
+          "as_of": "1900-04-02"
+        },
+        {
+          "territory_key": "sudland_coast",
+          "value": null,
+          "as_of": null
+        }
+      ]
     }
   },
   "economy_areas": [
@@ -5395,6 +5426,37 @@
           "day": "1900-04-22",
           "fixed": true,
           "picture": null
+        }
+      ]
+    },
+    "heat": {
+      "scale": [
+        0.0,
+        1.0,
+        5.0,
+        10.0,
+        20.0
+      ],
+      "entries": [
+        {
+          "territory_key": "isle",
+          "value": null,
+          "as_of": null
+        },
+        {
+          "territory_key": "norra_hills",
+          "value": 0.0,
+          "as_of": "1900-04-02"
+        },
+        {
+          "territory_key": "norra_plain",
+          "value": 10.0,
+          "as_of": "1900-04-02"
+        },
+        {
+          "territory_key": "sudland_coast",
+          "value": null,
+          "as_of": null
         }
       ]
     }

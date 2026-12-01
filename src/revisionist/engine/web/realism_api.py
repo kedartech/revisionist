@@ -1177,6 +1177,29 @@ class EconomyOwn(TypedDict):
     """With ``raising`` on: every piece the nation is raising, by day."""
 
 
+class EconomyHeatEntry(TypedDict):
+    """A land territory on the heat layer: the output it yields a month as the seat
+    knows it. A territory the seat does not know is None, never 0."""
+
+    territory_key: str
+    """The area's key in the map file."""
+    value: float | None
+    """The yields of its output resources, less idle parts, times its holder's share for
+    output; None when the seat does not know it."""
+    as_of: str | None
+    """The seat's own reading day the value is counted for; None with ``value``."""
+
+
+class EconomyHeat(TypedDict):
+    """The economy heat layer: fixed public band edges and every land territory."""
+
+    scale: list[float]
+    """Five band edges in output a month, lowest first; the last band is open-ended. The
+    same for every seat and game, never scaled to a value on the board."""
+    entries: list[EconomyHeatEntry]
+    """Every land territory of the board, by key."""
+
+
 class EconomyBlock(TypedDict):
     """The war economy as the seat sees it, with ``economy`` on."""
 
@@ -1186,6 +1209,8 @@ class EconomyBlock(TypedDict):
     """Every nation's figure, highest first, then by name."""
     own: EconomyOwn | None
     """None for a seat of no nation."""
+    heat: EconomyHeat | None
+    """None on a board whose territories print no output."""
 
 
 class GroupMove(TypedDict):
@@ -2748,6 +2773,8 @@ __all__ = [
     "Dossier",
     "EconomyBlock",
     "EconomyFigure",
+    "EconomyHeat",
+    "EconomyHeatEntry",
     "EconomyIncome",
     "EconomyOwn",
     "EconomyPools",

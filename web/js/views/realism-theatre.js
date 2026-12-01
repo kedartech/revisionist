@@ -175,9 +175,9 @@ export function pieceMoves(rv, mark) {
   if (!mark || !Array.isArray(rv.map?.areas) || !rv.map.areas.length) return null;
   const form = pieceForm(rv.desk?.levers, mark);
   if (!form || !mark.piece?.moves?.length) return null;
-  // a form may offer places: each lights the area it lies in for this force, and files the place
+  // every area the server offers the piece is lit; a form place there is filed in its stead, else the area key
   const dest = formDestinations(form.lever, form.force);
-  const moves = mark.piece.moves.filter((mv) => dest.has(mv.area.key)).map((mv) => ({ ...mv, to: dest.get(mv.area.key) }));
+  const moves = mark.piece.moves.map((mv) => ({ ...mv, to: dest.get(mv.area.key) ?? { value: mv.area.key, place: null, count: 1 } }));
   return { mark, ...form, moves };
 }
 

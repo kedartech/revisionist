@@ -1,9 +1,10 @@
 // The opening crawl (split out of realism-intro.js): the scene-setting paragraphs, typed
 // out letter by letter while the host's Begin runs and to every other player on first
-// entry, and the phrases that say what Begin is doing.
+// entry, and the phrases that say what Begin is doing. After Begin the seat's own opening
+// paragraphs join the crawl (`extendCrawl`).
 
 import { h } from '../dom.js';
-import { motionMs, reducedMotion, timers } from '../motion.js';
+import { fadeIn, motionMs, reducedMotion, timers } from '../motion.js';
 
 const CRAWL_MAX = 3;
 
@@ -12,6 +13,15 @@ const lines = (xs) => (Array.isArray(xs) ? xs.filter((x) => typeof x === 'string
 /** The setting's crawl paragraphs: trimmed, empty ones dropped, at most three. */
 export function crawlParagraphs(setting) {
   return lines(setting?.crawl).slice(0, CRAWL_MAX);
+}
+
+/**
+ * Opening paragraphs `list` (the server's `opening_paragraphs`): trimmed, empty ones dropped, at
+ * most three; `fallback` when none is left.
+ */
+export function openingParagraphs(list, fallback = []) {
+  const found = lines(list).slice(0, CRAWL_MAX);
+  return found.length ? found : fallback;
 }
 
 // The typing pace, from the room's motion sheet. [proposed] until Josh has read a crawl at this pace.
@@ -32,7 +42,7 @@ function paragraph(text, whole) {
 
 // Types each paragraph a character per timer at CHARS_PER_SECOND, with PAUSE_MS between
 // paragraphs; one timer is out at a time. `skip()` finishes the paragraph being typed and
-// starts the pause; `stop()` drops the pending timer.
+// starts the pause; `stop()` drops the pending timer; `add(more)` types `more` after the rest.
 function typist(paras, timers) {
   let i = 0;
   let n = 0;
@@ -73,9 +83,17 @@ function typist(paras, timers) {
     show();
     next();
   };
+  const add = (more) => {
+    const idle = i >= paras.length && timer === null;
+    paras.push(...more);
+    if (idle && more.length) later(type, PAUSE_MS);
+  };
   if (paras.length) later(type, 1000 / CHARS_PER_SECOND);
-  return { skip, stop };
+  return { skip, stop, add };
 }
+
+// Each open crawl's typist, for `extendCrawl`.
+const typists = new WeakMap();
 
 const SKIP_KEYS = new Set(['Enter', ' ']);
 
@@ -117,7 +135,26 @@ export function introCrawl({ title, paragraphs = [], ready = true, onDone, timer
     h('div', { class: 'rl-intro-crawl' }, paras.map((p) => p.el)),
     h('p', { class: 'rl-intro-status', role: 'status', 'aria-live': 'polite' }),
     h('button', { type: 'button', class: 'rl-intro-continue', disabled: !ready, onclick: finish }, 'Continue'));
+  if (typing) typists.set(dialog, typing);
   return dialog;
+}
+
+/**
+ * Adds `paragraphs` the crawl `dialog` does not already hold to its end: each fades in and types
+ * after the ones before it (whole at once under reduced motion). Answers how many were added.
+ */
+export function extendCrawl(dialog, paragraphs) {
+  const box = dialog?.querySelector('.rl-intro-crawl');
+  if (!box) return 0;
+  const held = new Set([...box.querySelectorAll('.rl-intro-said')].map((s) => s.textContent));
+  const typing = typists.get(dialog);
+  const added = lines(paragraphs).filter((t) => !held.has(t)).map((t) => paragraph(t, !typing));
+  for (const p of added) {
+    box.append(p.el);
+    fadeIn(p.el);
+  }
+  typing?.add(added);
+  return added.length;
 }
 
 /** Begin has finished: enable Continue, say so in the status line, and drop the phrases. */

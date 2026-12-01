@@ -1,9 +1,10 @@
 // The room's motion: one list of every motion the room plays (MOTIONS), each with what change it
 // shows, how long it runs and what reduced motion shows in its place, and the few helpers every
 // motion in the board lane's files goes through: the reduced-motion check, `play`, `runCount`,
-// `stepLeft`, `slideIn` and `slideOut`. The sheet `docs/web-design/motion.md` is the same list in
-// words. Motion shows a change in the game or in the seat's view, once; nothing moves to
-// decorate, no motion holds a control, and under reduced motion the end state stands at once.
+// `stepLeft`, `slideIn`, `slideOut`, `fadeIn` and `fadeToBlack`. The sheet
+// `docs/web-design/motion.md` is the same list in words. Motion shows a change in the game or in
+// the seat's view, once; nothing moves to decorate, no motion holds a control, and under reduced
+// motion the end state stands at once.
 // The stylesheets' animations are listed here by their keyframes, at the time the stylesheet
 // gives them (web/test/h26-motion.test.js holds the two to each other). The map's own motions are
 // the surface lane's, listed here so the room's list is whole. Nothing here touches the page on
@@ -35,6 +36,8 @@ export const MOTIONS = Object.freeze({
   // the opening's crawl
   'crawl-char': entry(25, 'The setting\'s crawl types itself, a character at a time (forty a second), as the game is set up.', 'Every paragraph is whole at once.', { clock: true }),
   'crawl-pause': entry(600, 'The pause between two paragraphs of the crawl.', 'No pause.', { clock: true }),
+  'opening-black': entry(600, 'After Begin the page fades to black: the opening\'s black ground comes up over the cast once.', 'The black ground is there at once.'),
+  'opening-in': entry(600, 'The opening\'s words fade in out of the black once it is black, and the seat\'s own paragraphs fade in as they arrive.', 'The words are there at once.'),
   // the room's notices
   'notice-out': entry(5000, 'A success notice on the room\'s status line goes five seconds after the room shows it; Dismiss takes it at once. An error stays until it is dismissed.', 'The notice goes at the same time, with no fade.'),
   // the stylesheets' animations
@@ -86,6 +89,23 @@ export function play(el, frames, name, easing = 'ease-in-out') {
   const ms = motionMs(name);
   if (!el || reducedMotion() || typeof el.animate !== 'function') return null;
   return el.animate(frames, { duration: ms, easing });
+}
+
+const clear = { opacity: 0 };
+const whole = { opacity: 1 };
+
+/** `el`, just put in the page, fades in once (motion `opening-in`). */
+export const fadeIn = (el) => play(el, [clear, whole], 'opening-in', 'ease-out');
+
+/**
+ * The opening after Begin: `dialog`'s black ground comes up over the page, then `words` fade in
+ * once it is black. Both are in the page and live from the start. Nothing under reduced motion.
+ */
+export function fadeToBlack(dialog, words) {
+  const black = play(dialog, [clear, whole], 'opening-black', 'ease-in');
+  if (!black || typeof words?.animate !== 'function') return black;
+  words.animate([clear, whole], { duration: motionMs('opening-in'), delay: motionMs('opening-black'), easing: 'ease-out', fill: 'backwards' });
+  return black;
 }
 
 // What was drawn under each key the last time, for the next draw to compare with.

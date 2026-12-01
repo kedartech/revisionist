@@ -367,7 +367,7 @@ regions:
   # so it held the Western Approaches but not most of the Mid-Ocean Gap. Josh rules.
   - {key: war_zone, name: The war zone, parent: atlantic}
   - {key: mediterranean, name: The Mediterranean and the Middle East}
-  - {key: pacific, name: China}
+  - {key: pacific, name: Pacific}
   # The whole globe (WGD): four regions of new land [proposed], and the seas the old map left out.
   - {key: americas, name: The Americas}
   - {key: africa, name: Africa and Arabia}

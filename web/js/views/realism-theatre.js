@@ -383,6 +383,7 @@ export function theatreBoard(rv, ui, { pick, act, open, onCapital, hooks = {} } 
     onReport: (report, mode) => pick?.({ theatre: { ...theatre, report, ...(mode ? { mode } : {}) } }),
     onThreats: (threats) => pick?.({ theatre: { ...theatre, threats } }),
     raisings: rv.economy?.own?.raising ?? [], // the nation's pieces being raised, each drawn at its place
+    heat: rv.economy?.heat ?? null, // the Economy layer's bands and each territory's output, from the server
     onWeather: (weatherAt) => pick?.({ theatre: { ...theatre, weatherAt } }),
     onRaising: (raiseAt) => pick?.({ theatre: { ...theatre, raiseAt } }),
     // a place of the seat's own in an area that can raise: "Raise a piece here" in the area's sheet

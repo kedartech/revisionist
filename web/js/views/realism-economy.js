@@ -3,12 +3,13 @@
 // pools, months of fuel, the territories that pay less than they print, with why); a tap on
 // another nation's gives its figure and says it is read from the map; the seat's own lists the
 // places it can raise a piece at and the pieces it is raising (realism-raise.js); the economy layer of the
-// territory map draws each territory's printed yields as pips, with the numbers on a tap.
+// territory map fills each territory by its output in five fixed bands from the server's heat block.
 // Another nation's components are never drawn: the server does not send them. No resource is
 // named here: names, units and roles come from the seat's own `economy.own.income`.
 // Nothing here touches the page on import.
 
 import { h, svg } from '../dom.js';
+import { shortDate } from '../realism-rules.js';
 import { bar } from './realism-marks.js';
 import { economyRaising } from './realism-raise.js';
 import { codebreakingBlock } from './realism-reports.js';
@@ -156,48 +157,107 @@ export function economyStrip(rv, { act, onOffer = null } = {}) {
   return h('div', { class: 'rl-eco' }, chips, sheet);
 }
 
-/** What a territory's printed yields say, "grain 10, levies 2000": numbers, for a tap. */
-const yieldWords = (yields) => Object.entries(yields).map(([k, v]) => `${k.replace(/_/g, ' ')} ${num(v)}`).join(', ');
-
-/** Whether the board prints a yield on any land territory: the economy layer is worth offering. */
-export const hasYields = (map) => (map?.areas ?? []).some((a) => a.kind === 'land' && Object.keys(a.yields ?? {}).length);
+/** The heat layer's band count: the public scale has this many edges, lowest first. */
+const BANDS = 5;
 
 /**
- * The economy layer: for each land territory that prints yields, one pip per resource (one to
- * three, by how large the yield is against the largest of that resource on the board), coloured
- * by the resource's place in the board's own sorted list: no resource is named. The numbers are
- * not drawn: a tap on a territory's pips adds them as text and a second tap removes them. The
- * pips carry the numbers in their name for a screen reader. `place(attrs, x, y, ...children)`
- * draws a group in pixels at a point; `labelAt` maps area key to [x, y].
+ * The heat layer's bands from the public scale `scale` (five rising edges, the last band open
+ * above its edge): [{ band, low, high, label }], or null for anything else. Nothing here looks
+ * at a value on the board, so no band is scaled to the largest of them.
  */
-export function economyPips(areas, labelAt, place) {
-  const land = areas.filter((a) => a.kind === 'land' && Object.keys(a.yields ?? {}).length);
-  const keys = [...new Set(land.flatMap((a) => Object.keys(a.yields)))].sort();
-  const top = new Map(keys.map((k) => [k, Math.max(...land.map((a) => Number(a.yields[k] ?? 0)))]));
-  return land.map((a) => {
-    const [x, y] = labelAt.get(a.key);
-    const entries = Object.entries(a.yields).filter(([, v]) => v > 0).sort(([p], [q]) => (p < q ? -1 : 1));
-    const words = `${a.name}: ${yieldWords(a.yields)}`;
-    let note = null;
-    const g = place({
-      class: 'rl-eco-pips', 'data-area': a.key, role: 'button', tabindex: 0, 'aria-label': words,
-    }, x, y);
-    const tap = () => {
-      if (note) { note.remove(); note = null; return; }
-      note = svg('text', { class: 'rl-eco-note', y: 66, 'text-anchor': 'middle', 'font-size': 12 }, yieldWords(a.yields));
-      g.append(note);
-    };
-    g.addEventListener('click', tap);
-    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } });
-    entries.forEach(([key, v], i) => {
-      const n = Math.min(3, Math.max(1, Math.ceil((3 * v) / (top.get(key) || 1))));
-      const cx = (i - (entries.length - 1) / 2) * 16;
-      for (let p = 0; p < n; p += 1) {
-        g.append(svg('circle', {
-          class: `rl-eco-pip rl-eco-r${keys.indexOf(key) % 5}`, 'data-resource': key, cx, cy: 46 - p * 9, r: 4,
-        }));
-      }
-    });
-    return g;
+export function heatBands(scale) {
+  if (!Array.isArray(scale) || scale.length !== BANDS) return null;
+  if (!scale.every((e) => typeof e === 'number' && Number.isFinite(e))) return null;
+  if (scale.some((e, i) => i > 0 && e <= scale[i - 1])) return null;
+  return scale.map((low, i) => {
+    const high = i + 1 < BANDS ? scale[i + 1] : null;
+    const label = i === 0 ? `Under ${num(high)}` : high === null ? `${num(low)} and over` : `${num(low)} to ${num(high)}`;
+    return { band: i + 1, low, high, label };
   });
+}
+
+/** The band a known output falls in: the last whose low edge it reaches, else the first. */
+const bandOf = (bands, value) => [...bands].reverse().find((b) => value >= b.low) ?? bands[0];
+
+/**
+ * The heat layer from the economy block's `heat`: { bands, by } where `by` maps a territory key
+ * to { value, as_of, state, band }; state is 'band', 'zero' (known, yields nothing) or 'unknown'
+ * (the seat does not know it). A territory the block does not name is not in `by`. Null when the
+ * block is missing or its scale is not five rising edges: the layer is then not offered.
+ */
+export function heatLayer(heat) {
+  const bands = heatBands(heat?.scale);
+  if (!bands || !Array.isArray(heat.entries)) return null;
+  const by = new Map();
+  for (const e of heat.entries) {
+    const known = typeof e.value === 'number' && Number.isFinite(e.value);
+    const state = !known ? 'unknown' : e.value === 0 ? 'zero' : 'band';
+    by.set(e.territory_key, { value: known ? e.value : null, as_of: known ? e.as_of ?? null : null, state, band: state === 'band' ? bandOf(bands, e.value) : null });
+  }
+  return { bands, by };
+}
+
+/** A territory's output in words, for its name on the map: '' for one the layer does not name. */
+export function heatWords(layer, key) {
+  const t = layer?.by.get(key);
+  if (!t) return '';
+  if (t.state === 'unknown') return 'output unknown to you';
+  const on = t.as_of ? `, as of ${shortDate(t.as_of)}` : '';
+  return t.state === 'zero' ? `output nothing a month${on}` : `output ${num(t.value)} a month, ${t.band.label}${on}`;
+}
+
+const heatClass = (t) => (t.state === 'band' ? `rl-heat-fill rl-heat-b${t.band.band}` : `rl-heat-fill rl-heat-${t.state}`);
+
+/**
+ * The fills: one path per land area the layer names, by its band, or plainly for a known zero or
+ * an unknown. `pathOf(key)` is the area's outline. The group takes no pointer and no screen
+ * reader: the area under it keeps its tap and carries the words (`heatWords`).
+ */
+export function heatFills(layer, areas, pathOf) {
+  return svg('g', { class: 'rl-heat', 'pointer-events': 'none', 'aria-hidden': 'true' },
+    areas.filter((a) => a.kind === 'land' && layer.by.has(a.key)).map((a) => {
+      const t = layer.by.get(a.key);
+      return svg('path', {
+        d: pathOf(a.key), class: heatClass(t), 'data-area': a.key, 'data-heat': t.state, 'data-band': t.band?.band ?? null,
+      });
+    }));
+}
+
+const territories = (n) => `${n} ${n === 1 ? 'territory' : 'territories'}`;
+
+/**
+ * The layer's key, under the map: each band with its edges and how many of the board's land
+ * areas are in it, then the known zeros and the unknown; the swatches repeat the fills.
+ */
+export function heatKey(layer, areas) {
+  const land = areas.filter((a) => a.kind === 'land' && layer.by.has(a.key)).map((a) => layer.by.get(a.key));
+  const count = (pred) => land.filter(pred).length;
+  const row = (cls, label, n) => h('li', {},
+    svg('svg', { class: 'rl-heat-swatch', viewBox: '0 0 16 16', width: 16, height: 16, 'aria-hidden': 'true', focusable: 'false' },
+      svg('rect', { class: cls, x: 1, y: 1, width: 14, height: 14 })),
+    ` ${label}: ${territories(n)}`);
+  return h('section', { class: 'rl-heat-key', 'aria-label': 'Economy layer key' },
+    h('p', { class: 'muted' }, 'Output a month of each territory, as your own books know it, in five fixed bands.'),
+    h('ul', { role: 'list' },
+      layer.bands.map((b) => row(`rl-heat-fill rl-heat-b${b.band}`, b.label, count((t) => t.band === b))),
+      row('rl-heat-fill rl-heat-zero', 'Nothing', count((t) => t.state === 'zero')),
+      row('rl-heat-fill rl-heat-unknown', 'Unknown to you', count((t) => t.state === 'unknown'))),
+    h('p', { class: 'muted' }, 'Sea zones and territories with no output reading are not drawn.'));
+}
+
+/** The layer as a table, for List: each territory the layer names, its output, band and day. */
+export function heatTable(layer, areas) {
+  const bandWords = (t) => (t.state === 'unknown' ? 'Unknown to you' : t.state === 'zero' ? 'Nothing' : t.band.label);
+  const rows = areas.filter((a) => a.kind === 'land' && layer.by.has(a.key)).sort((p, q) => (p.name < q.name ? -1 : p.name > q.name ? 1 : 0));
+  return h('table', { class: 'rl-map-list rl-heat-list' },
+    h('caption', {}, 'Output a month of each territory, as you know it'),
+    h('thead', {}, h('tr', {}, ['Territory', 'Output a month', 'Band', 'As of'].map((c) => h('th', { scope: 'col' }, c)))),
+    h('tbody', {}, rows.map((a) => {
+      const t = layer.by.get(a.key);
+      return h('tr', { 'data-area': a.key },
+        h('th', { scope: 'row' }, a.name),
+        h('td', {}, t.value === null ? 'Unknown' : num(t.value)),
+        h('td', {}, bandWords(t)),
+        h('td', {}, t.as_of ? shortDate(t.as_of) : ''));
+    })));
 }

@@ -1,6 +1,6 @@
 // The map full screen, with its controls on the map: when the room sets `opts.overlay` the map's
 // title is for a screen reader only, its line of explanation is not drawn, and its controls sit
-// over its corners (the regions and the layers fold into one control each on a phone); a Full
+// over its corners (the layers fold into one control on a phone; Jump to is one control); a Full
 // screen control and the F key on the map ask the room for the whole viewport (`opts.onFull`) and
 // the browser for its own full screen where it has one; zoom, centre, the picked piece and an open
 // area sheet are kept; a sheet in full screen opens over the map and Escape closes it first.
@@ -106,13 +106,14 @@ test('a control over the map takes the press: the corners let a press through on
   assert.ok(zoom.querySelectorAll('button').every((b) => b.getAttribute('aria-label')?.startsWith('Zoom ')));
 });
 
-test('on a phone the regions and the layers fold into one control each', () => {
+test('on a phone the layers fold into one control, and Jump to is one control at every width', () => {
   const frames = [];
   const layers = [];
   const v = view({ onFrame: (f) => frames.push(f), onLayer: (l) => layers.push(l) });
-  const region = v.querySelector('select.rl-tm-fold[aria-label="Region"]');
+  assert.equal(v.querySelectorAll('select').filter((s) => s.classList.contains('rl-tm-jump')).length, 1, 'one region control');
+  const region = v.querySelectorAll('select.rl-tm-jump').find((s) => s.getAttribute('aria-label') === 'Jump to region');
   assert.ok(region, 'a region control');
-  assert.deepEqual(region.querySelectorAll('option').map(words), ['Whole map', 'The Mainland', 'The North', 'The South']);
+  assert.deepEqual(region.querySelectorAll('option').map(words), ['Whole map', 'The Mainland', 'The North', 'The South', 'The Waters']);
   assert.deepEqual(region.querySelectorAll('option[selected]').map(words), ['The Mainland'], 'the frame is the one chosen');
   region.dispatchEvent({ type: 'change', target: { value: 'north' } });
   assert.deepEqual(frames, ['north']);
@@ -121,7 +122,8 @@ test('on a phone the regions and the layers fold into one control each', () => {
   assert.deepEqual(layer.querySelectorAll('option').map(words), group(v, 'Layer').querySelectorAll('button').map(words));
   layer.dispatchEvent({ type: 'change', target: { value: 'economy' } });
   assert.deepEqual(layers, ['economy']);
-  assert.ok(group(v, 'Region').classList.contains('rl-tm-wide') && group(v, 'Layer').classList.contains('rl-tm-wide'), 'the rows of toggles are the wide screen\'s');
+  assert.ok(group(v, 'Layer').classList.contains('rl-tm-wide'), 'the row of layer toggles is the wide screen\'s');
+  assert.ok(!group(v, 'Region').classList.contains('rl-tm-wide'), 'Jump to is drawn on a phone too');
   assert.match(CSS_MAP, /@media \(max-width: 767px\)\s*\{[^@]*\.rl-tm-overlay \.rl-tm-wide\s*\{\s*display:\s*none/, 'on a phone the rows of toggles are not drawn');
   assert.match(CSS_MAP, /\.rl-tm-fold\s*\{[^}]*display:\s*none/, 'and the folded control is not drawn on a wide screen');
   assert.match(CSS_MAP, /@media \(max-width: 767px\)\s*\{[^@]*\.rl-tm-overlay \.rl-tm-fold\s*\{\s*display:\s*inline-block/, 'but is on a phone');

@@ -1,5 +1,5 @@
 /* The war economy on screen (realism-economy.js): a chip per nation in the top strip, the sheet
-   a tap opens beneath it, and the economy layer's pips on the territory map. Tokens only; a
+   a tap opens beneath it, and the economy layer's bands on the territory map. Tokens only; a
    chip is 44px high to tap and the sheet wraps, so nothing is wider than the viewport at 390px. */
 .rl-eco { flex-basis: 100%; min-width: 0; }
 .rl-eco-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
@@ -30,12 +30,23 @@
 .rl-eco-line .rl-eco-why { flex: 1 1 14rem; min-width: 0; }
 .rl-eco-why { color: var(--fg); }
 
-.rl-eco-pips { cursor: pointer; }
-.rl-eco-pips:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.rl-eco-pip { stroke: var(--surface); stroke-width: 1; }
-.rl-eco-r0 { fill: var(--ok); }
-.rl-eco-r1 { fill: var(--info); }
-.rl-eco-r2 { fill: var(--warn); }
-.rl-eco-r3 { fill: var(--accent); }
-.rl-eco-r4 { fill: var(--danger); }
-.rl-eco-note { fill: var(--fg-strong); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+/* The Economy layer of the territory map: each land territory the seat's books name, filled by
+   its band of output a month. Five fixed bands, dark to hot as on a thermal plate, each a flat
+   fill from the tokens; a known zero and an unknown territory are plain and told apart by the
+   key and the area's words; nothing has a pattern. The fills take no pointer: the area and the
+   pieces over them keep their taps. [proposed] palette. */
+.rl-heat { pointer-events: none; }
+.rl-heat-fill { stroke: none; }
+.rl-heat-b1 { fill: color-mix(in srgb, var(--danger) 25%, var(--chart-land)); }
+.rl-heat-b2 { fill: color-mix(in srgb, var(--danger) 60%, var(--chart-land)); }
+.rl-heat-b3 { fill: var(--danger); }
+.rl-heat-b4 { fill: var(--warn); }
+.rl-heat-b5 { fill: color-mix(in srgb, var(--warn) 40%, var(--fg-strong)); }
+.rl-heat-zero { fill: var(--surface-3); }
+.rl-heat-unknown { fill: var(--bg); fill-opacity: 0.55; }
+.rl-heat-key { margin-top: var(--space-2); font: 13px/1.4 var(--font-chrome); }
+.rl-heat-key ul { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-1) 0; padding: 0; list-style: none; }
+.rl-heat-key li { display: inline-flex; align-items: center; gap: var(--space-1); font-variant-numeric: tabular-nums; }
+.rl-heat-swatch { flex: 0 0 auto; }
+.rl-heat-swatch rect { stroke: var(--rule-strong); stroke-width: 1; }
+.rl-heat-key p { margin: var(--space-1) 0; }

@@ -102,7 +102,10 @@ class Web:
             offline_prose=True,
         )
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(self.app))
-        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        # A 10 ms poll, so shutdown at teardown returns at once rather than after up to 0.5 s.
+        self.thread = threading.Thread(
+            target=self.server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True
+        )
         self.thread.start()
         self.base = f"http://127.0.0.1:{self.server.server_address[1]}"
         self.db = pg_db

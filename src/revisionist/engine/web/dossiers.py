@@ -33,6 +33,9 @@ SIDECAR_DIR = ROOT / "worlds" / "dossiers"
 """Beside the world files, not among them: ``worlds/*.yaml`` is read as the list of worlds."""
 PORTRAITS_DIR = ROOT / "web" / "assets" / "portraits"
 
+_Loader: Any = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+"""libyaml's safe loader when PyYAML has it, else the pure-Python one."""
+
 BIO_MAX = 900
 ARENA_MAX = 400
 LINE_MAX = 160
@@ -188,7 +191,7 @@ def load(
     if not path.is_file():
         return {}, empty_setting()
     try:
-        doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+        doc = yaml.load(path.read_text(encoding="utf-8"), Loader=_Loader)
     except (OSError, yaml.YAMLError) as err:
         raise SidecarError([f"{path.name}: cannot be read as YAML ({err})"]) from err
     if doc is None:

@@ -9,7 +9,7 @@ import os
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs, urlsplit
 
 import yaml
@@ -33,6 +33,9 @@ if TYPE_CHECKING:
 
 WORLDS_DIR = Path(__file__).resolve().parents[3] / "worlds"
 """Bundled world bibles. ``revisionist new salt-strait`` reads ``worlds/salt-strait.yaml``."""
+
+_Loader: Any = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+"""libyaml's safe loader when PyYAML has it: the pure-Python parser is most of a world load."""
 
 
 def versions() -> Versions:
@@ -126,7 +129,7 @@ def world_path(name: str) -> Path:
 def load_world(path: Path) -> WorldFile:
     """The world file, with the deck from ``developments/<name>.yaml`` beside it if any,
     and the bytes of the map file it names, from ``maps/`` beside it or beside it. [proposed]"""
-    world = WorldFile.model_validate(yaml.safe_load(path.read_text()))
+    world = WorldFile.model_validate(yaml.load(path.read_text(), Loader=_Loader))
     if world.map is not None:
         for found in (path.parent / "maps" / world.map.file, path.parent / world.map.file):
             if found.is_file():
@@ -135,7 +138,7 @@ def load_world(path: Path) -> WorldFile:
     sidecar = path.parent / "developments" / path.name
     if not sidecar.is_file():
         return world
-    deck = DevelopmentDeck.model_validate(yaml.safe_load(sidecar.read_text()))
+    deck = DevelopmentDeck.model_validate(yaml.load(sidecar.read_text(), Loader=_Loader))
     if deck.world != world.world:
         raise ValueError(f"{sidecar} is the deck of {deck.world!r}, not of {world.world!r}")
     return world.model_copy(update={"developments": deck.developments})

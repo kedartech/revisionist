@@ -105,6 +105,7 @@ from revisionist.core.realism.pipeline import (
     StepAction,
     StepKind,
 )
+from revisionist.core.realism.remits import Remit
 from revisionist.core.realism.territory import holder as territory_holder
 from revisionist.core.realism.war import WarEnd, at_war, polity_of
 from revisionist.core.state import (
@@ -648,6 +649,17 @@ def _card_post(state: State, cards: Mapping[EntityId, SeatCard], c: SeatCard) ->
         raise FoldError(f"card {c.person}: {c.post} is not an office the person holds")
     if any(other.post == c.post for other in cards.values()):
         raise FoldError(f"card {c.person}: {c.post} is another card's post")
+
+
+def _remit(state: State, remits: Mapping[AssetId, Remit], remit: Remit) -> None:
+    """A remit is one office's, once, with ``office_remits`` on; its grants lend to people."""
+    if Rule.OFFICE_REMITS not in state.rules:
+        raise FoldError(f"remit {remit.post}: a remit needs the office_remits rule")
+    _fresh(remits, remit.post, "remit")
+    _office(state, remit.post, "remit")
+    for g in remit.grants:
+        if _need(state.entities, g.to, "entity").kind is not EntityKind.PERSON:
+            raise FoldError(f"remit {remit.post}: grant {g.key} is not to a person")
 
 
 def _office(state: State, post: AssetId, what: str) -> None:
@@ -1547,6 +1559,10 @@ def _realism(state: State, p: ev.Payload) -> State:
                 if _need(state.entities, outlet.polity, "entity").kind is not EntityKind.POLITY:
                     raise FoldError(f"outlet {outlet.outlet_id}: {outlet.polity} is not a polity")
                 outlets[outlet.outlet_id] = outlet
+            remits = dict(state.remits)
+            for remit in p.remits:
+                _remit(state, remits, remit)
+                remits[remit.post] = remit
             return state.model_copy(
                 update={
                     "cards": cards,
@@ -1555,6 +1571,7 @@ def _realism(state: State, p: ev.Payload) -> State:
                     "templates": templates,
                     "outlets": outlets,
                     "topics": topics,
+                    "remits": remits,
                 }
             )
         case ev.DocumentIssued():

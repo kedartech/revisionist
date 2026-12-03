@@ -81,6 +81,7 @@ from revisionist.core.realism.kinds import (
 )
 from revisionist.core.realism.pipeline import StepAction, StepKind
 from revisionist.core.realism.quantity import ResolverKey
+from revisionist.core.realism.remits import Acts, Channel
 from revisionist.core.realism.territory import Coords, Sha256, TerrainKind
 from revisionist.core.realism.weather import Closure, Month, Shift, Slow
 from revisionist.core.settings import Settings
@@ -1191,6 +1192,28 @@ class TopicDecl(Model):
     words: tuple[Label, ...] = ()
 
 
+class GrantDecl(Model):
+    """Part of an office's remit lent to one person to the end of ``until``. ``to`` is
+    a person's key; what it lends must be the remit's own."""
+
+    key: Key
+    to: Key
+    acts: tuple[Acts, ...] = ()
+    channels: tuple[Channel, ...] = ()
+    until: date
+
+
+class RemitDecl(Model):
+    """One office's remit (VSC), with ``office_remits`` on: the nation-wide channels its
+    holder reads and the verbs he may take on each kind of thing. ``post`` is an office
+    asset's key."""
+
+    post: Key
+    channels: tuple[Channel, ...] = ()
+    acts: tuple[Acts, ...] = ()
+    grants: tuple[GrantDecl, ...] = ()
+
+
 class TriggerDecl(Model):
     """A mandate's trigger. ``history`` and ``quantity`` are keys."""
 
@@ -1283,6 +1306,9 @@ class WorldFile(Model):
     """The deck, read from the sidecar file, not from the world file itself."""
     topics: tuple[TopicDecl, ...] = ()
     """What people want and hold to, named once. Realism only."""
+    remits: SkipJsonSchema[tuple[RemitDecl, ...]] = ()
+    """With ``office_remits`` on, each office's remit. Realism only. Written by hand: not
+    offered to a model."""
     wars: SkipJsonSchema[tuple[WarDecl, ...]] = ()
     """Wars in force on the start date. Realism only. Written by hand: not offered to a model."""
     rules: SkipJsonSchema[tuple[Rule, ...]] = ()

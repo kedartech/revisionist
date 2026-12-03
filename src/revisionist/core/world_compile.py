@@ -142,6 +142,7 @@ from revisionist.core.realism.locks import (
 )
 from revisionist.core.realism.pipeline import Pipeline, Step
 from revisionist.core.realism.quantity import Quantity
+from revisionist.core.realism.remits import Grant, Remit
 from revisionist.core.realism.trade import TradeLine
 from revisionist.core.realism.war import Outlet, War, war_id_for
 from revisionist.core.state import Ladder, Removal, RemovalWay, Rule, State
@@ -163,6 +164,7 @@ from revisionist.core.world import (
     MandateDecl,
     PactClauseDecl,
     PieceKindDecl,
+    RemitDecl,
     RemovalDecl,
     ScopeDecl,
     ScopeSpec,
@@ -546,6 +548,7 @@ def _check_realism(world: WorldFile, sections: Mapping[str, str], problems: list
             "mandates",
             "outlets",
             "topics",
+            "remits",
             "wars",
             "rules",
             "map",
@@ -589,6 +592,7 @@ def _check_realism(world: WorldFile, sections: Mapping[str, str], problems: list
     _check_command(world, problems)
     _check_posts(world, sections, problems)
     _check_office(world, sections, problems)
+    _check_remits(world, sections, problems)
     _check_defiance(world, problems)
     _check_government(world, problems)
     _check_laws(world, problems)
@@ -2184,6 +2188,49 @@ def _check_government(world: WorldFile, problems: list[str]) -> None:
             problems.append(f"rules: {rule.value} needs a card with answers")
 
 
+def _check_remits(world: WorldFile, sections: Mapping[str, str], problems: list[str]) -> None:
+    """With ``office_remits`` on (VSC): a remit is an office's, once, and a grant lends
+    a person only what the remit holds. With it off a remit is refused."""
+    if not world.remits:
+        return
+    if Rule.OFFICE_REMITS not in world.rules:
+        problems.append("rules: remits need office_remits")
+    offices = {a.key for a in world.assets if a.kind is AssetKind.OFFICE}
+    seen: set[str] = set()
+    for r in world.remits:
+        where = f"remit {r.post}"
+        if r.post in seen:
+            problems.append(f"{where}: named twice")
+        seen.add(r.post)
+        _ref(problems, where, r.post, "asset", sections)
+        if r.post in sections and r.post not in offices:
+            problems.append(f"{where}: {r.post} is not an office")
+        try:
+            _remit(r, {k: k for k in sections})
+        except ValueError as e:
+            problems.append(f"{where}: {e}")
+        for g in r.grants:
+            _ref(problems, f"{where}: grant {g.key} to", g.to, "entity", sections)
+
+
+def _remit(r: RemitDecl, ids: Mapping[str, str]) -> Remit:
+    return Remit(
+        post=AssetId(ids[r.post]),
+        channels=frozenset(r.channels),
+        acts=r.acts,
+        grants=tuple(
+            Grant(
+                key=g.key,
+                to=EntityId(ids[g.to]),
+                acts=g.acts,
+                channels=frozenset(g.channels),
+                until=g.until,
+            )
+            for g in r.grants
+        ),
+    )
+
+
 def _check_office(world: WorldFile, sections: Mapping[str, str], problems: list[str]) -> None:
     """With ``office`` on (OFQ): it needs ``posts``; what an office rests on is a group
     or a body, and how its holder is removed names what its way needs. With it off, neither
@@ -3203,6 +3250,7 @@ def _emit_realism(world: WorldFile, ids: Mapping[str, str]) -> list[tuple[ev.Pay
         templates=templates,
         outlets=outlets,
         topics=tuple(_topic(t) for t in world.topics),
+        remits=tuple(_remit(r, ids) for r in world.remits),
     )
     out.append((declared, PUBLIC))
     for w in world.wars:

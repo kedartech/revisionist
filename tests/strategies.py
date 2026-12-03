@@ -76,6 +76,7 @@ from revisionist.core.realism import holders as rh
 from revisionist.core.realism import kinds as rk
 from revisionist.core.realism import offers as roff
 from revisionist.core.realism import pipeline as rp
+from revisionist.core.realism import remits as rrm
 from revisionist.core.realism import stance as rs
 from revisionist.core.realism import territory as tm
 from revisionist.core.realism.quantity import RESOLVER_KEYS, Quantity
@@ -542,6 +543,35 @@ topics = st.builds(
     levers=st.lists(labels, max_size=2).map(tuple),
     effects=st.lists(effect_kinds, max_size=2).map(tuple),
     words=st.lists(labels, max_size=2).map(tuple),
+)
+
+
+def _remit(
+    post: AssetId,
+    acts: tuple[rrm.Acts, ...],
+    channels: frozenset[rrm.Channel],
+    lend: list[tuple[str, EntityId, date]],
+) -> rrm.Remit:
+    grants = tuple(
+        rrm.Grant(key=k, to=to, acts=acts[:1], channels=channels, until=until)
+        for k, to, until in dict((k, (k, to, u)) for k, to, u in lend).values()
+    )
+    return rrm.Remit(post=post, acts=acts, channels=channels, grants=grants)
+
+
+remits = st.builds(
+    _remit,
+    post=asset_ids,
+    acts=st.lists(
+        st.builds(
+            rrm.Acts,
+            object=st.sampled_from(list(rx.ActObject)),
+            verbs=st.frozensets(st.sampled_from(list(rx.ActVerb)), min_size=1, max_size=2),
+        ),
+        max_size=2,
+    ).map(tuple),
+    channels=st.frozensets(st.sampled_from(rrm.Channel), max_size=3),
+    lend=st.lists(st.tuples(labels, entity_ids, in_world_dates), max_size=2),
 )
 
 biases = st.builds(
@@ -1322,6 +1352,7 @@ realism_payloads = st.one_of(
         pipelines=st.lists(pipelines, max_size=2).map(tuple),
         templates=st.lists(mandate_templates(), max_size=2).map(tuple),
         topics=st.lists(topics, max_size=2).map(tuple),
+        remits=st.lists(remits, max_size=2).map(tuple),
     ),
     st.builds(ev.FeatureSet, feature=features()),
     st.builds(

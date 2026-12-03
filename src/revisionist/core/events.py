@@ -129,6 +129,7 @@ from revisionist.core.realism.pipeline import (
     StepOutcome,
 )
 from revisionist.core.realism.quantity import Quantity
+from revisionist.core.realism.remits import Remit
 from revisionist.core.realism.stance import Standing
 from revisionist.core.realism.territory import StepCause, WorldMap
 from revisionist.core.realism.trade import TradeLine
@@ -604,8 +605,10 @@ class CardsDeclared(Model):
     """Each polity's newspaper, for the press to word public news in."""
     topics: tuple[Topic, ...] = ()
     """What people want and hold to, for the cards to name."""
+    remits: tuple[Remit, ...] = ()
+    """With ``office_remits`` on, each office's remit (VSC)."""
 
-    late_fields: ClassVar[frozenset[str]] = frozenset({"templates", "outlets", "topics"})
+    late_fields: ClassVar[frozenset[str]] = frozenset({"templates", "outlets", "topics", "remits"})
 
 
 class DocumentIssued(Model):

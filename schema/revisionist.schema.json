@@ -291,6 +291,30 @@
         "title": "ActVerb",
         "type": "string"
       },
+      "Acts": {
+        "additionalProperties": false,
+        "description": "The verbs a remit may take on one kind of thing.",
+        "properties": {
+          "object": {
+            "$ref": "#/$defs/ActObject"
+          },
+          "verbs": {
+            "items": {
+              "$ref": "#/$defs/ActVerb"
+            },
+            "minItems": 1,
+            "title": "Verbs",
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "object",
+          "verbs"
+        ],
+        "title": "Acts",
+        "type": "object"
+      },
       "AdminRead": {
         "additionalProperties": false,
         "properties": {
@@ -3284,6 +3308,14 @@
             "title": "Pipelines",
             "type": "array"
           },
+          "remits": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Remit"
+            },
+            "title": "Remits",
+            "type": "array"
+          },
           "templates": {
             "default": [],
             "items": {
@@ -3325,6 +3357,21 @@
         },
         "title": "Change",
         "type": "object"
+      },
+      "Channel": {
+        "description": "A nation-wide channel a remit may open; each is closed to a seat whose remit does\nnot open it. The names are typed scope labels.",
+        "enum": [
+          "economy",
+          "groups",
+          "offers",
+          "agreements",
+          "figures",
+          "reports",
+          "aims",
+          "forces"
+        ],
+        "title": "Channel",
+        "type": "string"
       },
       "ChannelKind": {
         "description": "How words travel. Each trades speed against exposure (direction, channels table).",
@@ -7630,6 +7677,50 @@
           "goal_id"
         ],
         "title": "GoalUndone",
+        "type": "object"
+      },
+      "Grant": {
+        "additionalProperties": false,
+        "description": "Part of a remit lent to one person, to the end of ``until``. Not lent on.",
+        "properties": {
+          "acts": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Acts"
+            },
+            "title": "Acts",
+            "type": "array"
+          },
+          "channels": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Channel"
+            },
+            "title": "Channels",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "to": {
+            "title": "To",
+            "type": "string"
+          },
+          "until": {
+            "format": "date",
+            "title": "Until",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "to",
+          "until"
+        ],
+        "title": "Grant",
         "type": "object"
       },
       "Group": {
@@ -13083,6 +13174,46 @@
         "title": "RelationshipTagSet",
         "type": "object"
       },
+      "Remit": {
+        "additionalProperties": false,
+        "description": "What one office's holder reads and may do beyond what every seat has.",
+        "properties": {
+          "acts": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Acts"
+            },
+            "title": "Acts",
+            "type": "array"
+          },
+          "channels": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Channel"
+            },
+            "title": "Channels",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "grants": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Grant"
+            },
+            "title": "Grants",
+            "type": "array"
+          },
+          "post": {
+            "title": "Post",
+            "type": "string"
+          }
+        },
+        "required": [
+          "post"
+        ],
+        "title": "Remit",
+        "type": "object"
+      },
       "Removal": {
         "additionalProperties": false,
         "description": "How a post's holder is removed (OFQ): the way, and what it names. Public: world\ndata.",
@@ -18163,6 +18294,30 @@
         "title": "ActVerb",
         "type": "string"
       },
+      "Acts": {
+        "additionalProperties": false,
+        "description": "The verbs a remit may take on one kind of thing.",
+        "properties": {
+          "object": {
+            "$ref": "#/$defs/ActObject"
+          },
+          "verbs": {
+            "items": {
+              "$ref": "#/$defs/ActVerb"
+            },
+            "minItems": 1,
+            "title": "Verbs",
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "object",
+          "verbs"
+        ],
+        "title": "Acts",
+        "type": "object"
+      },
       "Against": {
         "additionalProperties": false,
         "description": "A change while a named kind, or a piece of a named domain, is on the other side;\nwith ``when``, only while that condition holds.",
@@ -20266,6 +20421,21 @@
         },
         "title": "Change",
         "type": "object"
+      },
+      "Channel": {
+        "description": "A nation-wide channel a remit may open; each is closed to a seat whose remit does\nnot open it. The names are typed scope labels.",
+        "enum": [
+          "economy",
+          "groups",
+          "offers",
+          "agreements",
+          "figures",
+          "reports",
+          "aims",
+          "forces"
+        ],
+        "title": "Channel",
+        "type": "string"
       },
       "ChannelKind": {
         "description": "How words travel. Each trades speed against exposure (direction, channels table).",
@@ -22752,6 +22922,50 @@
         ],
         "title": "GoalSource",
         "type": "string"
+      },
+      "Grant": {
+        "additionalProperties": false,
+        "description": "Part of a remit lent to one person, to the end of ``until``. Not lent on.",
+        "properties": {
+          "acts": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Acts"
+            },
+            "title": "Acts",
+            "type": "array"
+          },
+          "channels": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Channel"
+            },
+            "title": "Channels",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "to": {
+            "title": "To",
+            "type": "string"
+          },
+          "until": {
+            "format": "date",
+            "title": "Until",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "to",
+          "until"
+        ],
+        "title": "Grant",
+        "type": "object"
       },
       "Group": {
         "additionalProperties": false,
@@ -26537,6 +26751,46 @@
         "title": "Relationship",
         "type": "object"
       },
+      "Remit": {
+        "additionalProperties": false,
+        "description": "What one office's holder reads and may do beyond what every seat has.",
+        "properties": {
+          "acts": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Acts"
+            },
+            "title": "Acts",
+            "type": "array"
+          },
+          "channels": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Channel"
+            },
+            "title": "Channels",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "grants": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Grant"
+            },
+            "title": "Grants",
+            "type": "array"
+          },
+          "post": {
+            "title": "Post",
+            "type": "string"
+          }
+        },
+        "required": [
+          "post"
+        ],
+        "title": "Remit",
+        "type": "object"
+      },
       "Removal": {
         "additionalProperties": false,
         "description": "How a post's holder is removed (OFQ): the way, and what it names. Public: world\ndata.",
@@ -30120,6 +30374,13 @@
           "$ref": "#/$defs/Relationship"
         },
         "title": "Relationships",
+        "type": "object"
+      },
+      "remits": {
+        "additionalProperties": {
+          "$ref": "#/$defs/Remit"
+        },
+        "title": "Remits",
         "type": "object"
       },
       "replaced": {

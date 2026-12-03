@@ -29,6 +29,11 @@ the fuel stock only, published agreements only, no offers to its blocs, public
 quantities only, and of his aims neither whether one holds nor when it was met where a
 leaf on his own nation's facts could decide it.
 
+With ``office_remits`` on (VSC) each seat reads its nation's books through its own
+remit: a channel neither its post's remit nor a live grant to its person opens reads as
+it does to a commander held to his post, so two seats of one nation share no private
+view because the nation matches. ``held_to`` answers per channel for every reader.
+
 A development is the engine's until it fires: its window, chance, condition, effects
 and asks are not in a view before then, and a skipped one never is.
 """
@@ -68,10 +73,12 @@ from revisionist.core.realism import (
     economy,
     groups,
     offers,
+    remits,
 )
 from revisionist.core.realism.card import CardFace, CardPath, SeatCard
 from revisionist.core.realism.document import DocumentView
 from revisionist.core.realism.quantity import Quantity
+from revisionist.core.realism.remits import Channel
 from revisionist.core.state import Rule, SeatFace, State, View, Wake, seat_of_person
 from revisionist.core.visibility import Scope, Visibility
 
@@ -147,6 +154,14 @@ def at_post(state: State, seat: SeatId) -> bool:
     return card is not None and card.path is CardPath.MILITARY
 
 
+def held_to(state: State, seat: SeatId, channel: Channel) -> bool:
+    """Whether ``seat`` reads ``channel`` as a post would: held to his post (PVW), or
+    with ``office_remits`` on, a channel his remit and live grants do not open."""
+    if at_post(state, seat):
+        return True
+    return channel not in remits.project(state, seat, state.in_world_date)
+
+
 def _goals(state: State, seat: SeatId, post: bool) -> dict[GoalId, Goal]:
     """The goals ``seat`` sees; held to his post, each as ``goals.at_post`` leaves it."""
     seen = {k: g for k, g in state.goals.items() if sees_goal(state, g, seat)}
@@ -158,7 +173,7 @@ def _goals(state: State, seat: SeatId, post: bool) -> dict[GoalId, Goal]:
 def untold_goals(state: State, seat: SeatId) -> frozenset[GoalId]:
     """The goals in ``seat``'s view whose met, undone and progress it is not told: held to
     his post, each ``goals.at_post`` blanks. The feed and the playback both read this."""
-    if not at_post(state, seat):
+    if not held_to(state, seat, Channel.AIMS):
         return frozenset()
     return frozenset(
         k
@@ -217,7 +232,10 @@ def project(state: State, seat: SeatId) -> View:
     me = state.seats[seat]
     card = state.cards.get(me.embodies)
     assets = _visible(state.assets, seat)
-    post = at_post(state, seat)
+
+    def shut(c: Channel) -> bool:
+        return held_to(state, seat, c)
+
     return View(
         viewer=seat,
         campaign_id=state.campaign_id,
@@ -233,7 +251,7 @@ def project(state: State, seat: SeatId) -> View:
         facts=_visible(state.facts, seat),
         scheduled=_scheduled(state.scheduled, seat),
         commitments=_visible(state.commitments, seat),
-        goals=_goals(state, seat, post),
+        goals=_goals(state, seat, shut(Channel.AIMS)),
         mandates=_visible(state.mandates, seat),
         wars=dict(state.wars),
         ended_wars=state.ended_wars,
@@ -244,10 +262,10 @@ def project(state: State, seat: SeatId) -> View:
         aim_patterns=state.aim_patterns,
         own_aims=_own_aims(state, seat),
         holders=dict(state.holders),
-        economy=economy.seen_by(state, seat, post=post),
-        groups=groups.seen_by(state, seat, post=post),
-        offers=() if post else offers.seen_by(state, seat),
-        agreements=agreement.seen_by(state, seat, post=post),
+        economy=economy.seen_by(state, seat, post=shut(Channel.ECONOMY)),
+        groups=groups.seen_by(state, seat, post=shut(Channel.GROUPS)),
+        offers=() if shut(Channel.OFFERS) else offers.seen_by(state, seat),
+        agreements=agreement.seen_by(state, seat, post=shut(Channel.AGREEMENTS)),
         conferences=conference.seen_by(state, seat),
         wake=_wake(state, seat),
         phase=state.phase,
@@ -268,7 +286,7 @@ def project(state: State, seat: SeatId) -> View:
             for k, o in state.orders.items()
             if o.issuer == seat
         },
-        quantities=_quantities(state, seat, post),
+        quantities=_quantities(state, seat, shut(Channel.FIGURES)),
         routed={k: o.view() for k, o in state.routed.items() if o.issuer == seat},
         held={k: h for k, h in state.held.items() if h.issuer == seat},
         asked={
@@ -279,7 +297,7 @@ def project(state: State, seat: SeatId) -> View:
         incidents=defiance.as_seen(state.incidents, seat),
         style=state.styles.get(seat),
         reports={
-            **detect.seen_by(state, seat, post=post),
+            **detect.seen_by(state, seat, post=shut(Channel.REPORTS)),
             **detect.envoys(state, seat),
         },
     )

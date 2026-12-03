@@ -77,6 +77,7 @@ from revisionist.core.realism.locks import Asked, HeldOrder, LockRow
 from revisionist.core.realism.offers import PricedOffer
 from revisionist.core.realism.pipeline import Order, Pipeline
 from revisionist.core.realism.quantity import Quantity
+from revisionist.core.realism.remits import Remit
 from revisionist.core.realism.stance import Standing
 from revisionist.core.realism.territory import WorldMap
 from revisionist.core.realism.war import NewsEvent, Outlet, War, WarEnd
@@ -496,6 +497,9 @@ class State(_World):
     )
     """With ``political_actions`` on, each filed political act by its seat and key
     (``political_act_filed``, GRM). Engine only: sealed to the seat that filed it."""
+    remits: dict[AssetId, Remit] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    """With ``office_remits`` on, each office's remit by its post (``cards_declared``,
+    VSC), declared with the cards. The view reads only the seat's own remit."""
     chosen: dict[OrderId, dict[SeatId, bool]] = Field(
         default_factory=dict, exclude_if=lambda v: not v
     )

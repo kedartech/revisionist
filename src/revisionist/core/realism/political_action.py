@@ -5,7 +5,9 @@ a question, a post, a person, a holding, an agreement or a domestic group. Each 
 typed (verb, object kind and id, parameters), names the person, grant and round the seat
 believes it acts under, and carries a key that makes a retry harmless.
 
-``cabinet_action`` checks the act against today's card and post authority and files it as
+``cabinet_action`` checks the act against today's card and post authority (and, with
+``office_remits`` on, against ``remits.authorizes``: the seat's post's remit or a live
+grant lent to its person) and files it as
 a sealed intent for its round; ``due`` lists a round's acts in the fixed order of
 ``order_key`` (campaign, round, object, actor), never in the order they arrived; and
 ``resolve`` turns one act into the existing effects it stands for, checked again by the
@@ -27,7 +29,7 @@ from datetime import date
 from revisionist.core import events as ev
 from revisionist.core.ids import AssetId, EntityId, OrderId, SeatId, derived_id
 from revisionist.core.ontology import EntityKind, EntityStatus
-from revisionist.core.realism import office, posts
+from revisionist.core.realism import office, posts, remits
 from revisionist.core.realism.agenda import Ask
 from revisionist.core.realism.effect import (
     ActObject,
@@ -248,7 +250,7 @@ def _plan(state: State, seat: SeatId, request: ActRequest, day: date) -> list[ev
     the seat's own holder, grant and round, and on the object as the seat may see it."""
     if not on(state) or _holder(state, seat) != request.holder:
         return None
-    if request.grant is not None or request.round < day:
+    if not remits.authorizes(state, seat, request, day) or request.round < day:
         return None
     if request.verb not in MATRIX[request.object]:
         return None

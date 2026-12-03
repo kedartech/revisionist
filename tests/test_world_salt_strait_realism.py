@@ -775,6 +775,7 @@ ABSENT_ON_PURPOSE = {
     "clocks": "the older ruleset only",
     "facts": "the older ruleset only",
     "commitments": "the older ruleset only",
+    "remits": "office remits stay off: no office reads past its own post",
 }
 """The questions on main that Salt Strait leaves unanswered, each on purpose, by the first
 key of its row in ``worlds/TEMPLATE.md``, with why (SSO rule 4)."""

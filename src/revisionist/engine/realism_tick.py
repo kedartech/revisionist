@@ -69,7 +69,9 @@ from revisionist.core.realism import (
     political_action,
     posts,
     process,
+    remits,
     territory,
+    war_rules,
 )
 from revisionist.core.realism.advance import Wake, next_wake
 from revisionist.core.realism.agenda import Ask
@@ -101,6 +103,7 @@ from revisionist.core.realism.pipelines import (
     waiting_on_human,
 )
 from revisionist.core.realism.press import news_pages
+from revisionist.core.realism.remits import Channel
 from revisionist.core.realism.resolvers import (
     ON_DAY,
     ON_ORDER,
@@ -457,16 +460,18 @@ def _scope_of(state: State, payload: ev.Payload) -> Scope:
     if isinstance(payload, ev.OrderDrafted) and payload.order.issuer not in actors.readers(state):
         return private_to(payload.order.issuer)
     if isinstance(payload, ev.PieceStepped):
-        return _nation_scope(state, payload.nation)
+        return _remit_scope(state, payload.nation, Channel.FORCES, _marked(state, payload))
     if isinstance(payload, ev.EconomySet):
-        return _nation_scope(state, payload.polity)
+        return _remit_scope(state, payload.polity, Channel.ECONOMY)
     if isinstance(payload, ev.GroupMoved):
-        return _nation_scope(state, payload.polity)  # true support: the nation's seats (GRP)
+        # true support: the nation's seats (GRP)
+        return _remit_scope(state, payload.polity, Channel.GROUPS)
     if isinstance(payload, ev.OfferMade):
-        return _nation_scope(state, payload.offer.nation)  # PRC: the bloc's nation's seats
+        # PRC: the bloc's nation's seats
+        return _remit_scope(state, payload.offer.nation, Channel.OFFERS)
     if isinstance(payload, ev.OfferSettled):
         settled = next(o for o in state.offers if o.offer_id == payload.offer_id)
-        return _nation_scope(state, settled.nation)
+        return _remit_scope(state, settled.nation, Channel.OFFERS)
     if isinstance(payload, ev.GroupProposed | ev.LossesHeld):
         # Engine only: the writing in waiting, the battle losses held (LSS).
         held = SeatId(derived_id(state.campaign_id, "engine-only", "groups"))
@@ -474,7 +479,7 @@ def _scope_of(state: State, payload: ev.Payload) -> Scope:
     if isinstance(payload, ev.ContestMoved | ev.ContestDecided):
         return state.contests[payload.contest_id].scope  # CON: the contest's own audience
     if isinstance(payload, ev.StepRefused):
-        return _nation_scope(state, payload.nation)
+        return _remit_scope(state, payload.nation, Channel.FORCES, _marked(state, payload))
     if isinstance(payload, ev.AgreementOffered):
         return agreement.parties_scope(state, payload.offer.parties)
     if isinstance(payload, ev.AgreementMade):
@@ -492,14 +497,14 @@ def _scope_of(state: State, payload: ev.Payload) -> Scope:
         return private_to(payload.seat_id)  # CNF: the voter's alone
     if isinstance(payload, ev.TradeSet):
         # True figures: sealed to the seats of the two nations the line joins.
-        a = _nation_scope(state, payload.line.exporter).known_by
-        b = _nation_scope(state, payload.line.importer).known_by
+        a = _remit_scope(state, payload.line.exporter, Channel.ECONOMY).known_by
+        b = _remit_scope(state, payload.line.importer, Channel.ECONOMY).known_by
         return Scope(visibility=Visibility.RESTRICTED, known_by=a | b)
     if isinstance(payload, ev.YieldChanged):
         # True figures: sealed to the holder's seats, or to no seat if it has none.
         owner = economy.holder(state, payload.area)
         if owner is not None:
-            return _nation_scope(state, owner)
+            return _remit_scope(state, owner, Channel.ECONOMY)
         held = SeatId(derived_id(state.campaign_id, "engine-only", "yield"))
         return Scope(visibility=Visibility.RESTRICTED, known_by=frozenset({held}))
     if isinstance(payload, ev.CaptureCounted):
@@ -539,6 +544,31 @@ def _nation_scope(state: State, nation: EntityId) -> Scope:
     )
     held = seats or frozenset({SeatId(derived_id(state.campaign_id, "nation-seats", nation))})
     return Scope(visibility=Visibility.RESTRICTED, known_by=held)
+
+
+def _remit_scope(
+    state: State, nation: EntityId, channel: Channel, own: frozenset[SeatId] = frozenset()
+) -> Scope:
+    """``_nation_scope`` narrowed, with ``office_remits`` on (VSC), to the seats whose remit
+    or live grant opens ``channel`` and to ``own`` (the seats the fact is theirs)."""
+    seats = _nation_scope(state, nation).known_by
+    kept = remits.readers(state, seats, channel) | (own & seats)
+    if kept == seats:
+        return _nation_scope(state, nation)
+    held = kept or frozenset({SeatId(derived_id(state.campaign_id, "nation-seats", nation))})
+    return Scope(visibility=Visibility.RESTRICTED, known_by=held)
+
+
+def _marked(state: State, payload: ev.PieceStepped | ev.StepRefused) -> frozenset[SeatId]:
+    """The seats that command the piece the step names by its mark."""
+    if not remits.on(state):
+        return frozenset()
+    return frozenset(
+        s
+        for f in state.features.values()
+        if territory.mark_key(state, payload.nation, f) == payload.mark
+        for s, _ in war_rules.commanders(state, f.feature_id)
+    )
 
 
 def _amend(em: Emitter, events: Sequence[Event]) -> list[Event]:
@@ -983,7 +1013,8 @@ def make_offer(
     if today is None:
         raise ValueError(offers.NOT_ON)
     made = offers.offer(state, seat, bloc, measure, price, today)
-    _append_all(store, state, [(made, _nation_scope(state, made.offer.nation))], seat)
+    sealed = _remit_scope(state, made.offer.nation, Channel.OFFERS, frozenset({seat}))
+    _append_all(store, state, [(made, sealed)], seat)
     return made.offer
 
 

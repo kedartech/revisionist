@@ -381,6 +381,17 @@ def _incident_choice_filed(state: State, p: ev.IncidentChoiceFiled) -> State:
     )
 
 
+def _political_act_filed(state: State, p: ev.PoliticalActFiled) -> State:
+    """A seat's sealed political act (GRM), kept by its seat and key until its round. A
+    key is filed once: a second act under it is not a retry."""
+    if Rule.POLITICAL_ACTIONS not in state.rules:
+        raise FoldError("political_act_filed needs the political_actions rule")
+    key = p.act.slot
+    if key in state.political_acts:
+        raise FoldError(f"political act {key} is filed twice")
+    return state.model_copy(update={"political_acts": _put(state.political_acts, key, p.act)})
+
+
 def _ask_answered(state: State, p: ev.AskAnswered) -> State:
     """The card's answer to an ask, once, with ``ask_answers`` on, for a person no seat
     with a desk holds (AAK); or, with ``deciders`` on, a matter's answer on its due day
@@ -1331,6 +1342,7 @@ def _mutate(state: State, event: Event) -> State:
             | ev.IncidentOpened()
             | ev.IncidentAnswered()
             | ev.IncidentChoiceFiled()
+            | ev.PoliticalActFiled()
             | ev.MatterChosen()
             | ev.OfferMade()
             | ev.OfferSettled()
@@ -1812,6 +1824,8 @@ def _realism(state: State, p: ev.Payload) -> State:
             return _incident_answered(state, p)
         case ev.IncidentChoiceFiled():
             return _incident_choice_filed(state, p)
+        case ev.PoliticalActFiled():
+            return _political_act_filed(state, p)
         case ev.MatterChosen():
             return _matter_chosen(state, p)
         case ev.OfferMade():

@@ -1468,6 +1468,32 @@ realism_payloads = st.one_of(
         on=in_world_dates,
     ),
     st.builds(
+        ev.PoliticalActFiled,
+        act=st.builds(
+            rx.PoliticalAct,
+            request=st.builds(
+                rx.ActRequest,
+                key=labels,
+                verb=st.sampled_from(list(rx.ActVerb)),
+                object=st.sampled_from(list(rx.ActObject)),
+                object_id=labels,
+                params=st.builds(
+                    rx.ActParams,
+                    person=st.none() | entity_ids,
+                    choice=st.none() | st.booleans(),
+                    effect=st.none() | st.deferred(lambda: effects),
+                    words=st.text(max_size=40),
+                    cost=st.none() | st.integers(min_value=0, max_value=100),
+                ),
+                holder=entity_ids,
+                round=in_world_dates,
+                grant=st.none() | labels,
+            ),
+            actor=seat_ids,
+            filed=in_world_dates,
+        ),
+    ),
+    st.builds(
         ev.OfficeQuestionDecided,
         question_id=labels,
         post=asset_ids,

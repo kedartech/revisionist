@@ -165,6 +165,9 @@ NEVER: frozenset[str] = frozenset(
         # A superior's sealed answer to an incident is his until the due day lands it, and
         # nobody reads whether a person or his card gave it (DFY).
         "incident_choice_filed",
+        # A seat's political act is its own until its round; others may read only what
+        # its effect makes public then (GRM).
+        "political_act_filed",
         # A holder's choice at a step on another seat's order is theirs until the
         # step's held due day takes it (SHS).
         "step_chosen",

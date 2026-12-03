@@ -10,6 +10,19 @@
         "title": "Act",
         "type": "string"
       },
+      "ActObject": {
+        "description": "The six kinds of thing a political act works on (``political_actions``).",
+        "enum": [
+          "question",
+          "post",
+          "person",
+          "holding",
+          "agreement",
+          "group"
+        ],
+        "title": "ActObject",
+        "type": "string"
+      },
       "ActOf": {
         "additionalProperties": false,
         "description": "``person`` did their historical act. Met when no human plays them (history\nfollows the record); else only when an order that human filed has got there.",
@@ -69,6 +82,214 @@
         ],
         "title": "ActOf",
         "type": "object"
+      },
+      "ActParams": {
+        "additionalProperties": false,
+        "description": "What a political act names besides its object; each verb reads only its own.",
+        "properties": {
+          "choice": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Choice"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cost"
+          },
+          "effect": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "allocate": "#/$defs/Allocate",
+                    "appointment": "#/$defs/Appointment",
+                    "deal": "#/$defs/Deal",
+                    "disclosure": "#/$defs/Disclosure",
+                    "disposition": "#/$defs/ShiftDisposition",
+                    "engagement": "#/$defs/SetEngagement",
+                    "investigate": "#/$defs/Investigate",
+                    "measure": "#/$defs/ProposeMeasure",
+                    "move_force": "#/$defs/MoveForce",
+                    "statement": "#/$defs/MakeStatement"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/MoveForce"
+                  },
+                  {
+                    "$ref": "#/$defs/SetEngagement"
+                  },
+                  {
+                    "$ref": "#/$defs/Allocate"
+                  },
+                  {
+                    "$ref": "#/$defs/Appointment"
+                  },
+                  {
+                    "$ref": "#/$defs/ProposeMeasure"
+                  },
+                  {
+                    "$ref": "#/$defs/MakeStatement"
+                  },
+                  {
+                    "$ref": "#/$defs/Investigate"
+                  },
+                  {
+                    "$ref": "#/$defs/Deal"
+                  },
+                  {
+                    "$ref": "#/$defs/ShiftDisposition"
+                  },
+                  {
+                    "$ref": "#/$defs/Disclosure"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Effect"
+          },
+          "person": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Person"
+          },
+          "words": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Words",
+            "type": "string"
+          }
+        },
+        "title": "ActParams",
+        "type": "object"
+      },
+      "ActRequest": {
+        "additionalProperties": false,
+        "description": "A seat's political act as it files it: what it believes of its own holder, grant\nand round, so a request made on an old view is refused, and a key that makes a retry\nharmless.",
+        "properties": {
+          "grant": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Grant"
+          },
+          "holder": {
+            "title": "Holder",
+            "type": "string"
+          },
+          "key": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "object": {
+            "$ref": "#/$defs/ActObject"
+          },
+          "object_id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Object Id",
+            "type": "string"
+          },
+          "params": {
+            "$ref": "#/$defs/ActParams",
+            "default": {
+              "choice": null,
+              "cost": null,
+              "effect": null,
+              "person": null,
+              "words": ""
+            }
+          },
+          "round": {
+            "format": "date",
+            "title": "Round",
+            "type": "string"
+          },
+          "verb": {
+            "$ref": "#/$defs/ActVerb"
+          }
+        },
+        "required": [
+          "key",
+          "verb",
+          "object",
+          "object_id",
+          "holder",
+          "round"
+        ],
+        "title": "ActRequest",
+        "type": "object"
+      },
+      "ActVerb": {
+        "description": "Every verb of the political grammar; ``political_action.MATRIX`` says which kind\nof thing takes which.",
+        "enum": [
+          "raise",
+          "schedule",
+          "hold_back",
+          "amend",
+          "force_decision",
+          "decide",
+          "vote",
+          "appoint",
+          "dismiss",
+          "hand_over",
+          "take_back",
+          "ask",
+          "offer",
+          "press",
+          "threaten",
+          "allocate",
+          "order",
+          "publish",
+          "withhold",
+          "propose",
+          "sign",
+          "break",
+          "appeal",
+          "concede",
+          "suppress"
+        ],
+        "title": "ActVerb",
+        "type": "string"
       },
       "AdminRead": {
         "additionalProperties": false,
@@ -11668,6 +11889,51 @@
         "title": "PlayStyleSet",
         "type": "object"
       },
+      "PoliticalAct": {
+        "additionalProperties": false,
+        "description": "A filed political act: sealed to its seat, resolved at its round in the order of\n``political_action.order_key``.",
+        "properties": {
+          "actor": {
+            "title": "Actor",
+            "type": "string"
+          },
+          "filed": {
+            "format": "date",
+            "title": "Filed",
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/$defs/ActRequest"
+          }
+        },
+        "required": [
+          "request",
+          "actor",
+          "filed"
+        ],
+        "title": "PoliticalAct",
+        "type": "object"
+      },
+      "PoliticalActFiled": {
+        "additionalProperties": false,
+        "description": "A seat's political act, checked against its own authority and filed as a sealed\nintent dated for its round (GRM). Sealed to that seat and never fed: the act's effect\nis what others may come to see, at its round.",
+        "properties": {
+          "act": {
+            "$ref": "#/$defs/PoliticalAct"
+          },
+          "kind": {
+            "const": "political_act_filed",
+            "default": "political_act_filed",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "act"
+        ],
+        "title": "PoliticalActFiled",
+        "type": "object"
+      },
       "Pools": {
         "additionalProperties": false,
         "description": "A nation's pools, filled on the first of each month.",
@@ -17103,6 +17369,7 @@
             "own_aim_set": "#/$defs/OwnAimSet",
             "piece_stepped": "#/$defs/PieceStepped",
             "play_style_set": "#/$defs/PlayStyleSet",
+            "political_act_filed": "#/$defs/PoliticalActFiled",
             "post_changed": "#/$defs/PostChanged",
             "post_move_ordered": "#/$defs/PostMoveOrdered",
             "post_move_settled": "#/$defs/PostMoveSettled",
@@ -17374,6 +17641,9 @@
             "$ref": "#/$defs/IncidentChoiceFiled"
           },
           {
+            "$ref": "#/$defs/PoliticalActFiled"
+          },
+          {
             "$ref": "#/$defs/MatterChosen"
           },
           {
@@ -17612,6 +17882,19 @@
         "title": "Act",
         "type": "string"
       },
+      "ActObject": {
+        "description": "The six kinds of thing a political act works on (``political_actions``).",
+        "enum": [
+          "question",
+          "post",
+          "person",
+          "holding",
+          "agreement",
+          "group"
+        ],
+        "title": "ActObject",
+        "type": "string"
+      },
       "ActOf": {
         "additionalProperties": false,
         "description": "``person`` did their historical act. Met when no human plays them (history\nfollows the record); else only when an order that human filed has got there.",
@@ -17671,6 +17954,214 @@
         ],
         "title": "ActOf",
         "type": "object"
+      },
+      "ActParams": {
+        "additionalProperties": false,
+        "description": "What a political act names besides its object; each verb reads only its own.",
+        "properties": {
+          "choice": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Choice"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cost"
+          },
+          "effect": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "allocate": "#/$defs/Allocate",
+                    "appointment": "#/$defs/Appointment",
+                    "deal": "#/$defs/Deal",
+                    "disclosure": "#/$defs/Disclosure",
+                    "disposition": "#/$defs/ShiftDisposition",
+                    "engagement": "#/$defs/SetEngagement",
+                    "investigate": "#/$defs/Investigate",
+                    "measure": "#/$defs/ProposeMeasure",
+                    "move_force": "#/$defs/MoveForce",
+                    "statement": "#/$defs/MakeStatement"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/MoveForce"
+                  },
+                  {
+                    "$ref": "#/$defs/SetEngagement"
+                  },
+                  {
+                    "$ref": "#/$defs/Allocate"
+                  },
+                  {
+                    "$ref": "#/$defs/Appointment"
+                  },
+                  {
+                    "$ref": "#/$defs/ProposeMeasure"
+                  },
+                  {
+                    "$ref": "#/$defs/MakeStatement"
+                  },
+                  {
+                    "$ref": "#/$defs/Investigate"
+                  },
+                  {
+                    "$ref": "#/$defs/Deal"
+                  },
+                  {
+                    "$ref": "#/$defs/ShiftDisposition"
+                  },
+                  {
+                    "$ref": "#/$defs/Disclosure"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Effect"
+          },
+          "person": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Person"
+          },
+          "words": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Words",
+            "type": "string"
+          }
+        },
+        "title": "ActParams",
+        "type": "object"
+      },
+      "ActRequest": {
+        "additionalProperties": false,
+        "description": "A seat's political act as it files it: what it believes of its own holder, grant\nand round, so a request made on an old view is refused, and a key that makes a retry\nharmless.",
+        "properties": {
+          "grant": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Grant"
+          },
+          "holder": {
+            "title": "Holder",
+            "type": "string"
+          },
+          "key": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "object": {
+            "$ref": "#/$defs/ActObject"
+          },
+          "object_id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Object Id",
+            "type": "string"
+          },
+          "params": {
+            "$ref": "#/$defs/ActParams",
+            "default": {
+              "choice": null,
+              "cost": null,
+              "effect": null,
+              "person": null,
+              "words": ""
+            }
+          },
+          "round": {
+            "format": "date",
+            "title": "Round",
+            "type": "string"
+          },
+          "verb": {
+            "$ref": "#/$defs/ActVerb"
+          }
+        },
+        "required": [
+          "key",
+          "verb",
+          "object",
+          "object_id",
+          "holder",
+          "round"
+        ],
+        "title": "ActRequest",
+        "type": "object"
+      },
+      "ActVerb": {
+        "description": "Every verb of the political grammar; ``political_action.MATRIX`` says which kind\nof thing takes which.",
+        "enum": [
+          "raise",
+          "schedule",
+          "hold_back",
+          "amend",
+          "force_decision",
+          "decide",
+          "vote",
+          "appoint",
+          "dismiss",
+          "hand_over",
+          "take_back",
+          "ask",
+          "offer",
+          "press",
+          "threaten",
+          "allocate",
+          "order",
+          "publish",
+          "withhold",
+          "propose",
+          "sign",
+          "break",
+          "appeal",
+          "concede",
+          "suppress"
+        ],
+        "title": "ActVerb",
+        "type": "string"
       },
       "Against": {
         "additionalProperties": false,
@@ -25084,6 +25575,31 @@
         "title": "PlayStyle",
         "type": "string"
       },
+      "PoliticalAct": {
+        "additionalProperties": false,
+        "description": "A filed political act: sealed to its seat, resolved at its round in the order of\n``political_action.order_key``.",
+        "properties": {
+          "actor": {
+            "title": "Actor",
+            "type": "string"
+          },
+          "filed": {
+            "format": "date",
+            "title": "Filed",
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/$defs/ActRequest"
+          }
+        },
+        "required": [
+          "request",
+          "actor",
+          "filed"
+        ],
+        "title": "PoliticalAct",
+        "type": "object"
+      },
       "Pools": {
         "additionalProperties": false,
         "description": "A nation's pools, filled on the first of each month.",
@@ -29569,6 +30085,13 @@
           "$ref": "#/$defs/Pipeline"
         },
         "title": "Pipelines",
+        "type": "object"
+      },
+      "political_acts": {
+        "additionalProperties": {
+          "$ref": "#/$defs/PoliticalAct"
+        },
+        "title": "Political Acts",
         "type": "object"
       },
       "post_moves": {

@@ -99,7 +99,13 @@ from revisionist.core.realism.defiance import Defied, Incident, Verdict
 from revisionist.core.realism.detect import Agent, Intelligence, Report, Shift
 from revisionist.core.realism.document import DocumentTruth, DocumentView, Feed
 from revisionist.core.realism.economy import Amount, Pools
-from revisionist.core.realism.effect import EffectKind, EstimatedEffect, Fidelity, RoutedOrder
+from revisionist.core.realism.effect import (
+    EffectKind,
+    EstimatedEffect,
+    Fidelity,
+    PoliticalAct,
+    RoutedOrder,
+)
 from revisionist.core.realism.geography import Feature
 from revisionist.core.realism.groups import Cause as GroupCause
 from revisionist.core.realism.groups import (
@@ -824,6 +830,15 @@ class IncidentChoiceFiled(Model):
     seat_id: SeatId
     verdict: Verdict
     on: date
+
+
+class PoliticalActFiled(Model):
+    """A seat's political act, checked against its own authority and filed as a sealed
+    intent dated for its round (GRM). Sealed to that seat and never fed: the act's effect
+    is what others may come to see, at its round."""
+
+    kind: Literal["political_act_filed"] = "political_act_filed"
+    act: PoliticalAct
 
 
 class AskAnswered(Model):
@@ -1726,6 +1741,7 @@ Payload = Annotated[
     | IncidentOpened
     | IncidentAnswered
     | IncidentChoiceFiled
+    | PoliticalActFiled
     | MatterChosen
     | OfferMade
     | OfferSettled
@@ -1851,6 +1867,7 @@ MUTATING_KINDS: frozenset[str] = frozenset(
         "incident_opened",
         "incident_answered",
         "incident_choice_filed",
+        "political_act_filed",
         "matter_chosen",
         "offer_made",
         "offer_settled",

@@ -66,6 +66,7 @@ from revisionist.core.realism import (
     offers,
     office,
     opponents,
+    political_action,
     posts,
     process,
     territory,
@@ -76,6 +77,7 @@ from revisionist.core.realism.arrivals import arrivals
 from revisionist.core.realism.card import Lever, ParamKind, ParamSpec, ParamValue, PostCause
 from revisionist.core.realism.document import DocumentView, Feed
 from revisionist.core.realism.effect import (
+    ActRequest,
     Appointment,
     Deal,
     Effect,
@@ -416,6 +418,8 @@ def _scope_of(state: State, payload: ev.Payload) -> Scope:
         return office.scope_of(state, payload.question)  # OFQ: the holder's nation's seats
     if isinstance(payload, ev.OfficeChoiceFiled):
         return office.choice_scope(payload.seat_id)  # OFQ: sealed to the seat that chose
+    if isinstance(payload, ev.PoliticalActFiled):
+        return political_action.scope(payload.act)  # GRM: sealed to the seat that acted
     if isinstance(payload, ev.DocumentIssued):
         return payload.document.scope
     if isinstance(payload, ev.RelationshipSet):
@@ -632,6 +636,8 @@ def _walk(em: Emitter, events: Sequence[Event], before: date, until: date) -> li
         day_from, day_mark = state, len(out)  # GRP: the day's happenings are read from here
         for move_id in ladder.due(state):  # LDR: changes ordered a wake ago land
             add(ladder.land(state, move_id, day))
+        for act in political_action.due(state, day):  # GRM: a round's acts, in fixed order
+            add(political_action.resolve(state, act, day))
         for question_id in office.due(state, day):  # OFQ: a sitting on its day decides
             add(office.sit(state, question_id, day))
         add(office.arising(state, day))  # OFQ: an order's or a term's question opens
@@ -919,6 +925,19 @@ def choose_office(
         raise ValueError(office.NOT_YOURS)
     chosen = office.choose(state, seat, question_id, remove, today)
     _append_all(store, state, [(chosen, office.choice_scope(seat))], seat)
+
+
+def cabinet_action(
+    store: EventStore, campaign_id: CampaignId, seat: SeatId, request: ActRequest
+) -> None:
+    """The seat's political act filed as a sealed intent for its round (GRM); a retry
+    under the same key files nothing. Raises ``political_action.ActRefusedError``."""
+    state = load_state(store, campaign_id)
+    today = state.in_world_date
+    if today is None:
+        raise political_action.ActRefusedError
+    filed = political_action.cabinet_action(state, seat, request, today)
+    _append_all(store, state, [(p, _scope_of(state, p)) for p in filed], seat)
 
 
 def open_office_question(

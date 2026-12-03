@@ -128,6 +128,13 @@ def test_an_incident_and_its_answer_are_fed_and_the_sealed_choice_never_is() -> 
     assert "incident_choice_filed" in catchup.NEVER
 
 
+def test_a_filed_political_act_is_never_fed() -> None:
+    # A seat's political act is sealed to it until its round, like any sealed choice
+    # (GRM): nobody reads that it was filed, nor when.
+    assert "political_act_filed" in catchup.NEVER
+    assert "political_act_filed" not in catchup.FEED_KINDS
+
+
 def test_the_worlds_aim_patterns_and_a_seats_own_aim_are_fed() -> None:
     # The aim patterns are public rules of the world; a player's own aim is sealed to the
     # seat holding the person and kept only while that seat's view holds it (OWC).

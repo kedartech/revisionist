@@ -67,7 +67,7 @@ from revisionist.core.realism.defiance import Act, Defied, Incident, Verdict
 from revisionist.core.realism.detect import Intelligence, Picture, Report
 from revisionist.core.realism.document import Document, DocumentView, Feed
 from revisionist.core.realism.economy import Economy
-from revisionist.core.realism.effect import EffectKind, RoutedOrder, RoutedOrderView
+from revisionist.core.realism.effect import EffectKind, PoliticalAct, RoutedOrder, RoutedOrderView
 from revisionist.core.realism.geography import Feature
 from revisionist.core.realism.groups import Groups
 from revisionist.core.realism.holders import Capture, Holding
@@ -491,6 +491,11 @@ class State(_World):
     incident_choices: dict[Label, Verdict] = Field(default_factory=dict, exclude_if=lambda v: not v)
     """Each open incident's sealed answer by its superior's seat (``incident_choice_filed``,
     DFY), until the due day lands it. Engine only: nobody else learns that it was given."""
+    political_acts: dict[str, PoliticalAct] = Field(
+        default_factory=dict, exclude_if=lambda v: not v
+    )
+    """With ``political_actions`` on, each filed political act by its seat and key
+    (``political_act_filed``, GRM). Engine only: sealed to the seat that filed it."""
     chosen: dict[OrderId, dict[SeatId, bool]] = Field(
         default_factory=dict, exclude_if=lambda v: not v
     )

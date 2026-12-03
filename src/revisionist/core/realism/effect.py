@@ -723,6 +723,100 @@ class RoutedOrder(Model):
         )
 
 
+class ActObject(StrEnum):
+    """The six kinds of thing a political act works on (``political_actions``)."""
+
+    QUESTION = "question"
+    POST = "post"
+    PERSON = "person"
+    HOLDING = "holding"
+    AGREEMENT = "agreement"
+    GROUP = "group"
+
+
+class ActVerb(StrEnum):
+    """Every verb of the political grammar; ``political_action.MATRIX`` says which kind
+    of thing takes which."""
+
+    RAISE = "raise"
+    SCHEDULE = "schedule"
+    HOLD_BACK = "hold_back"
+    AMEND = "amend"
+    FORCE_DECISION = "force_decision"
+    DECIDE = "decide"
+    VOTE = "vote"
+    APPOINT = "appoint"
+    DISMISS = "dismiss"
+    HAND_OVER = "hand_over"
+    TAKE_BACK = "take_back"
+    ASK = "ask"
+    OFFER = "offer"
+    PRESS = "press"
+    THREATEN = "threaten"
+    ALLOCATE = "allocate"
+    ORDER = "order"
+    PUBLISH = "publish"
+    WITHHOLD = "withhold"
+    PROPOSE = "propose"
+    SIGN = "sign"
+    BREAK = "break"
+    APPEAL = "appeal"
+    CONCEDE = "concede"
+    SUPPRESS = "suppress"
+
+
+class ActParams(Model):
+    """What a political act names besides its object; each verb reads only its own."""
+
+    person: EntityId | None = None
+    """``appoint``, ``dismiss``: the person given or taken off the post."""
+    choice: bool | None = None
+    """``decide``, ``vote``: True to remove the holder the question is about."""
+    effect: Effect | None = None
+    """``order``: the typed order to the holding; ``propose``: the agreement offered."""
+    words: str = Field(default="", max_length=300)
+    """``ask``, ``offer``, ``press``, ``threaten``: what is said to the person."""
+    cost: int | None = Field(default=None, ge=0, le=100)
+    """``ask``, ``offer``, ``press``, ``threaten``: the cost the seat declares it will bear."""
+
+
+class ActRequest(Model):
+    """A seat's political act as it files it: what it believes of its own holder, grant
+    and round, so a request made on an old view is refused, and a key that makes a retry
+    harmless."""
+
+    key: Label = Field(min_length=1)
+    verb: ActVerb
+    object: ActObject
+    object_id: str = Field(min_length=1, max_length=80)
+    params: ActParams = ActParams()
+    holder: EntityId
+    """The person the seat believes it plays."""
+    round: date
+    """The round the seat believes it files for."""
+    grant: Label | None = None
+    """The grant the seat acts under; None for its own authority."""
+
+
+class PoliticalAct(Model):
+    """A filed political act: sealed to its seat, resolved at its round in the order of
+    ``political_action.order_key``."""
+
+    request: ActRequest
+    actor: SeatId
+    filed: date
+
+    @property
+    def slot(self) -> str:
+        """Where the state keeps it: its seat and key. The same key from another seat is
+        another act."""
+        return act_slot(self.actor, self.request.key)
+
+
+def act_slot(actor: SeatId, key: str) -> str:
+    return f"{actor}/{key}"
+
+
 __all__ = [
     "DISPOSITION_CAP",
     "ESTIMATED_ONLY",
@@ -733,6 +827,10 @@ __all__ = [
     "MAX_PARTIES",
     "PEACE_CLAUSES",
     "REFUSAL_LOYALTY",
+    "ActObject",
+    "ActParams",
+    "ActRequest",
+    "ActVerb",
     "AgreementClause",
     "Allocate",
     "Appointment",
@@ -762,6 +860,7 @@ __all__ = [
     "MoveForce",
     "PartRef",
     "PartView",
+    "PoliticalAct",
     "Posture",
     "ProposeMeasure",
     "Risks",
@@ -773,4 +872,5 @@ __all__ = [
     "RulingEffect",
     "SetEngagement",
     "ShiftDisposition",
+    "act_slot",
 ]

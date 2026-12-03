@@ -19,7 +19,7 @@ import { figuresThere } from './realism-piece.js';
 import { raiseEntries, raiseSheet } from './realism-raise.js';
 import { intelTokens, tokenBar, tokenChip, tokenOrder, tokenTargets } from './realism-reports.js';
 import { territoryDrawing, territoryView } from './realism-territory.js';
-import { formCheck, heldOn, isLocked, keptCheck, lockCheck, lockedChoice, locksOn } from './realism-locks.js';
+import { formCheck, heldOn, isLocked, keptCheck, lockCheck, lockChecks, lockedChoice, locksOn } from './realism-locks.js';
 import { diplomacyKey } from './realism-diplomacy.js';
 import { capitalAt, ownCapital } from './realism-capital.js';
 
@@ -510,7 +510,7 @@ export function theatreBoard(rv, ui, { pick, act, open, onCapital, hooks = {} } 
   const fig0 = view.querySelector('figure.rl-map-figure');
   if (fig0) fig0.after(...below);
   else view.append(...below);
-  if (piece && locksOn(rv)) for (const mv of piece.moves) lockCheck(rv, moveOrder(piece, mv), checked);
+  if (piece && locksOn(rv)) lockChecks(rv, piece.moves.map((mv) => moveOrder(piece, mv)), checked);
   showChip();
   redraw = () => {
     const fig = view.querySelector('figure.rl-map-figure');

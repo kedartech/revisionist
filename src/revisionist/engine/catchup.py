@@ -189,6 +189,8 @@ NEVER: frozenset[str] = frozenset(
         "card_amended",
         "stance_changed",
         "opponents_ranked",
+        # A program's measure enacted (PMG): a seat learns of the outcome it reads.
+        "measure_enacted",
         "answer_planned",
         "answer_made",
         "feature_set",

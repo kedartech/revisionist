@@ -80,6 +80,7 @@ from revisionist.core.realism.kinds import (
     Role,
 )
 from revisionist.core.realism.pipeline import StepAction, StepKind
+from revisionist.core.realism.program import MAX_MEASURES
 from revisionist.core.realism.quantity import ResolverKey
 from revisionist.core.realism.remits import Acts, Channel
 from revisionist.core.realism.territory import Coords, Sha256, TerrainKind
@@ -1203,6 +1204,25 @@ class GrantDecl(Model):
     until: date
 
 
+class MeasureDecl(Model):
+    """One measure of a program (PMG): enacted the first day its condition holds. The
+    condition names keys, like an aim's."""
+
+    key: Key
+    outcome_condition: WinCondition
+
+
+class ProgramDecl(Model):
+    """A nation's program (PMG), with ``political_programs`` on: a summary anyone may read
+    and the measures that carry it out. ``nation`` is a polity's key. It names no
+    person's aim: those stay on the cards."""
+
+    key: Key
+    nation: Key
+    public_summary: str = Field(min_length=1, max_length=280)
+    measures: tuple[MeasureDecl, ...] = Field(min_length=1, max_length=MAX_MEASURES)
+
+
 class RemitDecl(Model):
     """One office's remit (VSC), with ``office_remits`` on: the nation-wide channels its
     holder reads and the verbs he may take on each kind of thing. ``post`` is an office
@@ -1309,6 +1329,9 @@ class WorldFile(Model):
     remits: SkipJsonSchema[tuple[RemitDecl, ...]] = ()
     """With ``office_remits`` on, each office's remit. Realism only. Written by hand: not
     offered to a model."""
+    programs: SkipJsonSchema[tuple[ProgramDecl, ...]] = ()
+    """With ``political_programs`` on, each nation's programs. Realism only. Written by
+    hand: not offered to a model."""
     wars: SkipJsonSchema[tuple[WarDecl, ...]] = ()
     """Wars in force on the start date. Realism only. Written by hand: not offered to a model."""
     rules: SkipJsonSchema[tuple[Rule, ...]] = ()

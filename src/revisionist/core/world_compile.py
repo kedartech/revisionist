@@ -141,6 +141,7 @@ from revisionist.core.realism.locks import (
     Question,
 )
 from revisionist.core.realism.pipeline import Pipeline, Step
+from revisionist.core.realism.program import UNCOUNTED, Measure, Program
 from revisionist.core.realism.quantity import Quantity
 from revisionist.core.realism.remits import Grant, Remit
 from revisionist.core.realism.trade import TradeLine
@@ -164,6 +165,7 @@ from revisionist.core.world import (
     MandateDecl,
     PactClauseDecl,
     PieceKindDecl,
+    ProgramDecl,
     RemitDecl,
     RemovalDecl,
     ScopeDecl,
@@ -549,6 +551,7 @@ def _check_realism(world: WorldFile, sections: Mapping[str, str], problems: list
             "outlets",
             "topics",
             "remits",
+            "programs",
             "wars",
             "rules",
             "map",
@@ -593,6 +596,7 @@ def _check_realism(world: WorldFile, sections: Mapping[str, str], problems: list
     _check_posts(world, sections, problems)
     _check_office(world, sections, problems)
     _check_remits(world, sections, problems)
+    _check_programs(world, sections, problems)
     _check_defiance(world, problems)
     _check_government(world, problems)
     _check_laws(world, problems)
@@ -2213,6 +2217,47 @@ def _check_remits(world: WorldFile, sections: Mapping[str, str], problems: list[
             _ref(problems, f"{where}: grant {g.key} to", g.to, "entity", sections)
 
 
+def _check_programs(world: WorldFile, sections: Mapping[str, str], problems: list[str]) -> None:
+    """With ``political_programs`` on (PMG): a program is a polity's, named once, each
+    measure once, its condition reading outcomes the world declares and never who acted.
+    With it off a program is refused."""
+    if not world.programs:
+        return
+    if Rule.POLITICAL_PROGRAMS not in world.rules:
+        problems.append("rules: programs need political_programs")
+    polities = {e.key for e in world.entities if e.kind is EntityKind.POLITY}
+    groups_of = {d.nation: {g.key for g in d.groups} for d in world.groups}
+    seen: set[str] = set()
+    for p in world.programs:
+        where = f"program {p.key}"
+        if p.key in seen:
+            problems.append(f"{where}: named twice")
+        seen.add(p.key)
+        _ref(problems, where, p.nation, "entity", sections)
+        if p.nation in sections and p.nation not in polities:
+            problems.append(f"{where}: {p.nation} is not a polity")
+        measures = [m.key for m in p.measures]
+        if len(set(measures)) != len(measures):
+            problems.append(f"{where}: a measure is named twice")
+        for m in p.measures:
+            at = f"{where} measure {m.key}"
+            _check_condition(m.outcome_condition, at, sections, groups_of, problems)
+            if any(isinstance(leaf, UNCOUNTED) for leaf in leaves(m.outcome_condition)):
+                problems.append(f"{at}: a measure reads outcomes, not who acted")
+
+
+def _program(p: ProgramDecl, ids: Mapping[str, str]) -> Program:
+    return Program(
+        key=p.key,
+        nation=EntityId(ids[p.nation]),
+        public_summary=p.public_summary,
+        measures=tuple(
+            Measure(key=m.key, outcome_condition=_bind(m.outcome_condition, ids))
+            for m in p.measures
+        ),
+    )
+
+
 def _remit(r: RemitDecl, ids: Mapping[str, str]) -> Remit:
     return Remit(
         post=AssetId(ids[r.post]),
@@ -2640,14 +2685,26 @@ def _check_aim_rules(world: WorldFile, sections: Mapping[str, str], problems: li
                 problems.append(f"{at}: the card has no aim {r.aim}")
             if r.opens is not None and r.deadline is not None and r.opens > r.deadline:
                 problems.append(f"{at}: opens after its deadline")
-            if depth(r.condition) > MAX_DEPTH or len(leaves(r.condition)) > MAX_PARTS:
-                problems.append(f"{at}: condition too large")
-            for leaf in leaves(r.condition):
-                for name, section in _CONDITION_REFS.items():
-                    _ref(problems, at, getattr(leaf, name, None), section, sections)
-                _refs(problems, at, getattr(leaf, "between", ()), "entity", sections)
-                if isinstance(leaf, SupportAt) and leaf.group not in groups_of.get(leaf.nation, ()):
-                    problems.append(f"{at}: {leaf.nation} has no group {leaf.group}")
+            _check_condition(r.condition, at, sections, groups_of, problems)
+
+
+def _check_condition(
+    c: WinCondition,
+    at: str,
+    sections: Mapping[str, str],
+    groups_of: Mapping[str, set[str]],
+    problems: list[str],
+) -> None:
+    """A condition of bounded size that names what the world declares, a group by its
+    nation's own key."""
+    if depth(c) > MAX_DEPTH or len(leaves(c)) > MAX_PARTS:
+        problems.append(f"{at}: condition too large")
+    for leaf in leaves(c):
+        for name, section in _CONDITION_REFS.items():
+            _ref(problems, at, getattr(leaf, name, None), section, sections)
+        _refs(problems, at, getattr(leaf, "between", ()), "entity", sections)
+        if isinstance(leaf, SupportAt) and leaf.group not in groups_of.get(leaf.nation, ()):
+            problems.append(f"{at}: {leaf.nation} has no group {leaf.group}")
 
 
 def _polity_key(world: WorldFile, key: str) -> str | None:
@@ -3251,6 +3308,7 @@ def _emit_realism(world: WorldFile, ids: Mapping[str, str]) -> list[tuple[ev.Pay
         outlets=outlets,
         topics=tuple(_topic(t) for t in world.topics),
         remits=tuple(_remit(r, ids) for r in world.remits),
+        programs=tuple(_program(p, ids) for p in world.programs),
     )
     out.append((declared, PUBLIC))
     for w in world.wars:

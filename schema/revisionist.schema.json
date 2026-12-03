@@ -3308,6 +3308,14 @@
             "title": "Pipelines",
             "type": "array"
           },
+          "programs": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Program"
+            },
+            "title": "Programs",
+            "type": "array"
+          },
           "remits": {
             "default": [],
             "items": {
@@ -9990,6 +9998,123 @@
         "title": "MatterChosen",
         "type": "object"
       },
+      "Measure": {
+        "additionalProperties": false,
+        "description": "One measure of a program and whether it has been enacted.",
+        "properties": {
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "outcome_condition": {
+            "discriminator": {
+              "mapping": {
+                "act_of": "#/$defs/ActOf",
+                "all_of": "#/$defs/AllOf",
+                "any_of": "#/$defs/AnyOf",
+                "commitment_in_force": "#/$defs/CommitmentInForce",
+                "controls_asset": "#/$defs/ControlsAsset",
+                "disposition_at": "#/$defs/DispositionAt",
+                "entity_is": "#/$defs/EntityIs",
+                "holds_office": "#/$defs/HoldsOffice",
+                "meter_at": "#/$defs/MeterAt",
+                "ordered": "#/$defs/Ordered",
+                "quantity_at": "#/$defs/QuantityAt"
+              },
+              "propertyName": "check"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/HoldsOffice"
+              },
+              {
+                "$ref": "#/$defs/ControlsAsset"
+              },
+              {
+                "$ref": "#/$defs/EntityIs"
+              },
+              {
+                "$ref": "#/$defs/MeterAt"
+              },
+              {
+                "$ref": "#/$defs/CommitmentInForce"
+              },
+              {
+                "$ref": "#/$defs/DispositionAt"
+              },
+              {
+                "$ref": "#/$defs/ActOf"
+              },
+              {
+                "$ref": "#/$defs/Ordered"
+              },
+              {
+                "$ref": "#/$defs/QuantityAt"
+              },
+              {
+                "$ref": "#/$defs/AllOf"
+              },
+              {
+                "$ref": "#/$defs/AnyOf"
+              }
+            ],
+            "title": "Outcome Condition"
+          },
+          "status": {
+            "$ref": "#/$defs/MeasureStatus",
+            "default": "pending"
+          }
+        },
+        "required": [
+          "key",
+          "outcome_condition"
+        ],
+        "title": "Measure",
+        "type": "object"
+      },
+      "MeasureEnacted": {
+        "additionalProperties": false,
+        "description": "A program's measure is enacted: its outcome holds on ``on`` (PMG). Once per\nmeasure. Engine only, like the program it moves.",
+        "properties": {
+          "kind": {
+            "const": "measure_enacted",
+            "default": "measure_enacted",
+            "title": "Kind",
+            "type": "string"
+          },
+          "measure": {
+            "maxLength": 60,
+            "title": "Measure",
+            "type": "string"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          },
+          "program": {
+            "maxLength": 60,
+            "title": "Program",
+            "type": "string"
+          }
+        },
+        "required": [
+          "program",
+          "measure",
+          "on"
+        ],
+        "title": "MeasureEnacted",
+        "type": "object"
+      },
+      "MeasureStatus": {
+        "enum": [
+          "pending",
+          "enacted"
+        ],
+        "title": "MeasureStatus",
+        "type": "string"
+      },
       "Meter": {
         "additionalProperties": false,
         "properties": {
@@ -12691,6 +12816,44 @@
           }
         },
         "title": "Production",
+        "type": "object"
+      },
+      "Program": {
+        "additionalProperties": false,
+        "description": "A nation's public program: what it means to pass, in plain words and as measures.",
+        "properties": {
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "measures": {
+            "items": {
+              "$ref": "#/$defs/Measure"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Measures",
+            "type": "array"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "public_summary": {
+            "maxLength": 280,
+            "minLength": 1,
+            "title": "Public Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "nation",
+          "public_summary",
+          "measures"
+        ],
+        "title": "Program",
         "type": "object"
       },
       "Proposal": {
@@ -17476,6 +17639,7 @@
             "mandate_settled": "#/$defs/MandateSettled",
             "map_declared": "#/$defs/MapDeclared",
             "matter_chosen": "#/$defs/MatterChosen",
+            "measure_enacted": "#/$defs/MeasureEnacted",
             "meter_created": "#/$defs/MeterCreated",
             "narration_written": "#/$defs/NarrationWritten",
             "news_reported": "#/$defs/NewsReported",
@@ -17773,6 +17937,9 @@
           },
           {
             "$ref": "#/$defs/PoliticalActFiled"
+          },
+          {
+            "$ref": "#/$defs/MeasureEnacted"
           },
           {
             "$ref": "#/$defs/MatterChosen"
@@ -24707,6 +24874,89 @@
         "title": "MandateTemplate",
         "type": "object"
       },
+      "Measure": {
+        "additionalProperties": false,
+        "description": "One measure of a program and whether it has been enacted.",
+        "properties": {
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "outcome_condition": {
+            "discriminator": {
+              "mapping": {
+                "act_of": "#/$defs/ActOf",
+                "all_of": "#/$defs/AllOf",
+                "any_of": "#/$defs/AnyOf",
+                "commitment_in_force": "#/$defs/CommitmentInForce",
+                "controls_asset": "#/$defs/ControlsAsset",
+                "disposition_at": "#/$defs/DispositionAt",
+                "entity_is": "#/$defs/EntityIs",
+                "holds_office": "#/$defs/HoldsOffice",
+                "meter_at": "#/$defs/MeterAt",
+                "ordered": "#/$defs/Ordered",
+                "quantity_at": "#/$defs/QuantityAt"
+              },
+              "propertyName": "check"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/HoldsOffice"
+              },
+              {
+                "$ref": "#/$defs/ControlsAsset"
+              },
+              {
+                "$ref": "#/$defs/EntityIs"
+              },
+              {
+                "$ref": "#/$defs/MeterAt"
+              },
+              {
+                "$ref": "#/$defs/CommitmentInForce"
+              },
+              {
+                "$ref": "#/$defs/DispositionAt"
+              },
+              {
+                "$ref": "#/$defs/ActOf"
+              },
+              {
+                "$ref": "#/$defs/Ordered"
+              },
+              {
+                "$ref": "#/$defs/QuantityAt"
+              },
+              {
+                "$ref": "#/$defs/AllOf"
+              },
+              {
+                "$ref": "#/$defs/AnyOf"
+              }
+            ],
+            "title": "Outcome Condition"
+          },
+          "status": {
+            "$ref": "#/$defs/MeasureStatus",
+            "default": "pending"
+          }
+        },
+        "required": [
+          "key",
+          "outcome_condition"
+        ],
+        "title": "Measure",
+        "type": "object"
+      },
+      "MeasureStatus": {
+        "enum": [
+          "pending",
+          "enacted"
+        ],
+        "title": "MeasureStatus",
+        "type": "string"
+      },
       "Meter": {
         "additionalProperties": false,
         "properties": {
@@ -26386,6 +26636,44 @@
           }
         },
         "title": "Production",
+        "type": "object"
+      },
+      "Program": {
+        "additionalProperties": false,
+        "description": "A nation's public program: what it means to pass, in plain words and as measures.",
+        "properties": {
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "measures": {
+            "items": {
+              "$ref": "#/$defs/Measure"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Measures",
+            "type": "array"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "public_summary": {
+            "maxLength": 280,
+            "minLength": 1,
+            "title": "Public Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "nation",
+          "public_summary",
+          "measures"
+        ],
+        "title": "Program",
         "type": "object"
       },
       "Proposal": {
@@ -30360,6 +30648,13 @@
           "$ref": "#/$defs/Post"
         },
         "title": "Posts",
+        "type": "object"
+      },
+      "programs": {
+        "additionalProperties": {
+          "$ref": "#/$defs/Program"
+        },
+        "title": "Programs",
         "type": "object"
       },
       "quantities": {

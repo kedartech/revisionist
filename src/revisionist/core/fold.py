@@ -105,6 +105,7 @@ from revisionist.core.realism.pipeline import (
     StepAction,
     StepKind,
 )
+from revisionist.core.realism.program import MeasureStatus, Program
 from revisionist.core.realism.remits import Remit
 from revisionist.core.realism.territory import holder as territory_holder
 from revisionist.core.realism.war import WarEnd, at_war, polity_of
@@ -391,6 +392,33 @@ def _political_act_filed(state: State, p: ev.PoliticalActFiled) -> State:
     if key in state.political_acts:
         raise FoldError(f"political act {key} is filed twice")
     return state.model_copy(update={"political_acts": _put(state.political_acts, key, p.act)})
+
+
+def _program(state: State, programs: Mapping[str, Program], program: Program) -> None:
+    """A program is declared once, with ``political_programs`` on, by a polity, its
+    measures not yet enacted."""
+    if Rule.POLITICAL_PROGRAMS not in state.rules:
+        raise FoldError(f"program {program.key}: a program needs the political_programs rule")
+    _fresh(programs, program.key, "program")
+    if _need(state.entities, program.nation, "entity").kind is not EntityKind.POLITY:
+        raise FoldError(f"program {program.key}: {program.nation} is not a polity")
+    if any(m.status is not MeasureStatus.PENDING for m in program.measures):
+        raise FoldError(f"program {program.key}: a measure is declared enacted")
+
+
+def _measure_enacted(state: State, p: ev.MeasureEnacted) -> State:
+    """A pending measure enacted, once: a second enactment is refused, so a replay or a
+    repeated walk cannot count it twice."""
+    program = _need(state.programs, p.program, "program")
+    measure = program.measure(p.measure)
+    if measure is None:
+        raise FoldError(f"program {p.program} has no measure {p.measure}")
+    if measure.status is MeasureStatus.ENACTED:
+        raise FoldError(f"measure {p.measure} of {p.program} is enacted twice")
+    enacted = measure.model_copy(update={"status": MeasureStatus.ENACTED})
+    measures = tuple(enacted if m.key == p.measure else m for m in program.measures)
+    programs = _put(state.programs, p.program, program.model_copy(update={"measures": measures}))
+    return state.model_copy(update={"programs": programs})
 
 
 def _ask_answered(state: State, p: ev.AskAnswered) -> State:
@@ -1355,6 +1383,7 @@ def _mutate(state: State, event: Event) -> State:
             | ev.IncidentAnswered()
             | ev.IncidentChoiceFiled()
             | ev.PoliticalActFiled()
+            | ev.MeasureEnacted()
             | ev.MatterChosen()
             | ev.OfferMade()
             | ev.OfferSettled()
@@ -1563,6 +1592,10 @@ def _realism(state: State, p: ev.Payload) -> State:
             for remit in p.remits:
                 _remit(state, remits, remit)
                 remits[remit.post] = remit
+            programs = dict(state.programs)
+            for program in p.programs:
+                _program(state, programs, program)
+                programs[program.key] = program
             return state.model_copy(
                 update={
                     "cards": cards,
@@ -1572,6 +1605,7 @@ def _realism(state: State, p: ev.Payload) -> State:
                     "outlets": outlets,
                     "topics": topics,
                     "remits": remits,
+                    "programs": programs,
                 }
             )
         case ev.DocumentIssued():
@@ -1843,6 +1877,8 @@ def _realism(state: State, p: ev.Payload) -> State:
             return _incident_choice_filed(state, p)
         case ev.PoliticalActFiled():
             return _political_act_filed(state, p)
+        case ev.MeasureEnacted():
+            return _measure_enacted(state, p)
         case ev.MatterChosen():
             return _matter_chosen(state, p)
         case ev.OfferMade():

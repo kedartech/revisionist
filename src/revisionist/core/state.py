@@ -76,6 +76,7 @@ from revisionist.core.realism.laws import Law
 from revisionist.core.realism.locks import Asked, HeldOrder, LockRow
 from revisionist.core.realism.offers import PricedOffer
 from revisionist.core.realism.pipeline import Order, Pipeline
+from revisionist.core.realism.program import Program
 from revisionist.core.realism.quantity import Quantity
 from revisionist.core.realism.remits import Remit
 from revisionist.core.realism.stance import Standing
@@ -500,6 +501,9 @@ class State(_World):
     remits: dict[AssetId, Remit] = Field(default_factory=dict, exclude_if=lambda v: not v)
     """With ``office_remits`` on, each office's remit by its post (``cards_declared``,
     VSC), declared with the cards. The view reads only the seat's own remit."""
+    programs: dict[str, Program] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    """With ``political_programs`` on, each program by its key (``cards_declared``, PMG),
+    its measures moved by ``measure_enacted``. Engine only: no person's aim is in it."""
     chosen: dict[OrderId, dict[SeatId, bool]] = Field(
         default_factory=dict, exclude_if=lambda v: not v
     )

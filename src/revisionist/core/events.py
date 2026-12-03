@@ -128,6 +128,7 @@ from revisionist.core.realism.pipeline import (
     StepAction,
     StepOutcome,
 )
+from revisionist.core.realism.program import Program
 from revisionist.core.realism.quantity import Quantity
 from revisionist.core.realism.remits import Remit
 from revisionist.core.realism.stance import Standing
@@ -607,8 +608,12 @@ class CardsDeclared(Model):
     """What people want and hold to, for the cards to name."""
     remits: tuple[Remit, ...] = ()
     """With ``office_remits`` on, each office's remit (VSC)."""
+    programs: tuple[Program, ...] = ()
+    """With ``political_programs`` on, each nation's programs and their measures (PMG)."""
 
-    late_fields: ClassVar[frozenset[str]] = frozenset({"templates", "outlets", "topics", "remits"})
+    late_fields: ClassVar[frozenset[str]] = frozenset(
+        {"templates", "outlets", "topics", "remits", "programs"}
+    )
 
 
 class DocumentIssued(Model):
@@ -842,6 +847,16 @@ class PoliticalActFiled(Model):
 
     kind: Literal["political_act_filed"] = "political_act_filed"
     act: PoliticalAct
+
+
+class MeasureEnacted(Model):
+    """A program's measure is enacted: its outcome holds on ``on`` (PMG). Once per
+    measure. Engine only, like the program it moves."""
+
+    kind: Literal["measure_enacted"] = "measure_enacted"
+    program: Label
+    measure: Label
+    on: date
 
 
 class AskAnswered(Model):
@@ -1745,6 +1760,7 @@ Payload = Annotated[
     | IncidentAnswered
     | IncidentChoiceFiled
     | PoliticalActFiled
+    | MeasureEnacted
     | MatterChosen
     | OfferMade
     | OfferSettled
@@ -1871,6 +1887,7 @@ MUTATING_KINDS: frozenset[str] = frozenset(
         "incident_answered",
         "incident_choice_filed",
         "political_act_filed",
+        "measure_enacted",
         "matter_chosen",
         "offer_made",
         "offer_settled",

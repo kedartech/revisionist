@@ -69,6 +69,7 @@ from revisionist.core.realism import (
     political_action,
     posts,
     process,
+    program,
     remits,
     territory,
     war_rules,
@@ -521,6 +522,10 @@ def _scope_of(state: State, payload: ev.Payload) -> Scope:
         # seat gets the report in its view once it arrives, and on its source's page.
         held = SeatId(derived_id(state.campaign_id, "engine-only", "report"))
         return Scope(visibility=Visibility.RESTRICTED, known_by=frozenset({held}))
+    if isinstance(payload, ev.MeasureEnacted):
+        # Engine only, like the program it moves (PMG): a seat learns of the outcome itself.
+        held = SeatId(derived_id(state.campaign_id, "engine-only", "program"))
+        return Scope(visibility=Visibility.RESTRICTED, known_by=frozenset({held}))
     if isinstance(payload, ev.BattleOpened | ev.BattleRound | ev.BattleEnded):
         # Engine only: both sides' true strengths and the draws (BTL). Sealed to a seat
         # nobody holds; a seat learns of a battle from the news and its reports.
@@ -726,6 +731,7 @@ def _walk(em: Emitter, events: Sequence[Event], before: date, until: date) -> li
         add(groups.drift(state, day))  # GRP: on a Monday, toward the baseline
         add(office.turning(state, day))  # TUR: a base under its line warns, then asks
         add(offers.walk(state, day))  # PRC: a measure decided, a promise on its due day
+        add(program.walk(state, day))  # PMG: a program's measure whose outcome holds
         read = [e.payload for e in out[walk_mark:]]
         add(contests.moves(state, walk_from, read, day - timedelta(days=1), day))  # CON
         walk_from, walk_mark = state, len(out)

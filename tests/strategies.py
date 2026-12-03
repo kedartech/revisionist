@@ -76,6 +76,7 @@ from revisionist.core.realism import holders as rh
 from revisionist.core.realism import kinds as rk
 from revisionist.core.realism import offers as roff
 from revisionist.core.realism import pipeline as rp
+from revisionist.core.realism import program as rprog
 from revisionist.core.realism import remits as rrm
 from revisionist.core.realism import stance as rs
 from revisionist.core.realism import territory as tm
@@ -572,6 +573,26 @@ remits = st.builds(
     ).map(tuple),
     channels=st.frozensets(st.sampled_from(rrm.Channel), max_size=3),
     lend=st.lists(st.tuples(labels, entity_ids, in_world_dates), max_size=2),
+)
+
+programs = st.builds(
+    rprog.Program,
+    key=labels,
+    nation=entity_ids,
+    public_summary=st.text(min_size=1, max_size=60),
+    measures=st.lists(
+        st.builds(
+            rprog.Measure,
+            key=labels,
+            outcome_condition=conditions.filter(
+                lambda c: not any(isinstance(x, rprog.UNCOUNTED) for x in g.leaves(c))
+            ),
+            status=st.sampled_from(rprog.MeasureStatus),
+        ),
+        min_size=1,
+        max_size=2,
+        unique_by=lambda m: m.key,
+    ).map(tuple),
 )
 
 biases = st.builds(
@@ -1353,6 +1374,7 @@ realism_payloads = st.one_of(
         templates=st.lists(mandate_templates(), max_size=2).map(tuple),
         topics=st.lists(topics, max_size=2).map(tuple),
         remits=st.lists(remits, max_size=2).map(tuple),
+        programs=st.lists(programs, max_size=2).map(tuple),
     ),
     st.builds(ev.FeatureSet, feature=features()),
     st.builds(
@@ -1498,6 +1520,7 @@ realism_payloads = st.one_of(
         verdict=st.sampled_from(rdef.Verdict),
         on=in_world_dates,
     ),
+    st.builds(ev.MeasureEnacted, program=labels, measure=labels, on=in_world_dates),
     st.builds(
         ev.PoliticalActFiled,
         act=st.builds(

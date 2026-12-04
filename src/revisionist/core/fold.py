@@ -70,6 +70,7 @@ from revisionist.core.realism import (
     political_round,
     posts,
     service_budget,
+    service_raising,
     trade,
 )
 from revisionist.core.realism.agenda import MANDATE_CAP, MandateStatus, PlayStyle, opening_id
@@ -114,6 +115,9 @@ from revisionist.core.realism.program import MeasureStatus, Program
 from revisionist.core.realism.question import Question, QuestionStatus
 from revisionist.core.realism.remits import Remit
 from revisionist.core.realism.service_budget import Budget, Service
+from revisionist.core.realism.service_raising import Plan as RaisingPlan
+from revisionist.core.realism.service_raising import Raising
+from revisionist.core.realism.service_raising import Status as RaisingStatus
 from revisionist.core.realism.territory import holder as territory_holder
 from revisionist.core.realism.war import WarEnd, at_war, polity_of
 from revisionist.core.state import (
@@ -793,6 +797,73 @@ def _commanded(state: State, piece: Feature) -> State:
     return state.model_copy(update={"cards": cards})
 
 
+def _raised_by_service(state: State, fid: FeatureId) -> Raising | None:
+    """The done raising whose piece ``fid`` is, with ``service_raising`` on (RAI)."""
+    if not service_raising.on(state):
+        return None
+    return next(
+        (
+            r
+            for r in state.service_raisings.values()
+            if r.piece_id == fid and r.status is RaisingStatus.DONE
+        ),
+        None,
+    )
+
+
+def _granted(state: State, piece: Feature, commander: EntityId | None) -> State:
+    """A piece a service raised (RAI): commanded by its one named commander alone, in the
+    field of his card that commands its domain, else his first field that commands
+    forces, else his first field. Nobody when he has no card or no field."""
+    card = state.cards.get(commander) if commander is not None else None
+    if commander is None or card is None or not card.authority:
+        return state
+    where = kinds.domain(state, piece)
+
+    def alike(dm: Domain) -> bool:
+        return any(
+            (other := state.features.get(f)) is not None
+            and other.side == piece.side
+            and kinds.domain(state, other) is where
+            for f in dm.forces
+        )
+
+    fields = card.authority
+    at = next(
+        (i for i, dm in enumerate(fields) if alike(dm)),
+        next((i for i, dm in enumerate(fields) if dm.forces), 0),
+    )
+    authority = tuple(
+        dm.model_copy(update={"forces": (*dm.forces, piece.feature_id)}) if i == at else dm
+        for i, dm in enumerate(fields)
+    )
+    cards = _put(state.cards, commander, card.model_copy(update={"authority": authority}))
+    return state.model_copy(update={"cards": cards})
+
+
+def _raising_set(state: State, p: ev.RaisingSet) -> State:
+    """A raising by a service moved (RAI): of a nation with a budget, by one of its
+    services, of a kind that service may raise; a done raising does not move again."""
+    if not service_raising.on(state):
+        raise FoldError("raising_set needs the service_raising rule")
+    r = p.raising
+    b = state.economy.budgets.get(r.nation)
+    if b is None or b.service(r.service) is None:
+        raise FoldError(f"raising {r.raising_id}: no such service of {r.nation}")
+    kind = state.kinds.pieces.get(r.kind) if state.kinds is not None else None
+    if kind is None or r.service not in kind.eligible_services:
+        raise FoldError(f"raising {r.raising_id}: {r.service} may not raise {r.kind}")
+    was = state.service_raisings.get(r.raising_id)
+    if was is not None and was.status in (
+        RaisingStatus.DONE,
+        RaisingStatus.REFUSED,
+        RaisingStatus.CANCELLED,
+    ):
+        raise FoldError(f"raising {r.raising_id}: already {was.status}")
+    raisings = _put(state.service_raisings, r.raising_id, r)
+    return state.model_copy(update={"service_raisings": raisings})
+
+
 def _card_post(state: State, cards: Mapping[EntityId, SeatCard], c: SeatCard) -> None:
     """A card's post is an office its person holds, no other card's, with ``posts`` on."""
     if Rule.POSTS not in state.rules:
@@ -844,6 +915,21 @@ def _declared_budget(state: State, budgets: Mapping[EntityId, Budget], b: Budget
         _office(state, post, f"budget {b.nation}")
         if polity_of(state, state.assets[post].controller) != b.nation:
             raise FoldError(f"budget {b.nation}: {post} is not its office")
+
+
+def _declared_plan(
+    state: State,
+    budgets: Mapping[EntityId, Budget],
+    plans: Mapping[EntityId, RaisingPlan],
+    plan: RaisingPlan,
+) -> None:
+    """A raising plan is declared once per nation with a budget, with ``service_raising``
+    on (RAI)."""
+    if not service_raising.on(state):
+        raise FoldError("a raising plan needs the service_raising rule")
+    _fresh(plans, plan.nation, "raising plan")
+    if plan.nation not in budgets:
+        raise FoldError(f"raising plan {plan.nation}: no budget")
 
 
 def _budget_set(state: State, p: ev.BudgetSet) -> State:
@@ -1565,6 +1651,7 @@ def _mutate(state: State, event: Event) -> State:
             | ev.QuestionChoiceCast()
             | ev.ArrangementSet()
             | ev.BudgetSet()
+            | ev.RaisingSet()
             | ev.MeasureEnacted()
             | ev.MatterChosen()
             | ev.OfferMade()
@@ -1790,6 +1877,10 @@ def _realism(state: State, p: ev.Payload) -> State:
             for declared_budget in p.budgets:
                 _declared_budget(state, budgets, declared_budget)
                 budgets[declared_budget.nation] = declared_budget
+            plans = dict(state.raising_plans)
+            for plan in p.raisings:
+                _declared_plan(state, budgets, plans, plan)
+                plans[plan.nation] = plan
             return state.model_copy(
                 update={
                     "cards": cards,
@@ -1803,6 +1894,7 @@ def _realism(state: State, p: ev.Payload) -> State:
                     "questions": questions,
                     "arrangements": arrangements,
                     "economy": state.economy.model_copy(update={"budgets": budgets}),
+                    "raising_plans": plans,
                 }
             )
         case ev.DocumentIssued():
@@ -1914,13 +2006,12 @@ def _realism(state: State, p: ev.Payload) -> State:
             ):
                 raise FoldError(f"feature {ft.feature_id} cannot go back or change kind")
             state = state.model_copy(update={"features": _put(state.features, ft.feature_id, ft)})
-            if (
-                was is None
-                and ft.piece is not None
-                and ft.detached_from is None
-                and Rule.RAISING in state.rules
-            ):
-                return _commanded(state, ft)
+            if was is None and ft.piece is not None and ft.detached_from is None:
+                raised = _raised_by_service(state, ft.feature_id)
+                if raised is not None:
+                    return _granted(state, ft, raised.commander)
+                if Rule.RAISING in state.rules:
+                    return _commanded(state, ft)
             return state
         case ev.WarDeclared():
             w = p.war
@@ -2084,6 +2175,8 @@ def _realism(state: State, p: ev.Payload) -> State:
             return _arrangement_set(state, p)
         case ev.BudgetSet():
             return _budget_set(state, p)
+        case ev.RaisingSet():
+            return _raising_set(state, p)
         case ev.MeasureEnacted():
             return _measure_enacted(state, p)
         case ev.MatterChosen():

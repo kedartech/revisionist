@@ -154,6 +154,7 @@ from revisionist.core.realism.service_budget import (
     Purse,
     Service,
 )
+from revisionist.core.realism.service_raising import Plan as RaisingPlan
 from revisionist.core.realism.trade import TradeLine
 from revisionist.core.realism.war import Outlet, War, war_id_for
 from revisionist.core.state import Ladder, Removal, RemovalWay, Rule, State
@@ -180,6 +181,7 @@ from revisionist.core.world import (
     PieceKindDecl,
     ProgramDecl,
     QuestionDecl,
+    RaisingPlanDecl,
     RemitDecl,
     RemovalDecl,
     ScopeDecl,
@@ -614,6 +616,7 @@ def _check_realism(world: WorldFile, sections: Mapping[str, str], problems: list
     _check_questions(world, sections, problems)
     _check_arrangements(world, sections, problems)
     _check_budgets(world, problems)
+    _check_raisings(world, problems)
     _check_defiance(world, problems)
     _check_government(world, problems)
     _check_laws(world, problems)
@@ -2363,6 +2366,48 @@ def _check_budgets(world: WorldFile, problems: list[str]) -> None:
                 problems.append(f"{where}: {post} is not its office")
 
 
+def _check_raisings(world: WorldFile, problems: list[str]) -> None:
+    """With ``service_raising`` on (RAI): a raising plan is a budgeted nation's, once,
+    its small line under its largest; a kind's services are services of a budget. With
+    it off neither is accepted."""
+    eligible = [k for k in world.piece_kinds if k.eligible_services]
+    if not world.raisings and not eligible:
+        return
+    if Rule.SERVICE_RAISING not in world.rules:
+        problems.append("rules: raising plans and services that raise need service_raising")
+    budgeted = {b.nation for b in world.budgets}
+    services = {s.key for b in world.budgets for s in b.services}
+    nations: set[str] = set()
+    for r in world.raisings:
+        where = f"raising plan {r.nation}"
+        if r.nation in nations:
+            problems.append(f"{where}: named twice")
+        nations.add(r.nation)
+        if r.nation not in budgeted:
+            problems.append(f"{where}: {r.nation} has no budget")
+        low, big = r.small, r.largest
+        if low.output > big.output or low.manpower > big.manpower or low.lead_days > big.lead_days:
+            problems.append(f"{where}: its small line passes its largest")
+    for k in eligible:
+        for key in k.eligible_services:
+            if key not in services:
+                problems.append(f"piece kind {k.key}: {key} is no budget's service")
+        if k.cost is None or k.raised_at is None:
+            problems.append(
+                f"piece kind {k.key}: a service raises only a kind with a cost and base"
+            )
+
+
+def _raising_plan(r: RaisingPlanDecl, ids: Mapping[str, str]) -> RaisingPlan:
+    return RaisingPlan(
+        nation=EntityId(ids[r.nation]),
+        small=r.small,
+        largest=r.largest,
+        reply_days=r.reply_days,
+        default=r.default,
+    )
+
+
 def _budget(b: BudgetDecl, ids: Mapping[str, str]) -> Budget:
     return Budget(
         nation=EntityId(ids[b.nation]),
@@ -3539,6 +3584,7 @@ def _emit_realism(world: WorldFile, ids: Mapping[str, str]) -> list[tuple[ev.Pay
         questions=tuple(_question(q, ids, world.start_date) for q in world.questions),
         arrangements=tuple(_arrangement(a, ids) for a in world.arrangements),
         budgets=tuple(_budget(b, ids) for b in world.budgets),
+        raisings=tuple(_raising_plan(r, ids) for r in world.raisings),
     )
     out.append((declared, PUBLIC))
     for w in world.wars:
@@ -3622,6 +3668,7 @@ def _piece_kind(k: PieceKindDecl) -> PieceKind:
         cost=k.cost,
         lead_days=k.lead_days,
         raised_at=k.raised_at,
+        eligible_services=k.eligible_services,
     )
 
 

@@ -42,6 +42,7 @@ from revisionist.core.realism import (
     posts,
     remits,
     service_budget,
+    service_raising,
 )
 from revisionist.core.realism.agenda import Ask
 from revisionist.core.realism.effect import (
@@ -338,9 +339,12 @@ def _approach(
 def _holding(state: State, seat: SeatId, request: ActRequest, day: date) -> list[ev.Payload] | None:
     """``allocate`` or ``order`` on a holding the seat's person or nation controls, as an
     ordinary order its authority commands; ``allocate`` on a nation's budget, its
-    service's request or the month's split (BGT)."""
+    service's request or the month's split (BGT); ``order`` on a nation's budget with
+    ``service_raising`` on, a raising by a service or its answer (RAI)."""
     if request.verb is V.ALLOCATE and EntityId(request.object_id) in state.economy.budgets:
         return service_budget.act(state, _holder(state, seat), request, day)
+    if request.verb is V.ORDER and EntityId(request.object_id) in state.economy.budgets:
+        return service_raising.act(state, seat, request, day)
     held = state.assets.get(AssetId(request.object_id))
     me = _holder(state, seat)
     effect = request.params.effect

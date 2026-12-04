@@ -78,6 +78,7 @@ from revisionist.core.realism import offers as roff
 from revisionist.core.realism import pipeline as rp
 from revisionist.core.realism import program as rprog
 from revisionist.core.realism import remits as rrm
+from revisionist.core.realism import service_raising as sr
 from revisionist.core.realism import stance as rs
 from revisionist.core.realism import territory as tm
 from revisionist.core.realism.arrangement import (
@@ -1414,6 +1415,31 @@ _purses = st.builds(
 
 
 @st.composite
+def _raisings(draw: st.DrawFn) -> sr.Raising:
+    """A raising by a service (RAI) at some point of its course."""
+    filed = draw(in_world_dates)
+    return sr.Raising(
+        raising_id=draw(labels),
+        nation=draw(entity_ids),
+        service=draw(labels),
+        kind=draw(labels),
+        place=draw(entity_ids),
+        raiser=draw(seat_ids),
+        raiser_post=draw(asset_ids),
+        level=draw(st.sampled_from(sr.Level)),
+        status=draw(st.sampled_from(sr.Status)),
+        filed=filed,
+        due=filed,
+        office=draw(st.none() | asset_ids),
+        purse=draw(_purses),
+        post=draw(st.none() | asset_ids),
+        person=draw(st.none() | entity_ids),
+        commander=draw(st.none() | entity_ids),
+        piece_id=draw(feature_ids),
+    )
+
+
+@st.composite
 def _budgets(draw: st.DrawFn) -> Budget:
     """A nation's budget (BGT) at some point of a month."""
     request_day = draw(st.integers(2, 21))
@@ -1675,6 +1701,7 @@ realism_payloads = st.one_of(
     st.builds(ev.PoliticalRoundClosed, on=in_world_dates),
     st.builds(ev.QuestionSet, question=st.deferred(lambda: _questions())),
     st.builds(ev.BudgetSet, budget=st.deferred(lambda: _budgets()), on=in_world_dates),
+    st.builds(ev.RaisingSet, raising=st.deferred(lambda: _raisings()), on=in_world_dates),
     st.builds(
         ev.ArrangementSet,
         arrangement=st.deferred(lambda: _arrangements()),

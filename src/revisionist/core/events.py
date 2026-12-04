@@ -135,6 +135,8 @@ from revisionist.core.realism.quantity import Quantity
 from revisionist.core.realism.question import Question, QuestionChoice
 from revisionist.core.realism.remits import Remit
 from revisionist.core.realism.service_budget import Budget
+from revisionist.core.realism.service_raising import Plan as RaisingPlan
+from revisionist.core.realism.service_raising import Raising
 from revisionist.core.realism.stance import Standing
 from revisionist.core.realism.territory import StepCause, WorldMap
 from revisionist.core.realism.trade import TradeLine
@@ -620,6 +622,8 @@ class CardsDeclared(Model):
     """With ``arrangements`` on, each nation's arrangement and the changes it may take (ARG)."""
     budgets: tuple[Budget, ...] = ()
     """With ``service_budgets`` on, each nation's budget, before any month (BGT)."""
+    raisings: tuple[RaisingPlan, ...] = ()
+    """With ``service_raising`` on, each nation's raising plan (RAI)."""
 
     late_fields: ClassVar[frozenset[str]] = frozenset(
         {
@@ -631,6 +635,7 @@ class CardsDeclared(Model):
             "questions",
             "arrangements",
             "budgets",
+            "raisings",
         }
     )
 
@@ -901,6 +906,15 @@ class BudgetSet(Model):
 
     kind: Literal["budget_set"] = "budget_set"
     budget: Budget
+    on: date
+
+
+class RaisingSet(Model):
+    """A raising by a service as it now stands (RAI): filed, asked upward, answered, paid
+    for, refused, called off or done. Told to the seats of its chain. Never fed."""
+
+    kind: Literal["raising_set"] = "raising_set"
+    raising: Raising
     on: date
 
 
@@ -1831,6 +1845,7 @@ Payload = Annotated[
     | QuestionChoiceCast
     | ArrangementSet
     | BudgetSet
+    | RaisingSet
     | MeasureEnacted
     | MatterChosen
     | OfferMade
@@ -1963,6 +1978,7 @@ MUTATING_KINDS: frozenset[str] = frozenset(
         "question_choice_cast",
         "arrangement_set",
         "budget_set",
+        "raising_set",
         "measure_enacted",
         "matter_chosen",
         "offer_made",

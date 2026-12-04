@@ -128,6 +128,7 @@ from revisionist.core.realism.effect import (
     SetEngagement,
     ShiftDisposition,
 )
+from revisionist.core.realism.force_loan import Terms as LoanTerms
 from revisionist.core.realism.geography import AT_ONE_PLACE, FORCES, Feature, FeatureKind, Leg
 from revisionist.core.realism.kinds import Domain as PieceDomain
 from revisionist.core.realism.kinds import Picture, PieceKind, Resource, Role
@@ -174,6 +175,7 @@ from revisionist.core.world import (
     GoalDecl,
     LeverDecl,
     LinkDecl,
+    LoanTermsDecl,
     LockOrderDecl,
     LockWhenDecl,
     MandateDecl,
@@ -618,6 +620,7 @@ def _check_realism(world: WorldFile, sections: Mapping[str, str], problems: list
     _check_arrangements(world, sections, problems)
     _check_budgets(world, problems)
     _check_raisings(world, problems)
+    _check_loans(world, problems)
     _check_reviews(world, sections, problems)
     _check_defiance(world, problems)
     _check_government(world, problems)
@@ -2373,6 +2376,35 @@ def _check_raisings(world: WorldFile, problems: list[str]) -> None:
             )
 
 
+def _check_loans(world: WorldFile, problems: list[str]) -> None:
+    """With ``force_loans`` on (LON): loan terms are a budgeted nation's, once. With it off
+    none are accepted."""
+    if not world.loans:
+        return
+    if Rule.FORCE_LOANS not in world.rules:
+        problems.append("rules: loan terms need force_loans")
+    budgeted = {b.nation for b in world.budgets}
+    nations: set[str] = set()
+    for t in world.loans:
+        where = f"loan terms {t.nation}"
+        if t.nation in nations:
+            problems.append(f"{where}: named twice")
+        nations.add(t.nation)
+        if t.nation not in budgeted:
+            problems.append(f"{where}: {t.nation} has no budget")
+
+
+def _loan_terms(t: LoanTermsDecl, ids: Mapping[str, str]) -> LoanTerms:
+    return LoanTerms(
+        nation=EntityId(ids[t.nation]),
+        reply_days=t.reply_days,
+        longest_days=t.longest_days,
+        standing_cost=t.standing_cost,
+        lender_default=t.lender_default,
+        superior_default=t.superior_default,
+    )
+
+
 def _check_reviews(world: WorldFile, sections: Mapping[str, str], problems: list[str]) -> None:
     """With ``publication`` on (PWH): a review is a polity's, once. With it off a review
     is refused."""
@@ -3582,6 +3614,7 @@ def _emit_realism(world: WorldFile, ids: Mapping[str, str]) -> list[tuple[ev.Pay
         arrangements=tuple(_arrangement(a, ids) for a in world.arrangements),
         budgets=tuple(_budget(b, ids) for b in world.budgets),
         raisings=tuple(_raising_plan(r, ids) for r in world.raisings),
+        loans=tuple(_loan_terms(t, ids) for t in world.loans),
         reviews=tuple(_review(r, ids) for r in world.reviews),
     )
     out.append((declared, PUBLIC))

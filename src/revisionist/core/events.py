@@ -108,6 +108,8 @@ from revisionist.core.realism.effect import (
     PoliticalAct,
     RoutedOrder,
 )
+from revisionist.core.realism.force_loan import Loan
+from revisionist.core.realism.force_loan import Terms as LoanTerms
 from revisionist.core.realism.geography import Feature
 from revisionist.core.realism.groups import Cause as GroupCause
 from revisionist.core.realism.groups import (
@@ -625,6 +627,8 @@ class CardsDeclared(Model):
     """With ``service_budgets`` on, each nation's budget, before any month (BGT)."""
     raisings: tuple[RaisingPlan, ...] = ()
     """With ``service_raising`` on, each nation's raising plan (RAI)."""
+    loans: tuple[LoanTerms, ...] = ()
+    """With ``force_loans`` on, each nation's loan terms (LON)."""
     reviews: tuple[Review, ...] = ()
     """With ``publication`` on, each nation's review of publications (PWH)."""
 
@@ -639,6 +643,7 @@ class CardsDeclared(Model):
             "arrangements",
             "budgets",
             "raisings",
+            "loans",
             "reviews",
         }
     )
@@ -919,6 +924,15 @@ class RaisingSet(Model):
 
     kind: Literal["raising_set"] = "raising_set"
     raising: Raising
+    on: date
+
+
+class LoanSet(Model):
+    """A force loan as it now stands (LON): asked, lent, refused, appealed, ordered, done,
+    taken back, expired or closed. Told to its offices. Never fed."""
+
+    kind: Literal["loan_set"] = "loan_set"
+    loan: Loan
     on: date
 
 
@@ -1867,6 +1881,7 @@ Payload = Annotated[
     | ArrangementSet
     | BudgetSet
     | RaisingSet
+    | LoanSet
     | PublicationSet
     | CensorChoiceCast
     | MeasureEnacted
@@ -2002,6 +2017,7 @@ MUTATING_KINDS: frozenset[str] = frozenset(
         "arrangement_set",
         "budget_set",
         "raising_set",
+        "loan_set",
         "publication_set",
         "censor_choice_cast",
         "measure_enacted",

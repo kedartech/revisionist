@@ -793,10 +793,19 @@ class ActParams(Model):
     """``order`` on a nation's budget: the service that raises and pays (RAI)."""
     raising: Label | None = None
     """``order`` on a nation's budget: the raising answered or called off (RAI)."""
+    loan: Label | None = None
+    """``order`` on a post: the loan answered, appealed, ended or taken back (LON)."""
+    task: Label | None = None
+    """``order`` on a post: the task a loan is asked for (LON); its end day is ``day``."""
+    force: Label | None = None
+    """``order`` on a post: the class of force a loan is asked for, land, sea or air (LON)."""
+    piece_id: FeatureId | None = None
+    """``order`` on a post: the piece its lender lends (LON)."""
     fields: tuple[Label, ...] = Field(default=(), max_length=40)
     """``publish`` on a paper: the labels of the lines it releases (PWH)."""
     late_fields: ClassVar[frozenset[str]] = frozenset(
         {"day", "ask", "shares", "kind", "place", "service", "raising", "fields"}
+        | {"loan", "task", "force", "piece_id"}
     )
 
 

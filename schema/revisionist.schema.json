@@ -205,6 +205,19 @@
             "title": "Fields",
             "type": "array"
           },
+          "force": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Force"
+          },
           "kind": {
             "anyOf": [
               {
@@ -218,6 +231,19 @@
             "default": null,
             "title": "Kind"
           },
+          "loan": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Loan"
+          },
           "person": {
             "anyOf": [
               {
@@ -229,6 +255,18 @@
             ],
             "default": null,
             "title": "Person"
+          },
+          "piece_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Piece Id"
           },
           "place": {
             "anyOf": [
@@ -280,6 +318,19 @@
             },
             "title": "Shares",
             "type": "object"
+          },
+          "task": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Task"
           },
           "words": {
             "default": "",
@@ -3687,6 +3738,14 @@
             "default": "cards_declared",
             "title": "Kind",
             "type": "string"
+          },
+          "loans": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Terms"
+            },
+            "title": "Loans",
+            "type": "array"
           },
           "outlets": {
             "default": [],
@@ -9823,6 +9882,15 @@
         "title": "Leg",
         "type": "object"
       },
+      "LenderDefault": {
+        "description": "What a silent lender's request comes to on its due day.",
+        "enum": [
+          "lend",
+          "refuse"
+        ],
+        "title": "LenderDefault",
+        "type": "string"
+      },
       "Lethality": {
         "enum": [
           "soft",
@@ -9979,6 +10047,129 @@
           "b"
         ],
         "title": "Link",
+        "type": "object"
+      },
+      "Loan": {
+        "additionalProperties": false,
+        "description": "One loan as it stands. ``piece`` is set when the lender picks it; ``superior`` is\nthe post an appeal went to; ``charged`` says the appeal's standing cost was paid.",
+        "properties": {
+          "borrower": {
+            "title": "Borrower",
+            "type": "string"
+          },
+          "borrower_post": {
+            "title": "Borrower Post",
+            "type": "string"
+          },
+          "charged": {
+            "default": false,
+            "title": "Charged",
+            "type": "boolean"
+          },
+          "due": {
+            "format": "date",
+            "title": "Due",
+            "type": "string"
+          },
+          "ends": {
+            "format": "date",
+            "title": "Ends",
+            "type": "string"
+          },
+          "filed": {
+            "format": "date",
+            "title": "Filed",
+            "type": "string"
+          },
+          "force": {
+            "$ref": "#/$defs/revisionist__core__realism__kinds__Domain"
+          },
+          "lender_post": {
+            "title": "Lender Post",
+            "type": "string"
+          },
+          "loan_id": {
+            "maxLength": 60,
+            "title": "Loan Id",
+            "type": "string"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "piece_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Piece Id"
+          },
+          "status": {
+            "$ref": "#/$defs/revisionist__core__realism__force_loan__Status"
+          },
+          "superior": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Superior"
+          },
+          "task": {
+            "maxLength": 60,
+            "title": "Task",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loan_id",
+          "nation",
+          "borrower",
+          "borrower_post",
+          "lender_post",
+          "task",
+          "force",
+          "ends",
+          "status",
+          "filed",
+          "due"
+        ],
+        "title": "Loan",
+        "type": "object"
+      },
+      "LoanSet": {
+        "additionalProperties": false,
+        "description": "A force loan as it now stands (LON): asked, lent, refused, appealed, ordered, done,\ntaken back, expired or closed. Told to its offices. Never fed.",
+        "properties": {
+          "kind": {
+            "const": "loan_set",
+            "default": "loan_set",
+            "title": "Kind",
+            "type": "string"
+          },
+          "loan": {
+            "$ref": "#/$defs/Loan"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loan",
+          "on"
+        ],
+        "title": "LoanSet",
         "type": "object"
       },
       "LockRow": {
@@ -17026,6 +17217,15 @@
         "title": "StepRefused",
         "type": "object"
       },
+      "SuperiorDefault": {
+        "description": "What a silent superior's appeal comes to on its due day.",
+        "enum": [
+          "order",
+          "refuse"
+        ],
+        "title": "SuperiorDefault",
+        "type": "string"
+      },
       "SupportAt": {
         "additionalProperties": false,
         "description": "A group's support at home (GRP), 0 to 100, against a line.",
@@ -17109,6 +17309,50 @@
           "outcome"
         ],
         "title": "Tally",
+        "type": "object"
+      },
+      "Terms": {
+        "additionalProperties": false,
+        "description": "A nation's loan terms: the days each answer waits, the longest loan, the standing\nan appeal costs the borrower with the superior, and what silence comes to.\nWorld-authored; the values are [proposed] until Josh sets them.",
+        "properties": {
+          "lender_default": {
+            "$ref": "#/$defs/LenderDefault"
+          },
+          "longest_days": {
+            "maximum": 365,
+            "minimum": 1,
+            "title": "Longest Days",
+            "type": "integer"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "reply_days": {
+            "maximum": 60,
+            "minimum": 1,
+            "title": "Reply Days",
+            "type": "integer"
+          },
+          "standing_cost": {
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Standing Cost",
+            "type": "integer"
+          },
+          "superior_default": {
+            "$ref": "#/$defs/SuperiorDefault"
+          }
+        },
+        "required": [
+          "nation",
+          "reply_days",
+          "longest_days",
+          "standing_cost",
+          "lender_default",
+          "superior_default"
+        ],
+        "title": "Terms",
         "type": "object"
       },
       "Terrain": {
@@ -18568,6 +18812,21 @@
         "title": "ClauseKind",
         "type": "string"
       },
+      "revisionist__core__realism__force_loan__Status": {
+        "enum": [
+          "asked",
+          "refused",
+          "appealed",
+          "ordered",
+          "lent",
+          "done",
+          "revoked",
+          "expired",
+          "closed"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
       "revisionist__core__realism__groups__Cause": {
         "description": "Why support moved: a happening, writing, or the Monday drift.",
         "enum": [
@@ -18955,6 +19214,7 @@
             "kinds_declared": "#/$defs/KindsDeclared",
             "ladders_declared": "#/$defs/LaddersDeclared",
             "laws_declared": "#/$defs/LawsDeclared",
+            "loan_set": "#/$defs/LoanSet",
             "locks_declared": "#/$defs/LocksDeclared",
             "losses_held": "#/$defs/LossesHeld",
             "mandate_issued": "#/$defs/MandateIssued",
@@ -19282,6 +19542,9 @@
           },
           {
             "$ref": "#/$defs/RaisingSet"
+          },
+          {
+            "$ref": "#/$defs/LoanSet"
           },
           {
             "$ref": "#/$defs/PublicationSet"
@@ -19726,6 +19989,19 @@
             "title": "Fields",
             "type": "array"
           },
+          "force": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Force"
+          },
           "kind": {
             "anyOf": [
               {
@@ -19739,6 +20015,19 @@
             "default": null,
             "title": "Kind"
           },
+          "loan": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Loan"
+          },
           "person": {
             "anyOf": [
               {
@@ -19750,6 +20039,18 @@
             ],
             "default": null,
             "title": "Person"
+          },
+          "piece_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Piece Id"
           },
           "place": {
             "anyOf": [
@@ -19801,6 +20102,19 @@
             },
             "title": "Shares",
             "type": "object"
+          },
+          "task": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Task"
           },
           "words": {
             "default": "",
@@ -26091,6 +26405,15 @@
         "title": "Leg",
         "type": "object"
       },
+      "LenderDefault": {
+        "description": "What a silent lender's request comes to on its due day.",
+        "enum": [
+          "lend",
+          "refuse"
+        ],
+        "title": "LenderDefault",
+        "type": "string"
+      },
       "Lethality": {
         "enum": [
           "soft",
@@ -26247,6 +26570,103 @@
           "b"
         ],
         "title": "Link",
+        "type": "object"
+      },
+      "Loan": {
+        "additionalProperties": false,
+        "description": "One loan as it stands. ``piece`` is set when the lender picks it; ``superior`` is\nthe post an appeal went to; ``charged`` says the appeal's standing cost was paid.",
+        "properties": {
+          "borrower": {
+            "title": "Borrower",
+            "type": "string"
+          },
+          "borrower_post": {
+            "title": "Borrower Post",
+            "type": "string"
+          },
+          "charged": {
+            "default": false,
+            "title": "Charged",
+            "type": "boolean"
+          },
+          "due": {
+            "format": "date",
+            "title": "Due",
+            "type": "string"
+          },
+          "ends": {
+            "format": "date",
+            "title": "Ends",
+            "type": "string"
+          },
+          "filed": {
+            "format": "date",
+            "title": "Filed",
+            "type": "string"
+          },
+          "force": {
+            "$ref": "#/$defs/revisionist__core__realism__kinds__Domain"
+          },
+          "lender_post": {
+            "title": "Lender Post",
+            "type": "string"
+          },
+          "loan_id": {
+            "maxLength": 60,
+            "title": "Loan Id",
+            "type": "string"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "piece_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Piece Id"
+          },
+          "status": {
+            "$ref": "#/$defs/revisionist__core__realism__force_loan__Status"
+          },
+          "superior": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Superior"
+          },
+          "task": {
+            "maxLength": 60,
+            "title": "Task",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loan_id",
+          "nation",
+          "borrower",
+          "borrower_post",
+          "lender_post",
+          "task",
+          "force",
+          "ends",
+          "status",
+          "filed",
+          "due"
+        ],
+        "title": "Loan",
         "type": "object"
       },
       "LockRow": {
@@ -31230,6 +31650,15 @@
         "title": "StepOutcome",
         "type": "object"
       },
+      "SuperiorDefault": {
+        "description": "What a silent superior's appeal comes to on its due day.",
+        "enum": [
+          "order",
+          "refuse"
+        ],
+        "title": "SuperiorDefault",
+        "type": "string"
+      },
       "SupportAt": {
         "additionalProperties": false,
         "description": "A group's support at home (GRP), 0 to 100, against a line.",
@@ -31313,6 +31742,50 @@
           "outcome"
         ],
         "title": "Tally",
+        "type": "object"
+      },
+      "Terms": {
+        "additionalProperties": false,
+        "description": "A nation's loan terms: the days each answer waits, the longest loan, the standing\nan appeal costs the borrower with the superior, and what silence comes to.\nWorld-authored; the values are [proposed] until Josh sets them.",
+        "properties": {
+          "lender_default": {
+            "$ref": "#/$defs/LenderDefault"
+          },
+          "longest_days": {
+            "maximum": 365,
+            "minimum": 1,
+            "title": "Longest Days",
+            "type": "integer"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "reply_days": {
+            "maximum": 60,
+            "minimum": 1,
+            "title": "Reply Days",
+            "type": "integer"
+          },
+          "standing_cost": {
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Standing Cost",
+            "type": "integer"
+          },
+          "superior_default": {
+            "$ref": "#/$defs/SuperiorDefault"
+          }
+        },
+        "required": [
+          "nation",
+          "reply_days",
+          "longest_days",
+          "standing_cost",
+          "lender_default",
+          "superior_default"
+        ],
+        "title": "Terms",
         "type": "object"
       },
       "Terrain": {
@@ -32392,6 +32865,21 @@
         "title": "ClauseKind",
         "type": "string"
       },
+      "revisionist__core__realism__force_loan__Status": {
+        "enum": [
+          "asked",
+          "refused",
+          "appealed",
+          "ordered",
+          "lent",
+          "done",
+          "revoked",
+          "expired",
+          "closed"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
       "revisionist__core__realism__groups__Proposal": {
         "additionalProperties": false,
         "description": "One seat's writing proposing to move a group (rule 2). Engine only: it carries a\nhash of the text, never the text, and no filing time.",
@@ -32831,6 +33319,13 @@
         "title": "Feeds",
         "type": "object"
       },
+      "force_loans": {
+        "additionalProperties": {
+          "$ref": "#/$defs/Loan"
+        },
+        "title": "Force Loans",
+        "type": "object"
+      },
       "fought": {
         "default": [],
         "items": {
@@ -32949,6 +33444,13 @@
         },
         "title": "Laws",
         "type": "array"
+      },
+      "loan_terms": {
+        "additionalProperties": {
+          "$ref": "#/$defs/Terms"
+        },
+        "title": "Loan Terms",
+        "type": "object"
       },
       "locks": {
         "default": [],

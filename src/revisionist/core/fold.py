@@ -62,6 +62,7 @@ from revisionist.core.realism import (
     detect,
     economy,
     elections,
+    force_loan,
     groups,
     kinds,
     locks,
@@ -99,6 +100,8 @@ from revisionist.core.realism.effect import (
     SetEngagement,
     ShiftDisposition,
 )
+from revisionist.core.realism.force_loan import Status as LoanStatus
+from revisionist.core.realism.force_loan import Terms as LoanTerms
 from revisionist.core.realism.geography import Feature
 from revisionist.core.realism.holders import Holding
 from revisionist.core.realism.kinds import Kinds
@@ -969,6 +972,41 @@ def _declared_budget(state: State, budgets: Mapping[EntityId, Budget], b: Budget
             raise FoldError(f"budget {b.nation}: {post} is not its office")
 
 
+def _loan_set(state: State, p: ev.LoanSet) -> State:
+    """A force loan moved (LON): between two offices of one nation's budget with its loan
+    terms; a lent loan names its piece; an ended loan does not move again. Command of the
+    piece stays where it is: a loan never touches a card."""
+    if not force_loan.on(state):
+        raise FoldError("loan_set needs the force_loans rule")
+    x = p.loan
+    b = state.economy.budgets.get(x.nation)
+    if b is None or x.nation not in state.loan_terms:
+        raise FoldError(f"loan {x.loan_id}: {x.nation} has no loan terms")
+    if not force_loan.above(b, x.borrower_post) and x.borrower_post != b.splitter:
+        raise FoldError(f"loan {x.loan_id}: {x.borrower_post} is not an office of its budget")
+    if x.status is LoanStatus.LENT and x.piece_id is None:
+        raise FoldError(f"loan {x.loan_id}: lent with no piece")
+    was = state.force_loans.get(x.loan_id)
+    if was is not None and was.status not in force_loan.OPEN:
+        raise FoldError(f"loan {x.loan_id}: already {was.status}")
+    return state.model_copy(update={"force_loans": _put(state.force_loans, x.loan_id, x)})
+
+
+def _declared_terms(
+    state: State,
+    budgets: Mapping[EntityId, Budget],
+    terms: Mapping[EntityId, LoanTerms],
+    declared: LoanTerms,
+) -> None:
+    """Loan terms are declared once per nation with a budget, with ``force_loans`` on
+    (LON)."""
+    if not force_loan.on(state):
+        raise FoldError("loan terms need the force_loans rule")
+    _fresh(terms, declared.nation, "loan terms")
+    if declared.nation not in budgets:
+        raise FoldError(f"loan terms {declared.nation}: no budget")
+
+
 def _declared_plan(
     state: State,
     budgets: Mapping[EntityId, Budget],
@@ -1704,6 +1742,7 @@ def _mutate(state: State, event: Event) -> State:
             | ev.ArrangementSet()
             | ev.BudgetSet()
             | ev.RaisingSet()
+            | ev.LoanSet()
             | ev.PublicationSet()
             | ev.CensorChoiceCast()
             | ev.MeasureEnacted()
@@ -1935,6 +1974,10 @@ def _realism(state: State, p: ev.Payload) -> State:
             for plan in p.raisings:
                 _declared_plan(state, budgets, plans, plan)
                 plans[plan.nation] = plan
+            loan_terms = dict(state.loan_terms)
+            for declared_terms in p.loans:
+                _declared_terms(state, budgets, loan_terms, declared_terms)
+                loan_terms[declared_terms.nation] = declared_terms
             reviews = dict(state.publication_reviews)
             for review in p.reviews:
                 _declared_review(state, reviews, review)
@@ -1953,6 +1996,7 @@ def _realism(state: State, p: ev.Payload) -> State:
                     "arrangements": arrangements,
                     "economy": state.economy.model_copy(update={"budgets": budgets}),
                     "raising_plans": plans,
+                    "loan_terms": loan_terms,
                     "publication_reviews": reviews,
                 }
             )
@@ -2236,6 +2280,8 @@ def _realism(state: State, p: ev.Payload) -> State:
             return _budget_set(state, p)
         case ev.RaisingSet():
             return _raising_set(state, p)
+        case ev.LoanSet():
+            return _loan_set(state, p)
         case ev.PublicationSet():
             return _publication_set(state, p)
         case ev.CensorChoiceCast():

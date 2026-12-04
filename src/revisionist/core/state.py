@@ -69,6 +69,8 @@ from revisionist.core.realism.detect import Intelligence, Picture, Report
 from revisionist.core.realism.document import Document, DocumentView, Feed
 from revisionist.core.realism.economy import Economy
 from revisionist.core.realism.effect import EffectKind, PoliticalAct, RoutedOrder, RoutedOrderView
+from revisionist.core.realism.force_loan import Loan
+from revisionist.core.realism.force_loan import Terms as LoanTerms
 from revisionist.core.realism.geography import Feature
 from revisionist.core.realism.groups import Groups
 from revisionist.core.realism.holders import Capture, Holding
@@ -510,6 +512,11 @@ class State(_World):
     service_raisings: dict[str, Raising] = Field(default_factory=dict, exclude_if=lambda v: not v)
     """With ``service_raising`` on, each raising by a service by its id (``raising_set``,
     RAI). Engine only: told to the seats of its chain."""
+    loan_terms: dict[EntityId, LoanTerms] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    """With ``force_loans`` on, each nation's loan terms (``cards_declared``, LON)."""
+    force_loans: dict[str, Loan] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    """With ``force_loans`` on, each force loan by its id (``loan_set``, LON). Engine only:
+    told to its offices."""
     publication_reviews: dict[EntityId, Review] = Field(
         default_factory=dict, exclude_if=lambda v: not v
     )

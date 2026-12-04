@@ -70,6 +70,7 @@ from revisionist.core.realism import detect as rdet
 from revisionist.core.realism import document as rd
 from revisionist.core.realism import economy as econ
 from revisionist.core.realism import effect as rx
+from revisionist.core.realism import force_loan as fl
 from revisionist.core.realism import geography as rg
 from revisionist.core.realism import groups as rgrp
 from revisionist.core.realism import holders as rh
@@ -1424,6 +1425,28 @@ def _raisings(draw: st.DrawFn) -> sr.Raising:
 
 
 @st.composite
+def _loans(draw: st.DrawFn) -> fl.Loan:
+    """A force loan (LON) at some point of its course."""
+    filed = draw(in_world_dates)
+    return fl.Loan(
+        loan_id=draw(labels),
+        nation=draw(entity_ids),
+        borrower=draw(seat_ids),
+        borrower_post=draw(asset_ids),
+        lender_post=draw(asset_ids),
+        task=draw(labels),
+        force=draw(st.sampled_from(sorted(rk.FIGHTS))),
+        ends=filed,
+        status=draw(st.sampled_from(fl.Status)),
+        filed=filed,
+        due=filed,
+        piece_id=draw(st.none() | feature_ids),
+        superior=draw(st.none() | asset_ids),
+        charged=draw(st.booleans()),
+    )
+
+
+@st.composite
 def _publications(draw: st.DrawFn) -> rpub.Publication:
     """A publication (PWH) at some point of its course."""
     put_out = draw(in_world_dates)
@@ -1703,6 +1726,7 @@ realism_payloads = st.one_of(
     st.builds(ev.QuestionSet, question=st.deferred(lambda: _questions())),
     st.builds(ev.BudgetSet, budget=st.deferred(lambda: _budgets()), on=in_world_dates),
     st.builds(ev.RaisingSet, raising=st.deferred(lambda: _raisings()), on=in_world_dates),
+    st.builds(ev.LoanSet, loan=st.deferred(lambda: _loans()), on=in_world_dates),
     st.builds(
         ev.PublicationSet, publication=st.deferred(lambda: _publications()), on=in_world_dates
     ),

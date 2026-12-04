@@ -783,6 +783,7 @@ ABSENT_ON_PURPOSE = {
     "raisings": "service raising stays off: pieces are raised by the economy's forms",
     "piece_kinds.eligible_services": "service raising stays off: no service raises a kind",
     "reviews": "publication stays off: no seat publishes a paper",
+    "loans": "force loans stay off: no office lends another a force",
 }
 """The questions on main that Salt Strait leaves unanswered, each on purpose, by the first
 key of its row in ``worlds/TEMPLATE.md``, with why (SSO rule 4)."""

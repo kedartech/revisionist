@@ -35,6 +35,7 @@ from revisionist.core.ids import AssetId, EntityId, OrderId, SeatId, derived_id
 from revisionist.core.ontology import EntityKind, EntityStatus
 from revisionist.core.realism import (
     arrangement,
+    force_loan,
     office,
     political_round,
     posts,
@@ -339,11 +340,15 @@ def _holding(state: State, seat: SeatId, request: ActRequest, day: date) -> list
     """``allocate`` or ``order`` on a holding the seat's person or nation controls, as an
     ordinary order its authority commands; ``allocate`` on a nation's budget, its
     service's request or the month's split (BGT); ``order`` on a nation's budget with
-    ``service_raising`` on, a raising by a service or its answer (RAI)."""
+    ``service_raising`` on, a raising by a service or its answer (RAI); ``order`` on an
+    office of a budget's chain with ``force_loans`` on, a force loan or a step on one
+    (LON)."""
     if request.verb is V.ALLOCATE and EntityId(request.object_id) in state.economy.budgets:
         return service_budget.act(state, _holder(state, seat), request, day)
     if request.verb is V.ORDER and EntityId(request.object_id) in state.economy.budgets:
         return service_raising.act(state, seat, request, day)
+    if request.verb is V.ORDER and force_loan.handles(state, request):
+        return force_loan.act(state, seat, request, day)
     held = state.assets.get(AssetId(request.object_id))
     me = _holder(state, seat)
     effect = request.params.effect

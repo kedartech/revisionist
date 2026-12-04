@@ -67,6 +67,7 @@ from revisionist.core.realism.effect import (
     EffectKind,
     Engagement,
 )
+from revisionist.core.realism.force_loan import LenderDefault, SuperiorDefault
 from revisionist.core.realism.geography import FeatureKind
 from revisionist.core.realism.groups import Group, KindClass, Theme
 from revisionist.core.realism.kinds import (
@@ -1312,6 +1313,19 @@ class RaisingPlanDecl(Model):
     default: Default
 
 
+class LoanTermsDecl(Model):
+    """A nation's loan terms (LON), with ``force_loans`` on: the days each answer waits,
+    the longest loan in days, the regard an appeal costs the borrower with the superior,
+    and what a silent lender and a silent superior come to."""
+
+    nation: Key
+    reply_days: int = Field(ge=1, le=60)
+    longest_days: int = Field(ge=1, le=365)
+    standing_cost: int = Field(ge=1, le=5)
+    lender_default: LenderDefault
+    superior_default: SuperiorDefault
+
+
 class ReviewDecl(Model):
     """A nation's review of publications (PWH), with ``publication`` on: the days its
     censors have to choose on a publication, and what their silence comes to."""
@@ -1456,6 +1470,9 @@ class WorldFile(Model):
     raisings: SkipJsonSchema[tuple[RaisingPlanDecl, ...]] = ()
     """With ``service_raising`` on, each budgeted nation's raising plan. Realism only.
     Written by hand: not offered to a model."""
+    loans: SkipJsonSchema[tuple[LoanTermsDecl, ...]] = ()
+    """With ``force_loans`` on, each nation's loan terms (LON). Written by hand: not offered
+    to a model."""
     reviews: SkipJsonSchema[tuple[ReviewDecl, ...]] = ()
     """With ``publication`` on, each nation's review of publications. Realism only.
     Written by hand: not offered to a model."""

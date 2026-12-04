@@ -34,12 +34,13 @@ from typing import Literal
 
 from revisionist.core.ids import EntityId, OrderId, PipelineId, SeatId, derived_id
 from revisionist.core.ontology import EntityKind
-from revisionist.core.project import at_post
+from revisionist.core.project import at_post, held_to
 from revisionist.core.realism import battle, economy, holders, territory, trade
 from revisionist.core.realism import resolvers as rs
 from revisionist.core.realism.card import Lever
 from revisionist.core.realism.kinds import PieceKind, Role
 from revisionist.core.realism.pipeline import Order, OrderStatus
+from revisionist.core.realism.remits import Channel
 from revisionist.core.realism.resolvers import production
 from revisionist.core.realism.war import at_war, polity_of
 from revisionist.core.state import State, View
@@ -324,9 +325,9 @@ def _figures_of(state: State, kind: PieceKind) -> PieceFigures | None:
 
 def places(state: State, view: View, own: EntityId, today: date) -> list[RaisePlace]:
     """Each place where the seat's own forms can raise, by key; none for a seat held to
-    its post, whose pools are its government's books."""
+    its post or whose remit shuts the economy, whose pools are its government's books."""
     seat = view.viewer
-    if at_post(state, seat):
+    if held_to(state, seat, Channel.ECONOMY):
         return []
     pools = view.economy.pools.get(own, economy.Pools())
     due = _raising(state, own, today)
@@ -360,7 +361,8 @@ def economy_heat(
 ) -> EconomyHeat | None:
     """The heat layer as ``view`` knows it on ``day``, with the band edges ``scale``; None
     when no territory of the board prints an output yield. With ``post`` (the seat held to
-    its post, ``project.at_post``, which the view does not carry) it knows no territory."""
+    its post or shut out of the economy by its remit, ``project.held_to``, which the view
+    does not carry) it knows no territory."""
     board = view.map
     kinds = view.kinds
     output = frozenset(
@@ -387,14 +389,16 @@ def economy_heat(
 
 
 def block(state: State, view: View) -> EconomyBlock | None:
-    """The ``economy`` block; None with ``economy`` off. A commander held to his post gets
-    of his own nation its fuel stock and months of fuel only: its income, other pools and
-    territories' yields are his government's books."""
+    """The ``economy`` block; None with ``economy`` off. A commander held to his post, or a
+    seat whose remit and live grants do not open the economy, gets of his own nation its
+    fuel stock and months of fuel only: its income, other pools, territories' yields and
+    raising places are his government's books, and the seat shut out by its remit does not
+    read the raisings either."""
     day = view.in_world_date
     if not economy.on(state) or day is None:
         return None
     own = own_nation(view)
-    post = at_post(state, view.viewer)
+    post = held_to(state, view.viewer, Channel.ECONOMY)
     mine: EconomyOwn | None = None
     if own is not None:
         mine = EconomyOwn(
@@ -406,7 +410,10 @@ def block(state: State, view: View) -> EconomyBlock | None:
         )
         if production.raising_on(state):
             mine["places"] = places(state, view, own, day)
-            mine["raising"] = raising_lines(state, own, day)
+            # a commander held to his post still reads his nation's raisings; a seat
+            # whose remit shuts the economy does not
+            shut = post and not at_post(state, view.viewer)
+            mine["raising"] = [] if shut else raising_lines(state, own, day)
     return EconomyBlock(
         day=day.isoformat(),
         figures=_figures(state, view, own),

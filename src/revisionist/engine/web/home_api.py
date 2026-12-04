@@ -39,9 +39,10 @@ from revisionist.core.events import Event
 from revisionist.core.fold import replay
 from revisionist.core.ids import EntityId, OrderId, SeatId
 from revisionist.core.ontology import Controller, EntityKind
-from revisionist.core.project import at_post, project
+from revisionist.core.project import held_to, project
 from revisionist.core.realism import elections, groups, locks, offers, office, posts
 from revisionist.core.realism.pipeline import Order, OrderStatus
+from revisionist.core.realism.remits import Channel
 from revisionist.core.realism.resolvers import resolver_for, votes
 from revisionist.core.state import QuestionCause, Removal, RemovalWay, State, View
 from revisionist.engine.web import economy_api
@@ -456,9 +457,10 @@ def offered(state: State, made: offers.PricedOffer) -> str:
 
 
 def refuse_at_post(state: State, seat: SeatId) -> None:
-    """Raises ``offers.OffersError(offers.NO_BLOC)`` for a commander held to his post (PVW):
-    his view holds no bloc, offer or price, so every draft of his is refused alike."""
-    if at_post(state, seat):
+    """Raises ``offers.OffersError(offers.NO_BLOC)`` for a seat held from the offers, a
+    commander at his post or an office whose remit shuts them: his view holds no bloc,
+    offer or price, so every draft of his is refused alike."""
+    if held_to(state, seat, Channel.OFFERS):
         raise offers.OffersError(offers.NO_BLOC)
 
 
@@ -660,13 +662,14 @@ def block(
     ``elections`` on, its nation's elections ahead. The groups, chambers, themes
     and offers are read from the seat's ``View``, which holds its own nation's and no
     other's. ``areas`` are the seat's map areas, which mark a threatened place. A
-    commander held to his post gets his nation's public band and places only. None
-    with the rule off and for a seat of no nation."""
+    seat held from the groups (a commander at his post, or an office whose remit shuts
+    them) gets his nation's public band and places only, and offers and promises only
+    where his remit opens the offers. None with the rule off and for a seat of no nation."""
     own = economy_api.own_nation(view)
     today = view.in_world_date
     if not groups.on(state) or own is None or today is None:
         return None
-    post = at_post(state, view.viewer)
+    post = held_to(state, view.viewer, Channel.GROUPS)
     log = list(events)
     moved = _last_moved(log, own)
     wake = last_wake(log, view.viewer, view.me.embodies)
@@ -699,7 +702,7 @@ def block(
     )
     if post:
         return out
-    if offers.on(state):
+    if offers.on(state) and not held_to(state, view.viewer, Channel.OFFERS):
         out["offers"] = _on_offer(state, view, own)
         out["promises"] = promises(view)
     if office.on(state):

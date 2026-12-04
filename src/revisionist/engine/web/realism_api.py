@@ -2732,6 +2732,40 @@ class Setting(TypedDict):
     """The one shared opening paragraph, public to every reader; empty when the world has none."""
 
 
+class CabinetObject(TypedDict):
+    """One thing on the cabinet board, as the seat may see it."""
+
+    id: str
+    """Opaque and salted per seat: two seats see one thing under different ids, and no id
+    carries a key or a sequence number."""
+    label: str
+    status: str
+    due: str | None
+    """The in-world day it is due, when the seat knows one."""
+    actions: list[str]
+    """The verbs this seat may take on it today, in the grammar's names; none to file."""
+
+
+class CabinetSection(TypedDict):
+    """One list of the cabinet board. ``available`` False: the seat cannot read it (its
+    remit shuts it, or the engine keeps it); ``items`` is then empty, never a guess."""
+
+    available: bool
+    items: list[CabinetObject]
+
+
+class CabinetSnapshot(TypedDict):
+    """The cabinet board, with ``office_remits`` on (VSA): every list read from the seat's
+    remit, its view and the rules' own checks."""
+
+    questions: CabinetSection
+    programs: CabinetSection
+    groups: CabinetSection
+    arrangements: CabinetSection
+    delegations: CabinetSection
+    publications: CabinetSection
+
+
 __all__ = [
     "AgendaBlock",
     "AgendaItem",
@@ -2751,6 +2785,9 @@ __all__ = [
     "BattleView",
     "BlocCount",
     "BodyLine",
+    "CabinetObject",
+    "CabinetSection",
+    "CabinetSnapshot",
     "Chamber",
     "ChamberSeats",
     "ChamberVote",

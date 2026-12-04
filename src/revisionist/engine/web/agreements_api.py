@@ -27,11 +27,12 @@ from typing import Any, Literal
 from revisionist.core import events as ev
 from revisionist.core.events import Event
 from revisionist.core.ids import EntityId, FeatureId, OrderId, SeatId
-from revisionist.core.project import at_post, project
+from revisionist.core.project import held_to, project
 from revisionist.core.realism import advance, agreement, locks, process
 from revisionist.core.realism.agenda import Ask
 from revisionist.core.realism.agreement import Agreement, AgreementOffer, ClauseStatus
 from revisionist.core.realism.effect import AgreementClause, ClauseType, Deal
+from revisionist.core.realism.remits import Channel
 from revisionist.core.realism.war import War, polity_of
 from revisionist.core.state import State, View
 from revisionist.core.world_compile import object_id
@@ -234,14 +235,15 @@ def offer_reading(state: State, seat: SeatId, body: Mapping[str, Any]) -> orders
 def publish_asks(state: State, seat: SeatId, body: Mapping[str, Any]) -> tuple[list[Ask], str]:
     """The ``agreement-publish`` action: the order that makes the agreement ``body``
     names (its id, from the ``agreements`` block) public, and its label. Raises
-    ``ValueError`` when the seat may not publish it. A commander held to his post is
-    judged on the agreements his view holds, so he is refused one he cannot see as one
-    that does not exist."""
+    ``ValueError`` when the seat may not publish it. A seat held from the agreements (a
+    commander at his post, or an office whose remit shuts them) is judged on the
+    agreements his view holds, so he is refused one he cannot see as one that does not
+    exist."""
     key = body.get("agreement")
     if not isinstance(key, str) or not key.strip():
         raise ValueError("agreement is empty.")
     key = key.strip()
-    if at_post(state, seat):
+    if held_to(state, seat, Channel.AGREEMENTS):
         state = state.model_copy(update={"agreements": project(state, seat).agreements})
     own = polity_of(state, state.seats[seat].embodies)
     found = state.agreements.made.get(key)

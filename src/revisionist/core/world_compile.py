@@ -143,6 +143,7 @@ from revisionist.core.realism.locks import (
 )
 from revisionist.core.realism.pipeline import Pipeline, Step
 from revisionist.core.realism.program import UNCOUNTED, Measure, Program
+from revisionist.core.realism.publication import Review
 from revisionist.core.realism.quantity import Quantity
 from revisionist.core.realism.question import Question as NationQuestion
 from revisionist.core.realism.question import QuestionStatus, QuestionWay
@@ -183,6 +184,7 @@ from revisionist.core.world import (
     RaisingPlanDecl,
     RemitDecl,
     RemovalDecl,
+    ReviewDecl,
     ScopeDecl,
     ScopeSpec,
     SeaZoneDecl,
@@ -616,6 +618,7 @@ def _check_realism(world: WorldFile, sections: Mapping[str, str], problems: list
     _check_arrangements(world, sections, problems)
     _check_budgets(world, problems)
     _check_raisings(world, problems)
+    _check_reviews(world, sections, problems)
     _check_defiance(world, problems)
     _check_government(world, problems)
     _check_laws(world, problems)
@@ -2370,6 +2373,28 @@ def _check_raisings(world: WorldFile, problems: list[str]) -> None:
             )
 
 
+def _check_reviews(world: WorldFile, sections: Mapping[str, str], problems: list[str]) -> None:
+    """With ``publication`` on (PWH): a review is a polity's, once. With it off a review
+    is refused."""
+    if not world.reviews:
+        return
+    if Rule.PUBLICATION not in world.rules:
+        problems.append("rules: reviews of publications need the publication rule")
+    nations: set[str] = set()
+    for r in world.reviews:
+        where = f"review {r.nation}"
+        if r.nation in nations:
+            problems.append(f"{where}: named twice")
+        nations.add(r.nation)
+        _ref(problems, where, r.nation, "entity", sections)
+        if r.nation in sections and _polity_key(world, r.nation) != r.nation:
+            problems.append(f"{where}: {r.nation} is not a polity")
+
+
+def _review(r: ReviewDecl, ids: Mapping[str, str]) -> Review:
+    return Review(nation=EntityId(ids[r.nation]), review_days=r.review_days, silent=r.silent)
+
+
 def _raising_plan(r: RaisingPlanDecl, ids: Mapping[str, str]) -> RaisingPlan:
     return RaisingPlan(
         nation=EntityId(ids[r.nation]),
@@ -3557,6 +3582,7 @@ def _emit_realism(world: WorldFile, ids: Mapping[str, str]) -> list[tuple[ev.Pay
         arrangements=tuple(_arrangement(a, ids) for a in world.arrangements),
         budgets=tuple(_budget(b, ids) for b in world.budgets),
         raisings=tuple(_raising_plan(r, ids) for r in world.raisings),
+        reviews=tuple(_review(r, ids) for r in world.reviews),
     )
     out.append((declared, PUBLIC))
     for w in world.wars:

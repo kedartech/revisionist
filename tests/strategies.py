@@ -77,6 +77,7 @@ from revisionist.core.realism import kinds as rk
 from revisionist.core.realism import offers as roff
 from revisionist.core.realism import pipeline as rp
 from revisionist.core.realism import program as rprog
+from revisionist.core.realism import publication as rpub
 from revisionist.core.realism import remits as rrm
 from revisionist.core.realism import service_raising as sr
 from revisionist.core.realism import stance as rs
@@ -1423,6 +1424,23 @@ def _raisings(draw: st.DrawFn) -> sr.Raising:
 
 
 @st.composite
+def _publications(draw: st.DrawFn) -> rpub.Publication:
+    """A publication (PWH) at some point of its course."""
+    put_out = draw(in_world_dates)
+    return rpub.Publication(
+        publication_id=draw(labels),
+        nation=draw(entity_ids),
+        publisher=draw(seat_ids),
+        source=draw(document_ids),
+        page=draw(document_views()),
+        censors=draw(st.frozensets(entity_ids, max_size=3)),
+        status=draw(st.sampled_from(rpub.Status)),
+        round=put_out,
+        due=put_out,
+    )
+
+
+@st.composite
 def _budgets(draw: st.DrawFn) -> Budget:
     """A nation's budget (BGT) at some point of a month."""
     request_day = draw(st.integers(2, 21))
@@ -1685,6 +1703,20 @@ realism_payloads = st.one_of(
     st.builds(ev.QuestionSet, question=st.deferred(lambda: _questions())),
     st.builds(ev.BudgetSet, budget=st.deferred(lambda: _budgets()), on=in_world_dates),
     st.builds(ev.RaisingSet, raising=st.deferred(lambda: _raisings()), on=in_world_dates),
+    st.builds(
+        ev.PublicationSet, publication=st.deferred(lambda: _publications()), on=in_world_dates
+    ),
+    st.builds(
+        ev.CensorChoiceCast,
+        choice=st.builds(
+            rpub.CensorChoice,
+            publication_id=labels,
+            seat=seat_ids,
+            person=entity_ids,
+            release=st.booleans(),
+            cast=in_world_dates,
+        ),
+    ),
     st.builds(
         ev.ArrangementSet,
         arrangement=st.deferred(lambda: _arrangements()),

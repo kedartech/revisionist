@@ -38,6 +38,7 @@ from revisionist.core.realism import (
     office,
     political_round,
     posts,
+    publication,
     remits,
     service_budget,
     service_raising,
@@ -355,6 +356,12 @@ def _holding(state: State, seat: SeatId, request: ActRequest, day: date) -> list
     return _routed(state, seat, request, day, Ask(ask=_said(request), effect=effect), COMMAND)
 
 
+def _paper(state: State, seat: SeatId, request: ActRequest, day: date) -> list[ev.Payload] | None:
+    """``publish`` a paper the seat holds, or, as a censor of its nation, ``publish`` or
+    ``withhold`` a waiting publication, with ``publication`` on (PWH)."""
+    return publication.act(state, seat, request, day)
+
+
 def _propose(state: State, seat: SeatId, request: ActRequest, day: date) -> list[ev.Payload] | None:
     """``propose`` an agreement, a foreign counterpart's included, through today's deal
     route and its checks."""
@@ -381,6 +388,8 @@ HANDLERS: dict[ActVerb, Plan] = {
     V.ALLOCATE: _holding,
     V.ORDER: _holding,
     V.PROPOSE: _propose,
+    V.PUBLISH: _paper,
+    V.WITHHOLD: _paper,
 }
 """The verbs an existing effect carries. The rest wait on the items that own them."""
 

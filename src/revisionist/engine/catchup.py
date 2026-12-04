@@ -180,6 +180,10 @@ NEVER: frozenset[str] = frozenset(
         "budget_set",
         # A raising is told to the seats of its chain (RAI).
         "raising_set",
+        # A publication is told to the seats it names; what prints is its own public
+        # document. A censor's choice is sealed to his seat (PWH).
+        "publication_set",
+        "censor_choice_cast",
         # A holder's choice at a step on another seat's order is theirs until the
         # step's held due day takes it (SHS).
         "step_chosen",

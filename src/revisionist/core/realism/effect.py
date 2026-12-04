@@ -793,8 +793,10 @@ class ActParams(Model):
     """``order`` on a nation's budget: the service that raises and pays (RAI)."""
     raising: Label | None = None
     """``order`` on a nation's budget: the raising answered or called off (RAI)."""
+    fields: tuple[Label, ...] = Field(default=(), max_length=40)
+    """``publish`` on a paper: the labels of the lines it releases (PWH)."""
     late_fields: ClassVar[frozenset[str]] = frozenset(
-        {"day", "ask", "shares", "kind", "place", "service", "raising"}
+        {"day", "ask", "shares", "kind", "place", "service", "raising", "fields"}
     )
 
 

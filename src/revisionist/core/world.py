@@ -82,6 +82,7 @@ from revisionist.core.realism.kinds import (
 )
 from revisionist.core.realism.pipeline import StepAction, StepKind
 from revisionist.core.realism.program import MAX_MEASURES
+from revisionist.core.realism.publication import Silent
 from revisionist.core.realism.quantity import ResolverKey
 from revisionist.core.realism.question import MAX_MEMBERS, MAX_NOTICE_DAYS, QuestionWay
 from revisionist.core.realism.remits import Acts, Channel
@@ -1311,6 +1312,15 @@ class RaisingPlanDecl(Model):
     default: Default
 
 
+class ReviewDecl(Model):
+    """A nation's review of publications (PWH), with ``publication`` on: the days its
+    censors have to choose on a publication, and what their silence comes to."""
+
+    nation: Key
+    review_days: int = Field(ge=1, le=60)
+    silent: Silent
+
+
 class ArrangementDecl(Model):
     """A nation's arrangement (ARG), with ``arrangements`` on: which of its offices
     consent to a change and how they decide, which delegate, censor and hold a
@@ -1445,6 +1455,9 @@ class WorldFile(Model):
     hand: not offered to a model."""
     raisings: SkipJsonSchema[tuple[RaisingPlanDecl, ...]] = ()
     """With ``service_raising`` on, each budgeted nation's raising plan. Realism only.
+    Written by hand: not offered to a model."""
+    reviews: SkipJsonSchema[tuple[ReviewDecl, ...]] = ()
+    """With ``publication`` on, each nation's review of publications. Realism only.
     Written by hand: not offered to a model."""
     wars: SkipJsonSchema[tuple[WarDecl, ...]] = ()
     """Wars in force on the start date. Realism only. Written by hand: not offered to a model."""

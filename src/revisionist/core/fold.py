@@ -69,6 +69,7 @@ from revisionist.core.realism import (
     office,
     political_round,
     posts,
+    publication,
     service_budget,
     service_raising,
     trade,
@@ -112,6 +113,8 @@ from revisionist.core.realism.pipeline import (
     StepKind,
 )
 from revisionist.core.realism.program import MeasureStatus, Program
+from revisionist.core.realism.publication import Review
+from revisionist.core.realism.publication import Status as PublicationStatus
 from revisionist.core.realism.question import Question, QuestionStatus
 from revisionist.core.realism.remits import Remit
 from revisionist.core.realism.service_budget import Budget, Service
@@ -856,6 +859,61 @@ def _raising_set(state: State, p: ev.RaisingSet) -> State:
         raise FoldError(f"raising {r.raising_id}: already {was.status}")
     raisings = _put(state.service_raisings, r.raising_id, r)
     return state.model_copy(update={"service_raisings": raisings})
+
+
+def _publication_rule(state: State, kind: str) -> None:
+    if not publication.on(state):
+        raise FoldError(f"{kind} needs the publication rule")
+
+
+def _publication_set(state: State, p: ev.PublicationSet) -> State:
+    """A publication moved (PWH): put out by a seat whose person holds its paper, then
+    decided once; a decided publication does not move again, and its paper and page
+    stay as they were put out."""
+    _publication_rule(state, "publication_set")
+    pub = p.publication
+    _need(state.documents, pub.source, "document")
+    _need(state.entities, pub.nation, "entity")
+    was = state.publications.get(pub.publication_id)
+    if was is None and pub.status is not PublicationStatus.PENDING:
+        if pub.status is not PublicationStatus.RELEASED or pub.due != pub.round:
+            raise FoldError(f"publication {pub.publication_id}: decided before it waited")
+    if was is not None:
+        if was.status is not PublicationStatus.PENDING or pub.status is PublicationStatus.PENDING:
+            raise FoldError(f"publication {pub.publication_id}: already {was.status}")
+        if (was.source, was.page.body, was.publisher) != (pub.source, pub.page.body, pub.publisher):
+            raise FoldError(f"publication {pub.publication_id}: changed in its decision")
+    update: dict[str, object] = {"publications": _put(state.publications, pub.publication_id, pub)}
+    if pub.status is not PublicationStatus.PENDING:
+        update["censor_choices"] = {
+            slot: c
+            for slot, c in state.censor_choices.items()
+            if c.publication_id != pub.publication_id
+        }
+    return state.model_copy(update=update)
+
+
+def _censor_choice_cast(state: State, p: ev.CensorChoiceCast) -> State:
+    """A censor's sealed choice (PWH), on a waiting publication of his nation, by its due
+    day. A withholding stands: a later choice by the same seat does not lift it."""
+    _publication_rule(state, "censor_choice_cast")
+    c = p.choice
+    pub = _need(state.publications, c.publication_id, "publication")
+    if pub.status is not PublicationStatus.PENDING or c.cast > pub.due:
+        raise FoldError(f"publication {pub.publication_id} is not open to that choice")
+    if c.person not in publication.censors(state, pub.nation):
+        raise FoldError(f"{c.person} does not censor for {pub.nation}")
+    was = state.censor_choices.get(c.slot)
+    if was is not None and not was.release:
+        c = was
+    return state.model_copy(update={"censor_choices": _put(state.censor_choices, c.slot, c)})
+
+
+def _declared_review(state: State, reviews: Mapping[EntityId, Review], r: Review) -> None:
+    """A review is declared once per nation, with ``publication`` on (PWH)."""
+    _publication_rule(state, "a review")
+    _fresh(reviews, r.nation, "review")
+    _need(state.entities, r.nation, "entity")
 
 
 def _card_post(state: State, cards: Mapping[EntityId, SeatCard], c: SeatCard) -> None:
@@ -1646,6 +1704,8 @@ def _mutate(state: State, event: Event) -> State:
             | ev.ArrangementSet()
             | ev.BudgetSet()
             | ev.RaisingSet()
+            | ev.PublicationSet()
+            | ev.CensorChoiceCast()
             | ev.MeasureEnacted()
             | ev.MatterChosen()
             | ev.OfferMade()
@@ -1875,6 +1935,10 @@ def _realism(state: State, p: ev.Payload) -> State:
             for plan in p.raisings:
                 _declared_plan(state, budgets, plans, plan)
                 plans[plan.nation] = plan
+            reviews = dict(state.publication_reviews)
+            for review in p.reviews:
+                _declared_review(state, reviews, review)
+                reviews[review.nation] = review
             return state.model_copy(
                 update={
                     "cards": cards,
@@ -1889,6 +1953,7 @@ def _realism(state: State, p: ev.Payload) -> State:
                     "arrangements": arrangements,
                     "economy": state.economy.model_copy(update={"budgets": budgets}),
                     "raising_plans": plans,
+                    "publication_reviews": reviews,
                 }
             )
         case ev.DocumentIssued():
@@ -2171,6 +2236,10 @@ def _realism(state: State, p: ev.Payload) -> State:
             return _budget_set(state, p)
         case ev.RaisingSet():
             return _raising_set(state, p)
+        case ev.PublicationSet():
+            return _publication_set(state, p)
+        case ev.CensorChoiceCast():
+            return _censor_choice_cast(state, p)
         case ev.MeasureEnacted():
             return _measure_enacted(state, p)
         case ev.MatterChosen():

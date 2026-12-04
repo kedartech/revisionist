@@ -71,6 +71,7 @@ from revisionist.core.realism import (
     posts,
     process,
     program,
+    publication,
     remits,
     service_budget,
     service_raising,
@@ -437,6 +438,10 @@ def _scope_of(state: State, payload: ev.Payload) -> Scope:
         return service_budget.scope(state, payload.budget.nation)
     if isinstance(payload, ev.RaisingSet):  # RAI: the seats of its chain
         return service_raising.scope(state, payload.raising)
+    if isinstance(payload, ev.PublicationSet):  # PWH: the seats it names
+        return publication.scope(state, payload.publication)
+    if isinstance(payload, ev.CensorChoiceCast):  # PWH: sealed to the censor's seat
+        return publication.choice_scope(payload.choice)
     if isinstance(payload, ev.DocumentIssued):
         return payload.document.scope
     if isinstance(payload, ev.RelationshipSet):
@@ -695,6 +700,7 @@ def _walk(em: Emitter, events: Sequence[Event], before: date, until: date) -> li
         add(political_round.walk(state, day))  # QDY: the day's round closed, its acts resolved
         add(service_budget.walk(state, day))  # BGT: requests opened, the month split
         add(service_raising.walk(state, day))  # RAI: a silent answer's default, pieces stand
+        add(publication.walk(state, day))  # PWH: a publication decided on its due day
         add(offers.batch(state, day))  # PRC: the wake's offers, settled before a vote
         for incident in defiance.due(state, day):  # DFY: the sealed choice, else the card
             found = state.incidents[incident]

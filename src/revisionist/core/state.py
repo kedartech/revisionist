@@ -78,6 +78,7 @@ from revisionist.core.realism.locks import Asked, HeldOrder, LockRow
 from revisionist.core.realism.offers import PricedOffer
 from revisionist.core.realism.pipeline import Order, Pipeline
 from revisionist.core.realism.program import Program
+from revisionist.core.realism.publication import CensorChoice, Publication, Review
 from revisionist.core.realism.quantity import Quantity
 from revisionist.core.realism.question import Question, QuestionChoice
 from revisionist.core.realism.remits import Remit
@@ -509,6 +510,19 @@ class State(_World):
     service_raisings: dict[str, Raising] = Field(default_factory=dict, exclude_if=lambda v: not v)
     """With ``service_raising`` on, each raising by a service by its id (``raising_set``,
     RAI). Engine only: told to the seats of its chain."""
+    publication_reviews: dict[EntityId, Review] = Field(
+        default_factory=dict, exclude_if=lambda v: not v
+    )
+    """With ``publication`` on, each nation's review of publications (``cards_declared``,
+    PWH)."""
+    publications: dict[str, Publication] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    """With ``publication`` on, each publication by its id (``publication_set``, PWH).
+    Engine only: told to the seats it names."""
+    censor_choices: dict[str, CensorChoice] = Field(
+        default_factory=dict, exclude_if=lambda v: not v
+    )
+    """With ``publication`` on, each censor's sealed choice by publication and seat
+    (``censor_choice_cast``, PWH). Engine only: sealed to the censor's seat."""
     political_round: date | None = Field(default=None, exclude_if=lambda v: v is None)
     """With ``political_rounds`` on, the last round closed (``political_round_closed``,
     QDY): no act is filed for it or any round before it. None until the first day walked."""

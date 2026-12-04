@@ -23,7 +23,7 @@ OrderAsked, AskAnswered, OrderDefied, IncidentOpened, IncidentAnswered, Incident
 MatterChosen, AimPatternsDeclared, OwnAimSet, OfferMade, OfferSettled, LossesHeld, PostChanged,
 OfficeQuestionOpened, OfficeChoiceFiled, OfficeQuestionDecided, SeatsRedrawn,
 WarEnded, PoliticalRoundClosed, QuestionSet,
-QuestionChoiceCast, ArrangementSet, BudgetSet``, and
+QuestionChoiceCast, ArrangementSet, BudgetSet, PublicationSet, CensorChoiceCast``, and
 under engine v2 ``OrderRouted, OrderExecuted,
 EffectsEstimated, EffectsApplied, InfluenceDecided, MandateIssued, MandateSettled, WakeOpened,
 WakeCommitted, WakeClosed, PlayStyleSet, SeatHandover, RequestAnswered, StepChosen``.
@@ -131,6 +131,7 @@ from revisionist.core.realism.pipeline import (
     StepOutcome,
 )
 from revisionist.core.realism.program import Program
+from revisionist.core.realism.publication import CensorChoice, Publication, Review
 from revisionist.core.realism.quantity import Quantity
 from revisionist.core.realism.question import Question, QuestionChoice
 from revisionist.core.realism.remits import Remit
@@ -624,6 +625,8 @@ class CardsDeclared(Model):
     """With ``service_budgets`` on, each nation's budget, before any month (BGT)."""
     raisings: tuple[RaisingPlan, ...] = ()
     """With ``service_raising`` on, each nation's raising plan (RAI)."""
+    reviews: tuple[Review, ...] = ()
+    """With ``publication`` on, each nation's review of publications (PWH)."""
 
     late_fields: ClassVar[frozenset[str]] = frozenset(
         {
@@ -636,6 +639,7 @@ class CardsDeclared(Model):
             "arrangements",
             "budgets",
             "raisings",
+            "reviews",
         }
     )
 
@@ -916,6 +920,23 @@ class RaisingSet(Model):
     kind: Literal["raising_set"] = "raising_set"
     raising: Raising
     on: date
+
+
+class PublicationSet(Model):
+    """A publication as it now stands (PWH): put out, waiting on its censors, or
+    decided. Told to the seats it names. Never fed."""
+
+    kind: Literal["publication_set"] = "publication_set"
+    publication: Publication
+    on: date
+
+
+class CensorChoiceCast(Model):
+    """A censor's sealed choice on a waiting publication (PWH). Sealed to the censor's
+    seat; read on the publication's due day. Never fed."""
+
+    kind: Literal["censor_choice_cast"] = "censor_choice_cast"
+    choice: CensorChoice
 
 
 class ArrangementSet(Model):
@@ -1846,6 +1867,8 @@ Payload = Annotated[
     | ArrangementSet
     | BudgetSet
     | RaisingSet
+    | PublicationSet
+    | CensorChoiceCast
     | MeasureEnacted
     | MatterChosen
     | OfferMade
@@ -1979,6 +2002,8 @@ MUTATING_KINDS: frozenset[str] = frozenset(
         "arrangement_set",
         "budget_set",
         "raising_set",
+        "publication_set",
+        "censor_choice_cast",
         "measure_enacted",
         "matter_chosen",
         "offer_made",

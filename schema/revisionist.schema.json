@@ -195,6 +195,16 @@
             "default": null,
             "title": "Effect"
           },
+          "fields": {
+            "default": [],
+            "items": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "maxItems": 40,
+            "title": "Fields",
+            "type": "array"
+          },
           "kind": {
             "anyOf": [
               {
@@ -3726,6 +3736,14 @@
             "title": "Remits",
             "type": "array"
           },
+          "reviews": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Review"
+            },
+            "title": "Reviews",
+            "type": "array"
+          },
           "templates": {
             "default": [],
             "items": {
@@ -3744,6 +3762,63 @@
           }
         },
         "title": "CardsDeclared",
+        "type": "object"
+      },
+      "CensorChoice": {
+        "additionalProperties": false,
+        "description": "A censor's sealed choice on a waiting publication: ``release`` to let it pass.",
+        "properties": {
+          "cast": {
+            "format": "date",
+            "title": "Cast",
+            "type": "string"
+          },
+          "person": {
+            "title": "Person",
+            "type": "string"
+          },
+          "publication_id": {
+            "maxLength": 60,
+            "title": "Publication Id",
+            "type": "string"
+          },
+          "release": {
+            "title": "Release",
+            "type": "boolean"
+          },
+          "seat": {
+            "title": "Seat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "publication_id",
+          "seat",
+          "person",
+          "release",
+          "cast"
+        ],
+        "title": "CensorChoice",
+        "type": "object"
+      },
+      "CensorChoiceCast": {
+        "additionalProperties": false,
+        "description": "A censor's sealed choice on a waiting publication (PWH). Sealed to the censor's\nseat; read on the publication's due day. Never fed.",
+        "properties": {
+          "choice": {
+            "$ref": "#/$defs/CensorChoice"
+          },
+          "kind": {
+            "const": "censor_choice_cast",
+            "default": "censor_choice_cast",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "choice"
+        ],
+        "title": "CensorChoiceCast",
         "type": "object"
       },
       "Change": {
@@ -13404,6 +13479,92 @@
         "title": "ProposeMeasure",
         "type": "object"
       },
+      "Publication": {
+        "additionalProperties": false,
+        "description": "A paper put out by a seat, as it now stands. ``source`` is engine only: no seat is\ntold it, and the printed page does not carry it.",
+        "properties": {
+          "censors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Censors",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "due": {
+            "format": "date",
+            "title": "Due",
+            "type": "string"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "page": {
+            "$ref": "#/$defs/DocumentView"
+          },
+          "publication_id": {
+            "maxLength": 60,
+            "title": "Publication Id",
+            "type": "string"
+          },
+          "publisher": {
+            "title": "Publisher",
+            "type": "string"
+          },
+          "round": {
+            "format": "date",
+            "title": "Round",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/$defs/revisionist__core__realism__publication__Status"
+          }
+        },
+        "required": [
+          "publication_id",
+          "nation",
+          "publisher",
+          "source",
+          "page",
+          "censors",
+          "status",
+          "round",
+          "due"
+        ],
+        "title": "Publication",
+        "type": "object"
+      },
+      "PublicationSet": {
+        "additionalProperties": false,
+        "description": "A publication as it now stands (PWH): put out, waiting on its censors, or\ndecided. Told to the seats it names. Never fed.",
+        "properties": {
+          "kind": {
+            "const": "publication_set",
+            "default": "publication_set",
+            "title": "Kind",
+            "type": "string"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          },
+          "publication": {
+            "$ref": "#/$defs/Publication"
+          }
+        },
+        "required": [
+          "publication",
+          "on"
+        ],
+        "title": "PublicationSet",
+        "type": "object"
+      },
       "Purse": {
         "additionalProperties": false,
         "description": "Output and manpower: what a budget moves.",
@@ -13771,7 +13932,7 @@
             "type": "string"
           },
           "status": {
-            "$ref": "#/$defs/Status"
+            "$ref": "#/$defs/revisionist__core__realism__service_raising__Status"
           }
         },
         "required": [
@@ -14413,6 +14574,32 @@
           "role"
         ],
         "title": "Resource",
+        "type": "object"
+      },
+      "Review": {
+        "additionalProperties": false,
+        "description": "A nation's review of publications: the days its censors have, and what their\nsilence comes to. World-authored.",
+        "properties": {
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "review_days": {
+            "maximum": 60,
+            "minimum": 1,
+            "title": "Review Days",
+            "type": "integer"
+          },
+          "silent": {
+            "$ref": "#/$defs/Silent"
+          }
+        },
+        "required": [
+          "nation",
+          "review_days",
+          "silent"
+        ],
+        "title": "Review",
         "type": "object"
       },
       "Risks": {
@@ -16425,6 +16612,15 @@
         "title": "SightRef",
         "type": "object"
       },
+      "Silent": {
+        "description": "What a publication comes to when no censor chose by its due day.",
+        "enum": [
+          "release",
+          "lapse"
+        ],
+        "title": "Silent",
+        "type": "string"
+      },
       "Slow": {
         "additionalProperties": false,
         "description": "Days a weather adds to a step into an area of its region: for a step into the\nterrain named (every terrain when none), by a piece of a kind or domain named (every\npiece when none).",
@@ -16609,17 +16805,6 @@
         ],
         "title": "StatementIssued",
         "type": "object"
-      },
-      "Status": {
-        "enum": [
-          "asked",
-          "under_way",
-          "done",
-          "refused",
-          "cancelled"
-        ],
-        "title": "Status",
-        "type": "string"
       },
       "Step": {
         "additionalProperties": false,
@@ -18478,6 +18663,16 @@
         "title": "Question",
         "type": "string"
       },
+      "revisionist__core__realism__publication__Status": {
+        "enum": [
+          "pending",
+          "released",
+          "withheld",
+          "lapsed"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
       "revisionist__core__realism__question__Question": {
         "additionalProperties": false,
         "description": "One question and where it stands. Only the agenda moves: its status, motion text,\ndue day, hold and outcome. Its nation, members, way, notice, latest day and default\nare the world's and never change.",
@@ -18616,6 +18811,17 @@
         "title": "Question",
         "type": "object"
       },
+      "revisionist__core__realism__service_raising__Status": {
+        "enum": [
+          "asked",
+          "under_way",
+          "done",
+          "refused",
+          "cancelled"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
       "revisionist__core__realism__weather__Shift": {
         "additionalProperties": false,
         "description": "A change to the attack or defence of the kinds or domains named (every kind when\nnone), held to the figures' range.",
@@ -18696,6 +18902,7 @@
             "capture_counted": "#/$defs/CaptureCounted",
             "card_amended": "#/$defs/CardAmended",
             "cards_declared": "#/$defs/CardsDeclared",
+            "censor_choice_cast": "#/$defs/CensorChoiceCast",
             "character_claimed": "#/$defs/CharacterClaimed",
             "character_listed": "#/$defs/CharacterListed",
             "character_released": "#/$defs/CharacterReleased",
@@ -18784,6 +18991,7 @@
             "post_changed": "#/$defs/PostChanged",
             "post_move_ordered": "#/$defs/PostMoveOrdered",
             "post_move_settled": "#/$defs/PostMoveSettled",
+            "publication_set": "#/$defs/PublicationSet",
             "quantity_set": "#/$defs/QuantitySet",
             "question_choice_cast": "#/$defs/QuestionChoiceCast",
             "question_set": "#/$defs/QuestionSet",
@@ -19074,6 +19282,12 @@
           },
           {
             "$ref": "#/$defs/RaisingSet"
+          },
+          {
+            "$ref": "#/$defs/PublicationSet"
+          },
+          {
+            "$ref": "#/$defs/CensorChoiceCast"
           },
           {
             "$ref": "#/$defs/MeasureEnacted"
@@ -19501,6 +19715,16 @@
             ],
             "default": null,
             "title": "Effect"
+          },
+          "fields": {
+            "default": [],
+            "items": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "maxItems": 40,
+            "title": "Fields",
+            "type": "array"
           },
           "kind": {
             "anyOf": [
@@ -22010,6 +22234,43 @@
         ],
         "title": "Cause",
         "type": "string"
+      },
+      "CensorChoice": {
+        "additionalProperties": false,
+        "description": "A censor's sealed choice on a waiting publication: ``release`` to let it pass.",
+        "properties": {
+          "cast": {
+            "format": "date",
+            "title": "Cast",
+            "type": "string"
+          },
+          "person": {
+            "title": "Person",
+            "type": "string"
+          },
+          "publication_id": {
+            "maxLength": 60,
+            "title": "Publication Id",
+            "type": "string"
+          },
+          "release": {
+            "title": "Release",
+            "type": "boolean"
+          },
+          "seat": {
+            "title": "Seat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "publication_id",
+          "seat",
+          "person",
+          "release",
+          "cast"
+        ],
+        "title": "CensorChoice",
+        "type": "object"
       },
       "Change": {
         "additionalProperties": false,
@@ -28251,6 +28512,66 @@
         "title": "ProposeMeasure",
         "type": "object"
       },
+      "Publication": {
+        "additionalProperties": false,
+        "description": "A paper put out by a seat, as it now stands. ``source`` is engine only: no seat is\ntold it, and the printed page does not carry it.",
+        "properties": {
+          "censors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Censors",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "due": {
+            "format": "date",
+            "title": "Due",
+            "type": "string"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "page": {
+            "$ref": "#/$defs/DocumentView"
+          },
+          "publication_id": {
+            "maxLength": 60,
+            "title": "Publication Id",
+            "type": "string"
+          },
+          "publisher": {
+            "title": "Publisher",
+            "type": "string"
+          },
+          "round": {
+            "format": "date",
+            "title": "Round",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/$defs/revisionist__core__realism__publication__Status"
+          }
+        },
+        "required": [
+          "publication_id",
+          "nation",
+          "publisher",
+          "source",
+          "page",
+          "censors",
+          "status",
+          "round",
+          "due"
+        ],
+        "title": "Publication",
+        "type": "object"
+      },
       "Purse": {
         "additionalProperties": false,
         "description": "Output and manpower: what a budget moves.",
@@ -28558,7 +28879,7 @@
             "type": "string"
           },
           "status": {
-            "$ref": "#/$defs/Status"
+            "$ref": "#/$defs/revisionist__core__realism__service_raising__Status"
           }
         },
         "required": [
@@ -29030,6 +29351,32 @@
           "on"
         ],
         "title": "Restart",
+        "type": "object"
+      },
+      "Review": {
+        "additionalProperties": false,
+        "description": "A nation's review of publications: the days its censors have, and what their\nsilence comes to. World-authored.",
+        "properties": {
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "review_days": {
+            "maximum": 60,
+            "minimum": 1,
+            "title": "Review Days",
+            "type": "integer"
+          },
+          "silent": {
+            "$ref": "#/$defs/Silent"
+          }
+        },
+        "required": [
+          "nation",
+          "review_days",
+          "silent"
+        ],
+        "title": "Review",
         "type": "object"
       },
       "Risks": {
@@ -30617,6 +30964,15 @@
         "title": "SightRef",
         "type": "object"
       },
+      "Silent": {
+        "description": "What a publication comes to when no censor chose by its due day.",
+        "enum": [
+          "release",
+          "lapse"
+        ],
+        "title": "Silent",
+        "type": "string"
+      },
       "Slow": {
         "additionalProperties": false,
         "description": "Days a weather adds to a step into an area of its region: for a step into the\nterrain named (every terrain when none), by a piece of a kind or domain named (every\npiece when none).",
@@ -30761,17 +31117,6 @@
         ],
         "title": "Standing",
         "type": "object"
-      },
-      "Status": {
-        "enum": [
-          "asked",
-          "under_way",
-          "done",
-          "refused",
-          "cancelled"
-        ],
-        "title": "Status",
-        "type": "string"
       },
       "Step": {
         "additionalProperties": false,
@@ -32135,6 +32480,16 @@
         "title": "Question",
         "type": "string"
       },
+      "revisionist__core__realism__publication__Status": {
+        "enum": [
+          "pending",
+          "released",
+          "withheld",
+          "lapsed"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
       "revisionist__core__realism__question__Question": {
         "additionalProperties": false,
         "description": "One question and where it stands. Only the agenda moves: its status, motion text,\ndue day, hold and outcome. Its nation, members, way, notice, latest day and default\nare the world's and never change.",
@@ -32272,6 +32627,17 @@
         ],
         "title": "Question",
         "type": "object"
+      },
+      "revisionist__core__realism__service_raising__Status": {
+        "enum": [
+          "asked",
+          "under_way",
+          "done",
+          "refused",
+          "cancelled"
+        ],
+        "title": "Status",
+        "type": "string"
       }
     },
     "additionalProperties": false,
@@ -32363,6 +32729,13 @@
           "$ref": "#/$defs/SeatCard"
         },
         "title": "Cards",
+        "type": "object"
+      },
+      "censor_choices": {
+        "additionalProperties": {
+          "$ref": "#/$defs/CensorChoice"
+        },
+        "title": "Censor Choices",
         "type": "object"
       },
       "chosen": {
@@ -32749,6 +33122,20 @@
           "$ref": "#/$defs/Program"
         },
         "title": "Programs",
+        "type": "object"
+      },
+      "publication_reviews": {
+        "additionalProperties": {
+          "$ref": "#/$defs/Review"
+        },
+        "title": "Publication Reviews",
+        "type": "object"
+      },
+      "publications": {
+        "additionalProperties": {
+          "$ref": "#/$defs/Publication"
+        },
+        "title": "Publications",
         "type": "object"
       },
       "quantities": {

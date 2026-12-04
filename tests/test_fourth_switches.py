@@ -247,14 +247,18 @@ def test_a_stored_game_replays_and_wakes_once_as_before(tmp_path: Path) -> None:
 
 
 def test_with_every_name_on_a_game_plays_as_with_them_off(tmp_path: Path) -> None:
-    """No name has a reader yet, so naming all sixteen changes only the rules list."""
+    """Naming all sixteen changes only the rules list, and the daily political round
+    closing on each day walked: the one reader that acts with nobody acting."""
 
     def played(name: str, world: WorldFile) -> dict[str, object]:
         (tmp_path / name).mkdir()
         store = _stored(tmp_path / name, world)
         realism_tick.run_realism_tick(store, CAMPAIGN)
+        rounds = sum(e.kind == "political_round_closed" for e in store.read(CAMPAIGN))
         dumped = load_state(store, CAMPAIGN).model_dump(mode="json")
         dumped.pop("rules")
+        dumped.pop("political_round", None)
+        dumped["last_seq"] = int(str(dumped["last_seq"])) - rounds
         return dumped
 
     assert played("on", _with(*FOURTH_RUN)) == played("off", WORLD)

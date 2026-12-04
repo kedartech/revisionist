@@ -65,6 +65,7 @@ from revisionist.core.realism import (
     locks,
     offers,
     office,
+    political_round,
     posts,
     trade,
 )
@@ -106,6 +107,7 @@ from revisionist.core.realism.pipeline import (
     StepKind,
 )
 from revisionist.core.realism.program import MeasureStatus, Program
+from revisionist.core.realism.question import Question, QuestionStatus
 from revisionist.core.realism.remits import Remit
 from revisionist.core.realism.territory import holder as territory_holder
 from revisionist.core.realism.war import WarEnd, at_war, polity_of
@@ -391,7 +393,66 @@ def _political_act_filed(state: State, p: ev.PoliticalActFiled) -> State:
     key = p.act.slot
     if key in state.political_acts:
         raise FoldError(f"political act {key} is filed twice")
+    if political_round.shut(state, p.act.request.round, p.act.filed):
+        raise FoldError(f"political act {key} is filed for a closed round")
     return state.model_copy(update={"political_acts": _put(state.political_acts, key, p.act)})
+
+
+def _rounds_rule(state: State, kind: str) -> None:
+    if Rule.POLITICAL_ROUNDS not in state.rules:
+        raise FoldError(f"{kind} needs the political_rounds rule")
+
+
+def _declared_question(state: State, questions: Mapping[str, Question], q: Question) -> None:
+    """A question is declared once, with ``political_rounds`` on, by a polity, for
+    people that exist (QDY)."""
+    _rounds_rule(state, "a question")
+    _fresh(questions, q.key, "question")
+    if _need(state.entities, q.nation, "entity").kind is not EntityKind.POLITY:
+        raise FoldError(f"question {q.key}: {q.nation} is not a polity")
+    for person in q.managers | q.deciders:
+        _need(state.entities, person, "entity")
+
+
+def _question_set(state: State, p: ev.QuestionSet) -> State:
+    """A question moved (QDY): only an open or pending question moves, and only its
+    agenda; its key, nation, members and terms are the world's."""
+    _rounds_rule(state, "question_set")
+    q = p.question
+    was = _need(state.questions, q.key, "question")
+    if was.status is QuestionStatus.DECIDED:
+        raise FoldError(f"question {q.key} is not open")
+    if was.terms() != q.terms():
+        raise FoldError(f"question {q.key} keeps its key, nation, members and terms")
+    update: dict[str, object] = {"questions": _put(state.questions, q.key, q)}
+    if q.status is QuestionStatus.DECIDED:
+        update["question_choices"] = {
+            slot: c for slot, c in state.question_choices.items() if c.question != q.key
+        }
+    return state.model_copy(update=update)
+
+
+def _question_choice_cast(state: State, p: ev.QuestionChoiceCast) -> State:
+    """A member's sealed choice (QDY), on an open question, on its motion as it stands."""
+    _rounds_rule(state, "question_choice_cast")
+    c = p.choice
+    q = _need(state.questions, c.question, "question")
+    if c.person not in q.deciders:
+        raise FoldError(f"{c.person} does not decide question {q.key}")
+    if q.status is not QuestionStatus.OPEN or c.version != q.version:
+        raise FoldError(f"question {q.key} is not open to that choice")
+    return state.model_copy(update={"question_choices": _put(state.question_choices, c.slot, c)})
+
+
+def _political_round_closed(state: State, p: ev.PoliticalRoundClosed) -> State:
+    """A day's political round closed (QDY): rounds close one at a time, in date order,
+    and only with ``political_rounds`` on."""
+    if Rule.POLITICAL_ROUNDS not in state.rules:
+        raise FoldError("political_round_closed needs the political_rounds rule")
+    last = state.political_round
+    if last is not None and p.on <= last:
+        raise FoldError(f"the political round of {p.on} is closed already")
+    return state.model_copy(update={"political_round": p.on})
 
 
 def _program(state: State, programs: Mapping[str, Program], program: Program) -> None:
@@ -1383,6 +1444,9 @@ def _mutate(state: State, event: Event) -> State:
             | ev.IncidentAnswered()
             | ev.IncidentChoiceFiled()
             | ev.PoliticalActFiled()
+            | ev.PoliticalRoundClosed()
+            | ev.QuestionSet()
+            | ev.QuestionChoiceCast()
             | ev.MeasureEnacted()
             | ev.MatterChosen()
             | ev.OfferMade()
@@ -1596,6 +1660,10 @@ def _realism(state: State, p: ev.Payload) -> State:
             for program in p.programs:
                 _program(state, programs, program)
                 programs[program.key] = program
+            questions = dict(state.questions)
+            for declared in p.questions:
+                _declared_question(state, questions, declared)
+                questions[declared.key] = declared
             return state.model_copy(
                 update={
                     "cards": cards,
@@ -1606,6 +1674,7 @@ def _realism(state: State, p: ev.Payload) -> State:
                     "topics": topics,
                     "remits": remits,
                     "programs": programs,
+                    "questions": questions,
                 }
             )
         case ev.DocumentIssued():
@@ -1877,6 +1946,12 @@ def _realism(state: State, p: ev.Payload) -> State:
             return _incident_choice_filed(state, p)
         case ev.PoliticalActFiled():
             return _political_act_filed(state, p)
+        case ev.PoliticalRoundClosed():
+            return _political_round_closed(state, p)
+        case ev.QuestionSet():
+            return _question_set(state, p)
+        case ev.QuestionChoiceCast():
+            return _question_choice_cast(state, p)
         case ev.MeasureEnacted():
             return _measure_enacted(state, p)
         case ev.MatterChosen():

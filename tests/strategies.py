@@ -81,6 +81,12 @@ from revisionist.core.realism import remits as rrm
 from revisionist.core.realism import stance as rs
 from revisionist.core.realism import territory as tm
 from revisionist.core.realism.quantity import RESOLVER_KEYS, Quantity
+from revisionist.core.realism.question import (
+    Question,
+    QuestionChoice,
+    QuestionStatus,
+    QuestionWay,
+)
 from revisionist.core.realism.trade import TradeLine
 from revisionist.core.realism.war import War, war_id_for
 from revisionist.core.settings import Settings
@@ -1345,6 +1351,37 @@ resources = st.builds(
     rk.Resource, key=labels, name=labels, unit=labels, role=st.sampled_from(rk.Role)
 )
 
+
+@st.composite
+def _questions(draw: st.DrawFn) -> Question:
+    """A whole question (QDY) in any of its states."""
+    way = draw(st.sampled_from(list(QuestionWay)))
+    people = st.frozensets(entity_ids, min_size=1, max_size=4)
+    deciders = frozenset({draw(entity_ids)}) if way is QuestionWay.PERSON else draw(people)
+    due = draw(in_world_dates.filter(lambda d: d.year < 2025))
+    status = draw(st.sampled_from(list(QuestionStatus)))
+    outcome = draw(st.booleans()) if status is QuestionStatus.DECIDED else None
+    return Question(
+        key=draw(labels),
+        nation=draw(entity_ids),
+        title=draw(st.text(min_size=1, max_size=40)),
+        text=draw(st.text(min_size=1, max_size=40)),
+        managers=draw(people),
+        deciders=deciders,
+        way=way,
+        notice_days=draw(st.integers(1, 60)),
+        due=due,
+        hold_until=due + timedelta(days=draw(st.integers(0, 30))),
+        default=draw(st.booleans()),
+        status=status,
+        raised_on=None if status is QuestionStatus.PENDING else due,
+        held=draw(st.booleans()),
+        version=draw(st.integers(0, 5)),
+        outcome=outcome,
+        decided_on=due if outcome is not None else None,
+    )
+
+
 realism_payloads = st.one_of(
     st.builds(
         ev.CampaignCreated,
@@ -1521,6 +1558,20 @@ realism_payloads = st.one_of(
         on=in_world_dates,
     ),
     st.builds(ev.MeasureEnacted, program=labels, measure=labels, on=in_world_dates),
+    st.builds(ev.PoliticalRoundClosed, on=in_world_dates),
+    st.builds(ev.QuestionSet, question=st.deferred(lambda: _questions())),
+    st.builds(
+        ev.QuestionChoiceCast,
+        choice=st.builds(
+            QuestionChoice,
+            question=labels,
+            person=entity_ids,
+            seat=seat_ids,
+            version=st.integers(0, 5),
+            choice=st.booleans(),
+            cast=in_world_dates,
+        ),
+    ),
     st.builds(
         ev.PoliticalActFiled,
         act=st.builds(
@@ -1538,6 +1589,7 @@ realism_payloads = st.one_of(
                     effect=st.none() | st.deferred(lambda: effects),
                     words=st.text(max_size=40),
                     cost=st.none() | st.integers(min_value=0, max_value=100),
+                    day=st.none() | in_world_dates,
                 ),
                 holder=entity_ids,
                 round=in_world_dates,

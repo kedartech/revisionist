@@ -22,7 +22,8 @@ VoteSealed, ConferenceTallied, LocksDeclared, LawsDeclared, OrderHeld, HeldOrder
 OrderAsked, AskAnswered, OrderDefied, IncidentOpened, IncidentAnswered, IncidentChoiceFiled,
 MatterChosen, AimPatternsDeclared, OwnAimSet, OfferMade, OfferSettled, LossesHeld, PostChanged,
 OfficeQuestionOpened, OfficeChoiceFiled, OfficeQuestionDecided, SeatsRedrawn,
-WarEnded``, and
+WarEnded, PoliticalRoundClosed, QuestionSet,
+QuestionChoiceCast``, and
 under engine v2 ``OrderRouted, OrderExecuted,
 EffectsEstimated, EffectsApplied, InfluenceDecided, MandateIssued, MandateSettled, WakeOpened,
 WakeCommitted, WakeClosed, PlayStyleSet, SeatHandover, RequestAnswered, StepChosen``.
@@ -130,6 +131,7 @@ from revisionist.core.realism.pipeline import (
 )
 from revisionist.core.realism.program import Program
 from revisionist.core.realism.quantity import Quantity
+from revisionist.core.realism.question import Question, QuestionChoice
 from revisionist.core.realism.remits import Remit
 from revisionist.core.realism.stance import Standing
 from revisionist.core.realism.territory import StepCause, WorldMap
@@ -610,9 +612,11 @@ class CardsDeclared(Model):
     """With ``office_remits`` on, each office's remit (VSC)."""
     programs: tuple[Program, ...] = ()
     """With ``political_programs`` on, each nation's programs and their measures (PMG)."""
+    questions: tuple[Question, ...] = ()
+    """With ``political_rounds`` on, each nation's questions (QDY)."""
 
     late_fields: ClassVar[frozenset[str]] = frozenset(
-        {"templates", "outlets", "topics", "remits", "programs"}
+        {"templates", "outlets", "topics", "remits", "programs", "questions"}
     )
 
 
@@ -847,6 +851,32 @@ class PoliticalActFiled(Model):
 
     kind: Literal["political_act_filed"] = "political_act_filed"
     act: PoliticalAct
+
+
+class QuestionSet(Model):
+    """A question as it now stands (QDY): raised, rescheduled, held back, amended, brought
+    forward, or decided on its due round. Told to its nation's seats. Never fed."""
+
+    kind: Literal["question_set"] = "question_set"
+    question: Question
+
+
+class QuestionChoiceCast(Model):
+    """A member's choice on a question, at the round his act names (QDY). Sealed to his
+    seat; the question reads it on its due round. Never fed."""
+
+    kind: Literal["question_choice_cast"] = "question_choice_cast"
+    choice: QuestionChoice
+
+
+class PoliticalRoundClosed(Model):
+    """The political round of ``on`` is over: its acts are resolved and no act is filed
+    for it or any earlier round (QDY). One a world day with ``political_rounds`` on,
+    from the first day walked; the round cursor. Never fed: a seat learns of a round
+    from what its acts do."""
+
+    kind: Literal["political_round_closed"] = "political_round_closed"
+    on: date
 
 
 class MeasureEnacted(Model):
@@ -1760,6 +1790,9 @@ Payload = Annotated[
     | IncidentAnswered
     | IncidentChoiceFiled
     | PoliticalActFiled
+    | PoliticalRoundClosed
+    | QuestionSet
+    | QuestionChoiceCast
     | MeasureEnacted
     | MatterChosen
     | OfferMade
@@ -1887,6 +1920,9 @@ MUTATING_KINDS: frozenset[str] = frozenset(
         "incident_answered",
         "incident_choice_filed",
         "political_act_filed",
+        "political_round_closed",
+        "question_set",
+        "question_choice_cast",
         "measure_enacted",
         "matter_chosen",
         "offer_made",

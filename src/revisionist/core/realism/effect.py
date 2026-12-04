@@ -778,6 +778,9 @@ class ActParams(Model):
     """``ask``, ``offer``, ``press``, ``threaten``: what is said to the person."""
     cost: int | None = Field(default=None, ge=0, le=100)
     """``ask``, ``offer``, ``press``, ``threaten``: the cost the seat declares it will bear."""
+    day: date | None = None
+    """``schedule``: the day the question is to be decided."""
+    late_fields: ClassVar[frozenset[str]] = frozenset({"day"})
 
 
 class ActRequest(Model):

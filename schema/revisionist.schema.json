@@ -113,6 +113,19 @@
             "default": null,
             "title": "Cost"
           },
+          "day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Day"
+          },
           "effect": {
             "anyOf": [
               {
@@ -3314,6 +3327,14 @@
               "$ref": "#/$defs/Program"
             },
             "title": "Programs",
+            "type": "array"
+          },
+          "questions": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/revisionist__core__realism__question__Question"
+            },
+            "title": "Questions",
             "type": "array"
           },
           "remits": {
@@ -9490,7 +9511,7 @@
           "question": {
             "anyOf": [
               {
-                "$ref": "#/$defs/Question"
+                "$ref": "#/$defs/revisionist__core__realism__locks__Question"
               },
               {
                 "type": "null"
@@ -12150,6 +12171,28 @@
         "title": "PoliticalActFiled",
         "type": "object"
       },
+      "PoliticalRoundClosed": {
+        "additionalProperties": false,
+        "description": "The political round of ``on`` is over: its acts are resolved and no act is filed\nfor it or any earlier round (QDY). One a world day with ``political_rounds`` on,\nfrom the first day walked; the round cursor. Never fed: a seat learns of a round\nfrom what its acts do.",
+        "properties": {
+          "kind": {
+            "const": "political_round_closed",
+            "default": "political_round_closed",
+            "title": "Kind",
+            "type": "string"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "on"
+        ],
+        "title": "PoliticalRoundClosed",
+        "type": "object"
+      },
       "Pools": {
         "additionalProperties": false,
         "description": "A nation's pools, filled on the first of each month.",
@@ -13057,19 +13100,6 @@
         "title": "QuantitySet",
         "type": "object"
       },
-      "Question": {
-        "description": "The kind of question a lock row puts (QKD) [proposed].",
-        "enum": [
-          "permission",
-          "war",
-          "peace",
-          "money",
-          "posts",
-          "office"
-        ],
-        "title": "Question",
-        "type": "string"
-      },
       "QuestionCause": {
         "description": "Why an office question opened (OFQ).",
         "enum": [
@@ -13080,6 +13110,107 @@
           "election"
         ],
         "title": "QuestionCause",
+        "type": "string"
+      },
+      "QuestionChoice": {
+        "additionalProperties": false,
+        "description": "A member's choice on a question, sealed to his seat. A later choice of his\nreplaces it; an amendment voids it.",
+        "properties": {
+          "cast": {
+            "format": "date",
+            "title": "Cast",
+            "type": "string"
+          },
+          "choice": {
+            "title": "Choice",
+            "type": "boolean"
+          },
+          "person": {
+            "title": "Person",
+            "type": "string"
+          },
+          "question": {
+            "maxLength": 60,
+            "title": "Question",
+            "type": "string"
+          },
+          "seat": {
+            "title": "Seat",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "question",
+          "person",
+          "seat",
+          "version",
+          "choice",
+          "cast"
+        ],
+        "title": "QuestionChoice",
+        "type": "object"
+      },
+      "QuestionChoiceCast": {
+        "additionalProperties": false,
+        "description": "A member's choice on a question, at the round his act names (QDY). Sealed to his\nseat; the question reads it on its due round. Never fed.",
+        "properties": {
+          "choice": {
+            "$ref": "#/$defs/QuestionChoice"
+          },
+          "kind": {
+            "const": "question_choice_cast",
+            "default": "question_choice_cast",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "choice"
+        ],
+        "title": "QuestionChoiceCast",
+        "type": "object"
+      },
+      "QuestionSet": {
+        "additionalProperties": false,
+        "description": "A question as it now stands (QDY): raised, rescheduled, held back, amended, brought\nforward, or decided on its due round. Told to its nation's seats. Never fed.",
+        "properties": {
+          "kind": {
+            "const": "question_set",
+            "default": "question_set",
+            "title": "Kind",
+            "type": "string"
+          },
+          "question": {
+            "$ref": "#/$defs/revisionist__core__realism__question__Question"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "QuestionSet",
+        "type": "object"
+      },
+      "QuestionStatus": {
+        "enum": [
+          "pending",
+          "open",
+          "decided"
+        ],
+        "title": "QuestionStatus",
+        "type": "string"
+      },
+      "QuestionWay": {
+        "description": "Who decides: one person (``decide``) or a council by majority (``vote``).",
+        "enum": [
+          "person",
+          "council"
+        ],
+        "title": "QuestionWay",
         "type": "string"
       },
       "Reach": {
@@ -17503,6 +17634,157 @@
         "title": "Domain",
         "type": "string"
       },
+      "revisionist__core__realism__locks__Question": {
+        "description": "The kind of question a lock row puts (QKD) [proposed].",
+        "enum": [
+          "permission",
+          "war",
+          "peace",
+          "money",
+          "posts",
+          "office"
+        ],
+        "title": "Question",
+        "type": "string"
+      },
+      "revisionist__core__realism__question__Question": {
+        "additionalProperties": false,
+        "description": "One question and where it stands. Only the agenda moves: its status, motion text,\ndue day, hold and outcome. Its nation, members, way, notice, latest day and default\nare the world's and never change.",
+        "properties": {
+          "decided_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decided On"
+          },
+          "deciders": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Deciders",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "default": {
+            "title": "Default",
+            "type": "boolean"
+          },
+          "due": {
+            "format": "date",
+            "title": "Due",
+            "type": "string"
+          },
+          "held": {
+            "default": false,
+            "title": "Held",
+            "type": "boolean"
+          },
+          "hold_until": {
+            "format": "date",
+            "title": "Hold Until",
+            "type": "string"
+          },
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "managers": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Managers",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "notice_days": {
+            "maximum": 60,
+            "minimum": 1,
+            "title": "Notice Days",
+            "type": "integer"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Outcome"
+          },
+          "raised_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Raised On"
+          },
+          "status": {
+            "$ref": "#/$defs/QuestionStatus",
+            "default": "open"
+          },
+          "text": {
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 140,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Version",
+            "type": "integer"
+          },
+          "way": {
+            "$ref": "#/$defs/QuestionWay"
+          }
+        },
+        "required": [
+          "key",
+          "nation",
+          "title",
+          "text",
+          "managers",
+          "deciders",
+          "way",
+          "notice_days",
+          "due",
+          "hold_until",
+          "default"
+        ],
+        "title": "Question",
+        "type": "object"
+      },
       "revisionist__core__realism__weather__Shift": {
         "additionalProperties": false,
         "description": "A change to the attack or defence of the kinds or domains named (every kind when\nnone), held to the figures' range.",
@@ -17665,10 +17947,13 @@
             "piece_stepped": "#/$defs/PieceStepped",
             "play_style_set": "#/$defs/PlayStyleSet",
             "political_act_filed": "#/$defs/PoliticalActFiled",
+            "political_round_closed": "#/$defs/PoliticalRoundClosed",
             "post_changed": "#/$defs/PostChanged",
             "post_move_ordered": "#/$defs/PostMoveOrdered",
             "post_move_settled": "#/$defs/PostMoveSettled",
             "quantity_set": "#/$defs/QuantitySet",
+            "question_choice_cast": "#/$defs/QuestionChoiceCast",
+            "question_set": "#/$defs/QuestionSet",
             "relationship_set": "#/$defs/RelationshipSet",
             "report_made": "#/$defs/ReportMade",
             "request_answered": "#/$defs/RequestAnswered",
@@ -17937,6 +18222,15 @@
           },
           {
             "$ref": "#/$defs/PoliticalActFiled"
+          },
+          {
+            "$ref": "#/$defs/PoliticalRoundClosed"
+          },
+          {
+            "$ref": "#/$defs/QuestionSet"
+          },
+          {
+            "$ref": "#/$defs/QuestionChoiceCast"
           },
           {
             "$ref": "#/$defs/MeasureEnacted"
@@ -18282,6 +18576,19 @@
             ],
             "default": null,
             "title": "Cost"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Day"
           },
           "effect": {
             "anyOf": [
@@ -24523,7 +24830,7 @@
           "question": {
             "anyOf": [
               {
-                "$ref": "#/$defs/Question"
+                "$ref": "#/$defs/revisionist__core__realism__locks__Question"
               },
               {
                 "type": "null"
@@ -26857,19 +27164,6 @@
         "title": "QuantityAt",
         "type": "object"
       },
-      "Question": {
-        "description": "The kind of question a lock row puts (QKD) [proposed].",
-        "enum": [
-          "permission",
-          "war",
-          "peace",
-          "money",
-          "posts",
-          "office"
-        ],
-        "title": "Question",
-        "type": "string"
-      },
       "QuestionCause": {
         "description": "Why an office question opened (OFQ).",
         "enum": [
@@ -26880,6 +27174,67 @@
           "election"
         ],
         "title": "QuestionCause",
+        "type": "string"
+      },
+      "QuestionChoice": {
+        "additionalProperties": false,
+        "description": "A member's choice on a question, sealed to his seat. A later choice of his\nreplaces it; an amendment voids it.",
+        "properties": {
+          "cast": {
+            "format": "date",
+            "title": "Cast",
+            "type": "string"
+          },
+          "choice": {
+            "title": "Choice",
+            "type": "boolean"
+          },
+          "person": {
+            "title": "Person",
+            "type": "string"
+          },
+          "question": {
+            "maxLength": 60,
+            "title": "Question",
+            "type": "string"
+          },
+          "seat": {
+            "title": "Seat",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "question",
+          "person",
+          "seat",
+          "version",
+          "choice",
+          "cast"
+        ],
+        "title": "QuestionChoice",
+        "type": "object"
+      },
+      "QuestionStatus": {
+        "enum": [
+          "pending",
+          "open",
+          "decided"
+        ],
+        "title": "QuestionStatus",
+        "type": "string"
+      },
+      "QuestionWay": {
+        "description": "Who decides: one person (``decide``) or a council by majority (``vote``).",
+        "enum": [
+          "person",
+          "council"
+        ],
+        "title": "QuestionWay",
         "type": "string"
       },
       "Reach": {
@@ -30198,6 +30553,157 @@
         ],
         "title": "Picture",
         "type": "string"
+      },
+      "revisionist__core__realism__locks__Question": {
+        "description": "The kind of question a lock row puts (QKD) [proposed].",
+        "enum": [
+          "permission",
+          "war",
+          "peace",
+          "money",
+          "posts",
+          "office"
+        ],
+        "title": "Question",
+        "type": "string"
+      },
+      "revisionist__core__realism__question__Question": {
+        "additionalProperties": false,
+        "description": "One question and where it stands. Only the agenda moves: its status, motion text,\ndue day, hold and outcome. Its nation, members, way, notice, latest day and default\nare the world's and never change.",
+        "properties": {
+          "decided_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decided On"
+          },
+          "deciders": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Deciders",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "default": {
+            "title": "Default",
+            "type": "boolean"
+          },
+          "due": {
+            "format": "date",
+            "title": "Due",
+            "type": "string"
+          },
+          "held": {
+            "default": false,
+            "title": "Held",
+            "type": "boolean"
+          },
+          "hold_until": {
+            "format": "date",
+            "title": "Hold Until",
+            "type": "string"
+          },
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "managers": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Managers",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "notice_days": {
+            "maximum": 60,
+            "minimum": 1,
+            "title": "Notice Days",
+            "type": "integer"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Outcome"
+          },
+          "raised_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Raised On"
+          },
+          "status": {
+            "$ref": "#/$defs/QuestionStatus",
+            "default": "open"
+          },
+          "text": {
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 140,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Version",
+            "type": "integer"
+          },
+          "way": {
+            "$ref": "#/$defs/QuestionWay"
+          }
+        },
+        "required": [
+          "key",
+          "nation",
+          "title",
+          "text",
+          "managers",
+          "deciders",
+          "way",
+          "notice_days",
+          "due",
+          "hold_until",
+          "default"
+        ],
+        "title": "Question",
+        "type": "object"
       }
     },
     "additionalProperties": false,
@@ -30636,6 +31142,19 @@
         "title": "Political Acts",
         "type": "object"
       },
+      "political_round": {
+        "anyOf": [
+          {
+            "format": "date",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Political Round"
+      },
       "post_moves": {
         "additionalProperties": {
           "$ref": "#/$defs/PostMove"
@@ -30662,6 +31181,20 @@
           "$ref": "#/$defs/Quantity"
         },
         "title": "Quantities",
+        "type": "object"
+      },
+      "question_choices": {
+        "additionalProperties": {
+          "$ref": "#/$defs/QuestionChoice"
+        },
+        "title": "Question Choices",
+        "type": "object"
+      },
+      "questions": {
+        "additionalProperties": {
+          "$ref": "#/$defs/revisionist__core__realism__question__Question"
+        },
+        "title": "Questions",
         "type": "object"
       },
       "relationships": {

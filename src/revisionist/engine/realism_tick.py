@@ -67,6 +67,7 @@ from revisionist.core.realism import (
     office,
     opponents,
     political_action,
+    political_round,
     posts,
     process,
     program,
@@ -424,6 +425,10 @@ def _scope_of(state: State, payload: ev.Payload) -> Scope:
         return office.choice_scope(payload.seat_id)  # OFQ: sealed to the seat that chose
     if isinstance(payload, ev.PoliticalActFiled):
         return political_action.scope(payload.act)  # GRM: sealed to the seat that acted
+    if isinstance(payload, ev.QuestionSet):
+        return political_round.question_scope(state, payload.question)  # QDY: its nation
+    if isinstance(payload, ev.QuestionChoiceCast):
+        return private_to(payload.choice.seat)  # QDY: sealed to the member's seat
     if isinstance(payload, ev.DocumentIssued):
         return payload.document.scope
     if isinstance(payload, ev.RelationshipSet):
@@ -678,6 +683,7 @@ def _walk(em: Emitter, events: Sequence[Event], before: date, until: date) -> li
         add(office.arising(state, day))  # OFQ: an order's or a term's question opens
         add(elections.walk(state, day))  # ELE: a post's election told, put, and chambers redrawn
         add(posts.walk(state, day))  # PPP: a vacant post to its successor, before any step
+        add(political_round.walk(state, day))  # QDY: the day's round closed, its acts resolved
         add(offers.batch(state, day))  # PRC: the wake's offers, settled before a vote
         for incident in defiance.due(state, day):  # DFY: the sealed choice, else the card
             found = state.incidents[incident]

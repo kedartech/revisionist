@@ -78,6 +78,7 @@ from revisionist.core.realism.offers import PricedOffer
 from revisionist.core.realism.pipeline import Order, Pipeline
 from revisionist.core.realism.program import Program
 from revisionist.core.realism.quantity import Quantity
+from revisionist.core.realism.question import Question, QuestionChoice
 from revisionist.core.realism.remits import Remit
 from revisionist.core.realism.stance import Standing
 from revisionist.core.realism.territory import WorldMap
@@ -498,6 +499,17 @@ class State(_World):
     )
     """With ``political_actions`` on, each filed political act by its seat and key
     (``political_act_filed``, GRM). Engine only: sealed to the seat that filed it."""
+    political_round: date | None = Field(default=None, exclude_if=lambda v: v is None)
+    """With ``political_rounds`` on, the last round closed (``political_round_closed``,
+    QDY): no act is filed for it or any round before it. None until the first day walked."""
+    questions: dict[str, Question] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    """With ``political_rounds`` on, each nation's questions by key (``cards_declared``,
+    QDY), moved by ``question_set``."""
+    question_choices: dict[str, QuestionChoice] = Field(
+        default_factory=dict, exclude_if=lambda v: not v
+    )
+    """Each member's sealed choice on a question, by ``question.choice_slot``
+    (``question_choice_cast``); read only when the question is decided."""
     remits: dict[AssetId, Remit] = Field(default_factory=dict, exclude_if=lambda v: not v)
     """With ``office_remits`` on, each office's remit by its post (``cards_declared``,
     VSC), declared with the cards. The view reads only the seat's own remit."""

@@ -15,21 +15,22 @@ same rule. Programs and produced resources are holdings, arrangements are questi
 delegation is a hand-over on a post, publication is publish or withhold on a holding.
 
 Where an existing effect carries the act, an adapter here makes it. The verbs whose
-effects later items own (the daily rounds for the rest of a question's states, the
-arrangements, delegations, groups, publication and raising) have no handler yet: they
-are refused like any act the seat may not take, never accepted as a stub that does
-nothing. Every refusal is the same words (``REFUSAL``), so none says whether the object
-exists, whether another seat touched it, or which check failed. The office question,
+effects later items own (the arrangements, delegations, groups and publication) have
+no handler yet: they are refused like any act the seat may not take, never accepted as
+a stub that does nothing. A nation's question (``question``, QDY) takes every question
+verb, each taking effect at its round. Every refusal is the same words (``REFUSAL``),
+so none says whether the object exists, whether another seat touched it, or which
+check failed. The office question,
 posts, office and route code are called read only.
 """
 
 from collections.abc import Callable
-from datetime import date
+from datetime import date, timedelta
 
 from revisionist.core import events as ev
 from revisionist.core.ids import AssetId, EntityId, OrderId, SeatId, derived_id
 from revisionist.core.ontology import EntityKind, EntityStatus
-from revisionist.core.realism import office, posts, remits
+from revisionist.core.realism import office, political_round, posts, remits
 from revisionist.core.realism.agenda import Ask
 from revisionist.core.realism.effect import (
     ActObject,
@@ -43,6 +44,12 @@ from revisionist.core.realism.effect import (
     Route,
     RoutedOrder,
     act_slot,
+)
+from revisionist.core.realism.question import (
+    Question,
+    QuestionChoice,
+    QuestionStatus,
+    QuestionWay,
 )
 from revisionist.core.realism.route import route
 from revisionist.core.realism.war import polity_of
@@ -83,10 +90,11 @@ def on(state: State) -> bool:
     return Rule.POLITICAL_ACTIONS in state.rules
 
 
-def order_key(state: State, act: PoliticalAct) -> tuple[str, date, str, str, str]:
-    """Where an act falls among its round's acts: (campaign, round, object, actor)."""
+def order_key(state: State, act: PoliticalAct) -> tuple[str, date, str, str, str, str]:
+    """Where an act falls among its round's acts: (campaign, round, object, actor), and
+    by key between one actor's acts on one object, so arrival never orders them."""
     r = act.request
-    return (state.campaign_id, r.round, r.object.value, r.object_id, act.actor)
+    return (state.campaign_id, r.round, r.object.value, r.object_id, act.actor, r.key)
 
 
 def scope(act: PoliticalAct) -> Scope:
@@ -134,7 +142,12 @@ def _question(
     state: State, seat: SeatId, request: ActRequest, day: date
 ) -> list[ev.Payload] | None:
     """``decide`` (one person removes) or ``vote`` (a council's member) on an office
-    question: the member's sealed choice, as the office question takes it."""
+    question: the member's sealed choice, as the office question takes it. On a nation's
+    question, every question verb (QDY)."""
+    if request.object_id in state.questions:
+        return _nation_question(state, seat, request)
+    if request.verb not in (V.DECIDE, V.VOTE):
+        return None
     q = state.office_questions.get(request.object_id)
     choice = request.params.choice
     if q is None or choice is None:
@@ -147,6 +160,69 @@ def _question(
         return [office.choose(state, seat, q.question_id, choice, day)]
     except ValueError:
         return None
+
+
+def _nation_question(state: State, seat: SeatId, request: ActRequest) -> list[ev.Payload] | None:
+    """A verb on a nation's question (QDY), taking effect at the act's round: the agenda
+    verbs by a manager, ``decide`` and ``vote`` by a member, each on a question still
+    open (``raise`` on one still pending). A choice is sealed until the due round."""
+    q = state.questions[request.object_id]
+    me = _holder(state, seat)
+    on_day = request.round
+    if me is None:
+        return None
+    if request.verb in (V.DECIDE, V.VOTE):
+        wanted = QuestionWay.PERSON if request.verb is V.DECIDE else QuestionWay.COUNCIL
+        choice = request.params.choice
+        if q.status is not QuestionStatus.OPEN or me not in q.deciders or q.way is not wanted:
+            return None
+        if choice is None:
+            return None
+        cast = QuestionChoice(
+            question=q.key, person=me, seat=seat, version=q.version, choice=choice, cast=on_day
+        )
+        return [ev.QuestionChoiceCast(choice=cast)]
+    if me not in q.managers:
+        return None
+    moved = _agenda(q, request, on_day)
+    return [ev.QuestionSet(question=moved)] if moved is not None else None
+
+
+def _agenda(q: Question, request: ActRequest, on_day: date) -> Question | None:
+    """The question as an agenda verb leaves it at ``on_day``, or None when it may not."""
+    if request.verb is V.RAISE:
+        if q.status is not QuestionStatus.PENDING:
+            return None
+        due = max(q.due, on_day + timedelta(days=q.notice_days))
+        return q.model_copy(
+            update={
+                "status": QuestionStatus.OPEN,
+                "raised_on": on_day,
+                "due": due,
+                "hold_until": max(q.hold_until, due),
+            }
+        )
+    floor = q.floor()
+    if q.status is not QuestionStatus.OPEN or floor is None:
+        return None
+    if request.verb is V.SCHEDULE:
+        day = request.params.day
+        if day is None or day < max(floor, on_day) or day > q.hold_until or day == q.due:
+            return None
+        return q.model_copy(update={"due": day})
+    if request.verb is V.HOLD_BACK:
+        if q.held or q.hold_until <= q.due:
+            return None
+        return q.model_copy(update={"due": q.hold_until, "held": True})
+    if request.verb is V.AMEND:
+        words = request.params.words
+        if not words or words == q.text:
+            return None
+        return q.model_copy(update={"text": words, "version": q.version + 1})
+    if request.verb is V.FORCE_DECISION:
+        due = max(floor, on_day)
+        return q.model_copy(update={"due": due}) if due < q.due else None
+    return None
 
 
 def _office_name(state: State, post: AssetId) -> str | None:
@@ -230,6 +306,11 @@ def _propose(state: State, seat: SeatId, request: ActRequest, day: date) -> list
 
 
 HANDLERS: dict[ActVerb, Plan] = {
+    V.RAISE: _question,
+    V.SCHEDULE: _question,
+    V.HOLD_BACK: _question,
+    V.AMEND: _question,
+    V.FORCE_DECISION: _question,
     V.DECIDE: _question,
     V.VOTE: _question,
     V.APPOINT: _post,
@@ -260,6 +341,14 @@ def _plan(state: State, seat: SeatId, request: ActRequest, day: date) -> list[ev
 
 def allowed(state: State, seat: SeatId, request: ActRequest, day: date) -> bool:
     """The preview: whether the seat may take the act today. Not a reservation."""
+    return _fileable(state, seat, request, day)
+
+
+def _fileable(state: State, seat: SeatId, request: ActRequest, day: date) -> bool:
+    """Whether the act may be filed today: taken by the same rule as at its round, and for
+    a round still open."""
+    if political_round.shut(state, request.round, day):
+        return False
     return _plan(state, seat, request, day) is not None
 
 
@@ -273,7 +362,7 @@ def cabinet_action(
         if kept.request != request or not on(state):
             raise ActRefusedError
         return ()
-    if _plan(state, actor, request, day) is None:
+    if not _fileable(state, actor, request, day):
         raise ActRefusedError
     return (ev.PoliticalActFiled(act=PoliticalAct(request=request, actor=actor, filed=day)),)
 

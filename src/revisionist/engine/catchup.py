@@ -168,6 +168,12 @@ NEVER: frozenset[str] = frozenset(
         # A seat's political act is its own until its round; others may read only what
         # its effect makes public then (GRM).
         "political_act_filed",
+        # The round cursor: a seat learns of a round from what its acts do (QDY).
+        "political_round_closed",
+        # A question's changes go to its nation's seats, and a member's choice is his own
+        # until the due round decides it; neither is fed (QDY).
+        "question_set",
+        "question_choice_cast",
         # A holder's choice at a step on another seat's order is theirs until the
         # step's held due day takes it (SHS).
         "step_chosen",

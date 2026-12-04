@@ -11,7 +11,7 @@ have no card yet: ``compile_figure`` adds one person's card to a running campaig
 """
 
 from collections.abc import Callable, Mapping, Sequence
-from datetime import timedelta
+from datetime import date, timedelta
 from itertools import pairwise
 from typing import Any
 
@@ -143,6 +143,8 @@ from revisionist.core.realism.locks import (
 from revisionist.core.realism.pipeline import Pipeline, Step
 from revisionist.core.realism.program import UNCOUNTED, Measure, Program
 from revisionist.core.realism.quantity import Quantity
+from revisionist.core.realism.question import Question as NationQuestion
+from revisionist.core.realism.question import QuestionStatus, QuestionWay
 from revisionist.core.realism.remits import Grant, Remit
 from revisionist.core.realism.trade import TradeLine
 from revisionist.core.realism.war import Outlet, War, war_id_for
@@ -166,6 +168,7 @@ from revisionist.core.world import (
     PactClauseDecl,
     PieceKindDecl,
     ProgramDecl,
+    QuestionDecl,
     RemitDecl,
     RemovalDecl,
     ScopeDecl,
@@ -597,6 +600,7 @@ def _check_realism(world: WorldFile, sections: Mapping[str, str], problems: list
     _check_office(world, sections, problems)
     _check_remits(world, sections, problems)
     _check_programs(world, sections, problems)
+    _check_questions(world, sections, problems)
     _check_defiance(world, problems)
     _check_government(world, problems)
     _check_laws(world, problems)
@@ -2246,6 +2250,57 @@ def _check_programs(world: WorldFile, sections: Mapping[str, str], problems: lis
                 problems.append(f"{at}: a measure reads outcomes, not who acted")
 
 
+def _check_questions(world: WorldFile, sections: Mapping[str, str], problems: list[str]) -> None:
+    """With ``political_rounds`` on (QDY): a question is a polity's, named once, managed
+    and decided by its own people, one person deciding alone, held back no earlier than
+    it is due, and, raised at the start, due no sooner than its notice. With it off a
+    question is refused."""
+    if not world.questions:
+        return
+    if Rule.POLITICAL_ROUNDS not in world.rules:
+        problems.append("rules: questions need political_rounds")
+    seen: set[str] = set()
+    for q in world.questions:
+        where = f"question {q.key}"
+        if q.key in seen:
+            problems.append(f"{where}: named twice")
+        seen.add(q.key)
+        _ref(problems, where, q.nation, "entity", sections)
+        if q.nation in sections and _polity_key(world, q.nation) != q.nation:
+            problems.append(f"{where}: {q.nation} is not a polity")
+        _refs(problems, where, [*q.managers, *q.deciders], "entity", sections)
+        for person in dict.fromkeys([*q.managers, *q.deciders]):
+            if person in sections and _polity_key(world, person) != q.nation:
+                problems.append(f"{where}: {person} is not of its nation")
+        if q.way is QuestionWay.PERSON and len(set(q.deciders)) != 1:
+            problems.append(f"{where}: one person decides it alone")
+        if q.hold_until < q.due:
+            problems.append(f"{where}: held back to before it is due")
+        start = world.start_date
+        if q.raised and start is None:
+            problems.append(f"{where}: raised at the start, so the world needs a start_date")
+        if q.raised and start is not None and q.due < start + timedelta(days=q.notice_days):
+            problems.append(f"{where}: due before its notice runs")
+
+
+def _question(q: QuestionDecl, ids: Mapping[str, str], start: date | None) -> NationQuestion:
+    return NationQuestion(
+        key=q.key,
+        nation=EntityId(ids[q.nation]),
+        title=q.title,
+        text=q.text,
+        managers=frozenset(EntityId(ids[k]) for k in q.managers),
+        deciders=frozenset(EntityId(ids[k]) for k in q.deciders),
+        way=q.way,
+        notice_days=q.notice_days,
+        due=q.due,
+        hold_until=q.hold_until,
+        default=q.default,
+        status=QuestionStatus.OPEN if q.raised else QuestionStatus.PENDING,
+        raised_on=start if q.raised else None,
+    )
+
+
 def _program(p: ProgramDecl, ids: Mapping[str, str]) -> Program:
     return Program(
         key=p.key,
@@ -3309,6 +3364,7 @@ def _emit_realism(world: WorldFile, ids: Mapping[str, str]) -> list[tuple[ev.Pay
         topics=tuple(_topic(t) for t in world.topics),
         remits=tuple(_remit(r, ids) for r in world.remits),
         programs=tuple(_program(p, ids) for p in world.programs),
+        questions=tuple(_question(q, ids, world.start_date) for q in world.questions),
     )
     out.append((declared, PUBLIC))
     for w in world.wars:

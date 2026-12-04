@@ -82,6 +82,7 @@ from revisionist.core.realism.kinds import (
 from revisionist.core.realism.pipeline import StepAction, StepKind
 from revisionist.core.realism.program import MAX_MEASURES
 from revisionist.core.realism.quantity import ResolverKey
+from revisionist.core.realism.question import MAX_MEMBERS, MAX_NOTICE_DAYS, QuestionWay
 from revisionist.core.realism.remits import Acts, Channel
 from revisionist.core.realism.territory import Coords, Sha256, TerrainKind
 from revisionist.core.realism.weather import Closure, Month, Shift, Slow
@@ -1223,6 +1224,26 @@ class ProgramDecl(Model):
     measures: tuple[MeasureDecl, ...] = Field(min_length=1, max_length=MAX_MEASURES)
 
 
+class QuestionDecl(Model):
+    """A nation's question (QDY), with ``political_rounds`` on: the motion, who manages
+    its agenda, who decides it and how, its notice, its due day, the latest day a hold
+    may move it to, and what a silent member counts as. ``nation``, ``managers`` and
+    ``deciders`` are keys. ``raised`` false leaves it pending until a manager raises it."""
+
+    key: Key
+    nation: Key
+    title: str = Field(min_length=1, max_length=140)
+    text: str = Field(min_length=1, max_length=600)
+    managers: tuple[Key, ...] = Field(min_length=1, max_length=MAX_MEMBERS)
+    deciders: tuple[Key, ...] = Field(min_length=1, max_length=MAX_MEMBERS)
+    way: QuestionWay
+    notice_days: int = Field(ge=1, le=MAX_NOTICE_DAYS)
+    due: date
+    hold_until: date
+    default: bool
+    raised: bool = True
+
+
 class RemitDecl(Model):
     """One office's remit (VSC), with ``office_remits`` on: the nation-wide channels its
     holder reads and the verbs he may take on each kind of thing. ``post`` is an office
@@ -1331,6 +1352,9 @@ class WorldFile(Model):
     offered to a model."""
     programs: SkipJsonSchema[tuple[ProgramDecl, ...]] = ()
     """With ``political_programs`` on, each nation's programs. Realism only. Written by
+    hand: not offered to a model."""
+    questions: SkipJsonSchema[tuple[QuestionDecl, ...]] = ()
+    """With ``political_rounds`` on, each nation's questions. Realism only. Written by
     hand: not offered to a model."""
     wars: SkipJsonSchema[tuple[WarDecl, ...]] = ()
     """Wars in force on the start date. Realism only. Written by hand: not offered to a model."""

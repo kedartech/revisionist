@@ -1238,6 +1238,9 @@ class GroupMove(TypedDict):
         "place_lost",
         "place_abandoned",
         "place_retaken",
+        "appealed",
+        "conceded",
+        "suppressed",
     ]
     change: int
     on: str

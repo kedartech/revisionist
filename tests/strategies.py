@@ -80,6 +80,12 @@ from revisionist.core.realism import program as rprog
 from revisionist.core.realism import remits as rrm
 from revisionist.core.realism import stance as rs
 from revisionist.core.realism import territory as tm
+from revisionist.core.realism.arrangement import (
+    Arrangement,
+    ArrangementDelta,
+    Permission,
+    Proposal,
+)
 from revisionist.core.realism.quantity import RESOLVER_KEYS, Quantity
 from revisionist.core.realism.question import (
     Question,
@@ -1382,6 +1388,50 @@ def _questions(draw: st.DrawFn) -> Question:
     )
 
 
+@st.composite
+def _arrangements(draw: st.DrawFn) -> Arrangement:
+    """A whole arrangement (ARG), its changes raised and settled or not."""
+    way = draw(st.sampled_from(list(QuestionWay)))
+    offices = st.frozensets(asset_ids, max_size=3)
+    consent = (
+        frozenset({draw(asset_ids)})
+        if way is QuestionWay.PERSON
+        else draw(st.frozensets(asset_ids, min_size=1, max_size=3))
+    )
+    proposals = []
+    for key in draw(st.lists(labels, max_size=3, unique=True)):
+        give = draw(offices)
+        take = draw(offices) - give
+        if not give and not take:
+            give = frozenset({draw(asset_ids)})
+        against = draw(st.none() | st.integers(0, 3))
+        proposals.append(
+            Proposal(
+                key=key,
+                title=draw(st.text(min_size=1, max_size=40)),
+                text=draw(st.text(min_size=1, max_size=40)),
+                delta=ArrangementDelta(
+                    permission=draw(st.sampled_from(list(Permission))), give=give, take=take
+                ),
+                notice_days=draw(st.integers(1, 60)),
+                hold_days=draw(st.integers(0, 30)),
+                default=draw(st.booleans()),
+                against=against,
+                settled=against is not None and draw(st.booleans()),
+            )
+        )
+    return Arrangement(
+        nation=draw(entity_ids),
+        way=way,
+        consent=consent,
+        delegation=draw(offices),
+        censor=draw(offices),
+        portfolio=draw(offices),
+        proposals=tuple(proposals),
+        version=draw(st.integers(0, 5)),
+    )
+
+
 realism_payloads = st.one_of(
     st.builds(
         ev.CampaignCreated,
@@ -1560,6 +1610,12 @@ realism_payloads = st.one_of(
     st.builds(ev.MeasureEnacted, program=labels, measure=labels, on=in_world_dates),
     st.builds(ev.PoliticalRoundClosed, on=in_world_dates),
     st.builds(ev.QuestionSet, question=st.deferred(lambda: _questions())),
+    st.builds(
+        ev.ArrangementSet,
+        arrangement=st.deferred(lambda: _arrangements()),
+        proposal=labels,
+        question=st.none() | st.deferred(lambda: _questions()),
+    ),
     st.builds(
         ev.QuestionChoiceCast,
         choice=st.builds(

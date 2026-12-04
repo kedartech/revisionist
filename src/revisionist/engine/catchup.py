@@ -174,6 +174,8 @@ NEVER: frozenset[str] = frozenset(
         # until the due round decides it; neither is fed (QDY).
         "question_set",
         "question_choice_cast",
+        # An arrangement's changes go to its nation's seats with its questions (ARG).
+        "arrangement_set",
         # A holder's choice at a step on another seat's order is theirs until the
         # step's held due day takes it (SHS).
         "step_chosen",

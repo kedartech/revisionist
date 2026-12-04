@@ -53,6 +53,7 @@ from revisionist.core.ontology import (
 )
 from revisionist.core.realism.agenda import MandateKind, TriggerKind
 from revisionist.core.realism.answer import Answer, ParamValue
+from revisionist.core.realism.arrangement import MAX_PROPOSALS, Permission
 from revisionist.core.realism.card import Address, Aim, CardPath, ChannelKind, ParamSpec, WarNeed
 from revisionist.core.realism.defiance import Act
 from revisionist.core.realism.detect import Source as IntelSource
@@ -1244,6 +1245,36 @@ class QuestionDecl(Model):
     raised: bool = True
 
 
+class ChangeDecl(Model):
+    """A change that may be put to a nation's arrangement (ARG): one permission given to
+    some of its offices and taken from others, raised as a question to its consent
+    holders. ``give`` and ``take`` are office asset keys; ``key`` is also its question's."""
+
+    key: Key
+    title: str = Field(min_length=1, max_length=140)
+    text: str = Field(min_length=1, max_length=600)
+    permission: Permission
+    give: tuple[Key, ...] = Field(default=(), max_length=MAX_MEMBERS)
+    take: tuple[Key, ...] = Field(default=(), max_length=MAX_MEMBERS)
+    notice_days: int = Field(ge=1, le=MAX_NOTICE_DAYS)
+    hold_days: int = Field(default=0, ge=0, le=MAX_NOTICE_DAYS)
+    default: bool
+
+
+class ArrangementDecl(Model):
+    """A nation's arrangement (ARG), with ``arrangements`` on: which of its offices
+    consent to a change and how they decide, which delegate, censor and hold a
+    portfolio, and the changes that may be put. Offices are office asset keys."""
+
+    nation: Key
+    way: QuestionWay
+    consent: tuple[Key, ...] = Field(min_length=1, max_length=MAX_MEMBERS)
+    delegation: tuple[Key, ...] = Field(default=(), max_length=MAX_MEMBERS)
+    censor: tuple[Key, ...] = Field(default=(), max_length=MAX_MEMBERS)
+    portfolio: tuple[Key, ...] = Field(default=(), max_length=MAX_MEMBERS)
+    changes: tuple[ChangeDecl, ...] = Field(default=(), max_length=MAX_PROPOSALS)
+
+
 class RemitDecl(Model):
     """One office's remit (VSC), with ``office_remits`` on: the nation-wide channels its
     holder reads and the verbs he may take on each kind of thing. ``post`` is an office
@@ -1356,6 +1387,9 @@ class WorldFile(Model):
     questions: SkipJsonSchema[tuple[QuestionDecl, ...]] = ()
     """With ``political_rounds`` on, each nation's questions. Realism only. Written by
     hand: not offered to a model."""
+    arrangements: SkipJsonSchema[tuple[ArrangementDecl, ...]] = ()
+    """With ``arrangements`` on, each nation's arrangement. Realism only. Written by hand:
+    not offered to a model."""
     wars: SkipJsonSchema[tuple[WarDecl, ...]] = ()
     """Wars in force on the start date. Realism only. Written by hand: not offered to a model."""
     rules: SkipJsonSchema[tuple[Rule, ...]] = ()

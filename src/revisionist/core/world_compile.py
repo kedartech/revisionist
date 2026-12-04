@@ -102,6 +102,7 @@ from revisionist.core.realism import territory as tm
 from revisionist.core.realism import weather as wx
 from revisionist.core.realism.agenda import MandateKind, MandateTemplate, Trigger, TriggerKind
 from revisionist.core.realism.answer import ENTITY_FIELDS, Answer, ParamValue
+from revisionist.core.realism.arrangement import Arrangement, ArrangementDelta, Proposal
 from revisionist.core.realism.card import (
     CardPath,
     Conflict,
@@ -151,6 +152,7 @@ from revisionist.core.realism.war import Outlet, War, war_id_for
 from revisionist.core.state import Ladder, Removal, RemovalWay, Rule, State
 from revisionist.core.visibility import PUBLIC, Scope, Visibility, private_to
 from revisionist.core.world import (
+    ArrangementDecl,
     CardDecl,
     Cited,
     ClauseDecl,
@@ -601,6 +603,7 @@ def _check_realism(world: WorldFile, sections: Mapping[str, str], problems: list
     _check_remits(world, sections, problems)
     _check_programs(world, sections, problems)
     _check_questions(world, sections, problems)
+    _check_arrangements(world, sections, problems)
     _check_defiance(world, problems)
     _check_government(world, problems)
     _check_laws(world, problems)
@@ -2283,6 +2286,76 @@ def _check_questions(world: WorldFile, sections: Mapping[str, str], problems: li
             problems.append(f"{where}: due before its notice runs")
 
 
+def _check_arrangements(world: WorldFile, sections: Mapping[str, str], problems: list[str]) -> None:
+    """With ``arrangements`` on (ARG): an arrangement is a polity's, once, naming only its
+    own offices, one office consenting alone; each change gives or takes, never both to
+    one office, and is named once among the changes and questions. With it off an
+    arrangement is refused."""
+    if not world.arrangements:
+        return
+    if Rule.ARRANGEMENTS not in world.rules:
+        problems.append("rules: arrangements need the arrangements rule")
+    offices = {a.key: a.controller for a in world.assets if a.kind is AssetKind.OFFICE}
+    nations: set[str] = set()
+    keys = {q.key for q in world.questions}
+    for a in world.arrangements:
+        where = f"arrangement {a.nation}"
+        if a.nation in nations:
+            problems.append(f"{where}: named twice")
+        nations.add(a.nation)
+        _ref(problems, where, a.nation, "entity", sections)
+        if a.nation in sections and _polity_key(world, a.nation) != a.nation:
+            problems.append(f"{where}: {a.nation} is not a polity")
+        if a.way is QuestionWay.PERSON and len(set(a.consent)) != 1:
+            problems.append(f"{where}: one office consents alone")
+        named = [*a.consent, *a.delegation, *a.censor, *a.portfolio]
+        for c in a.changes:
+            if c.key in keys:
+                problems.append(f"{where}: change {c.key} named twice")
+            keys.add(c.key)
+            if not c.give and not c.take:
+                problems.append(f"{where}: change {c.key} gives or takes nothing")
+            if set(c.give) & set(c.take):
+                problems.append(f"{where}: change {c.key} gives and takes one office")
+            named.extend([*c.give, *c.take])
+        _refs(problems, where, named, "asset", sections)
+        for post in dict.fromkeys(named):
+            if post not in sections:
+                continue
+            if post not in offices:
+                problems.append(f"{where}: {post} is not an office")
+            elif _polity_key(world, offices[post]) != a.nation:
+                problems.append(f"{where}: {post} is not its office")
+
+
+def _arrangement(a: ArrangementDecl, ids: Mapping[str, str]) -> Arrangement:
+    def posts(keys: tuple[str, ...]) -> frozenset[AssetId]:
+        return frozenset(AssetId(ids[k]) for k in keys)
+
+    return Arrangement(
+        nation=EntityId(ids[a.nation]),
+        way=a.way,
+        consent=posts(a.consent),
+        delegation=posts(a.delegation),
+        censor=posts(a.censor),
+        portfolio=posts(a.portfolio),
+        proposals=tuple(
+            Proposal(
+                key=c.key,
+                title=c.title,
+                text=c.text,
+                delta=ArrangementDelta(
+                    permission=c.permission, give=posts(c.give), take=posts(c.take)
+                ),
+                notice_days=c.notice_days,
+                hold_days=c.hold_days,
+                default=c.default,
+            )
+            for c in a.changes
+        ),
+    )
+
+
 def _question(q: QuestionDecl, ids: Mapping[str, str], start: date | None) -> NationQuestion:
     return NationQuestion(
         key=q.key,
@@ -3365,6 +3438,7 @@ def _emit_realism(world: WorldFile, ids: Mapping[str, str]) -> list[tuple[ev.Pay
         remits=tuple(_remit(r, ids) for r in world.remits),
         programs=tuple(_program(p, ids) for p in world.programs),
         questions=tuple(_question(q, ids, world.start_date) for q in world.questions),
+        arrangements=tuple(_arrangement(a, ids) for a in world.arrangements),
     )
     out.append((declared, PUBLIC))
     for w in world.wars:

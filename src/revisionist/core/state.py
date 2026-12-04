@@ -60,6 +60,7 @@ from revisionist.core.ontology import (
 from revisionist.core.realism.agenda import Mandate, MandateTemplate, PlayStyle
 from revisionist.core.realism.agreement import Agreements
 from revisionist.core.realism.answer import AnswerLog
+from revisionist.core.realism.arrangement import Arrangement
 from revisionist.core.realism.battle import Battle
 from revisionist.core.realism.card import CardFace, Desk, Post, SeatCard, Topic
 from revisionist.core.realism.conference import Conferences
@@ -510,6 +511,11 @@ class State(_World):
     )
     """Each member's sealed choice on a question, by ``question.choice_slot``
     (``question_choice_cast``); read only when the question is decided."""
+    arrangements: dict[EntityId, Arrangement] = Field(
+        default_factory=dict, exclude_if=lambda v: not v
+    )
+    """With ``arrangements`` on, each nation's arrangement by the nation (``cards_declared``,
+    ARG), moved by ``arrangement_set``."""
     remits: dict[AssetId, Remit] = Field(default_factory=dict, exclude_if=lambda v: not v)
     """With ``office_remits`` on, each office's remit by its post (``cards_declared``,
     VSC), declared with the cards. The view reads only the seat's own remit."""

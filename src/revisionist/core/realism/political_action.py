@@ -11,11 +11,13 @@ grant lent to its person) and files it as
 a sealed intent for its round; ``due`` lists a round's acts in the fixed order of
 ``order_key`` (campaign, round, object, actor), never in the order they arrived; and
 ``resolve`` turns one act into the existing effects it stands for, checked again by the
-same rule. Programs and produced resources are holdings, arrangements are questions,
+same rule. Programs and produced resources are holdings, arrangements are questions
+(a change to one is raised by a portfolio holder and settled by ``settle`` at the round
+after its question is decided, ARG),
 delegation is a hand-over on a post, publication is publish or withhold on a holding.
 
 Where an existing effect carries the act, an adapter here makes it. The verbs whose
-effects later items own (the arrangements, delegations, groups and publication) have
+effects later items own (the delegations, groups and publication) have
 no handler yet: they are refused like any act the seat may not take, never accepted as
 a stub that does nothing. A nation's question (``question``, QDY) takes every question
 verb, each taking effect at its round. Every refusal is the same words (``REFUSAL``),
@@ -26,11 +28,12 @@ posts, office and route code are called read only.
 
 from collections.abc import Callable
 from datetime import date, timedelta
+from functools import partial
 
 from revisionist.core import events as ev
 from revisionist.core.ids import AssetId, EntityId, OrderId, SeatId, derived_id
 from revisionist.core.ontology import EntityKind, EntityStatus
-from revisionist.core.realism import office, political_round, posts, remits
+from revisionist.core.realism import arrangement, office, political_round, posts, remits
 from revisionist.core.realism.agenda import Ask
 from revisionist.core.realism.effect import (
     ActObject,
@@ -54,7 +57,7 @@ from revisionist.core.realism.question import (
 from revisionist.core.realism.route import route
 from revisionist.core.realism.war import polity_of
 from revisionist.core.state import RemovalWay, Rule, State
-from revisionist.core.visibility import Scope, private_to
+from revisionist.core.visibility import Scope, Visibility, private_to
 
 V = ActVerb
 
@@ -146,6 +149,8 @@ def _question(
     question, every question verb (QDY)."""
     if request.object_id in state.questions:
         return _nation_question(state, seat, request)
+    if request.verb is V.RAISE:
+        return _change(state, seat, request)
     if request.verb not in (V.DECIDE, V.VOTE):
         return None
     q = state.office_questions.get(request.object_id)
@@ -186,6 +191,46 @@ def _nation_question(state: State, seat: SeatId, request: ActRequest) -> list[ev
         return None
     moved = _agenda(q, request, on_day)
     return [ev.QuestionSet(question=moved)] if moved is not None else None
+
+
+def _change(state: State, seat: SeatId, request: ActRequest) -> list[ev.Payload] | None:
+    """``raise`` on a change to its nation's arrangement (ARG), by a holder of one of its
+    portfolio offices as the arrangement stands at the act's round, put as a question to
+    that day's consent holders."""
+    me = _holder(state, seat)
+    a = next(
+        (a for a in state.arrangements.values() if a.proposal(request.object_id) is not None),
+        None,
+    )
+    if me is None or a is None:
+        return None
+    holder = partial(posts.holder, state)
+    if me not in {holder(o) for o in a.portfolio}:
+        return None
+    found = arrangement.raised(a, request.object_id, holder, request.round)
+    if found is None:
+        return None
+    moved, q = found
+    return [ev.ArrangementSet(arrangement=moved, proposal=request.object_id, question=q)]
+
+
+def settle(state: State, day: date) -> list[ev.Payload]:
+    """Every change whose question was decided before ``day``, settled at the start of
+    ``day``'s round, before its acts, nation by nation and in key order (ARG)."""
+    out: list[ev.Payload] = []
+    for nation in sorted(state.arrangements):
+        a = state.arrangements[nation]
+        for key in arrangement.waiting(a, state.questions, day):
+            outcome = state.questions[key].outcome
+            a = arrangement.settled(a, key, outcome is True)
+            out.append(ev.ArrangementSet(arrangement=a, proposal=key))
+    return out
+
+
+def arrangement_scope(state: State, nation: EntityId) -> Scope:
+    """An arrangement's changes go to the seats of its nation, or to no seat."""
+    held = office.seats(state, nation) or frozenset({office.engine_only(state)})
+    return Scope(visibility=Visibility.RESTRICTED, known_by=held)
 
 
 def _agenda(q: Question, request: ActRequest, on_day: date) -> Question | None:
@@ -385,10 +430,12 @@ __all__ = [
     "REFUSAL",
     "ActRefusedError",
     "allowed",
+    "arrangement_scope",
     "cabinet_action",
     "due",
     "on",
     "order_key",
     "resolve",
     "scope",
+    "settle",
 ]

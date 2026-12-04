@@ -1910,6 +1910,152 @@
         "title": "AreaHeld",
         "type": "object"
       },
+      "Arrangement": {
+        "additionalProperties": false,
+        "description": "Which offices of ``nation`` hold each permission, how the consent offices decide,\nand the changes that may be put to them.",
+        "properties": {
+          "censor": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Censor",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "consent": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Consent",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "delegation": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Delegation",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "portfolio": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Portfolio",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "proposals": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/revisionist__core__realism__arrangement__Proposal"
+            },
+            "maxItems": 24,
+            "title": "Proposals",
+            "type": "array"
+          },
+          "version": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Version",
+            "type": "integer"
+          },
+          "way": {
+            "$ref": "#/$defs/QuestionWay"
+          }
+        },
+        "required": [
+          "nation",
+          "way",
+          "consent"
+        ],
+        "title": "Arrangement",
+        "type": "object"
+      },
+      "ArrangementDelta": {
+        "additionalProperties": false,
+        "description": "One permission given to some offices and taken from others.",
+        "properties": {
+          "give": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Give",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "permission": {
+            "$ref": "#/$defs/Permission"
+          },
+          "take": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Take",
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "permission"
+        ],
+        "title": "ArrangementDelta",
+        "type": "object"
+      },
+      "ArrangementSet": {
+        "additionalProperties": false,
+        "description": "A nation's arrangement as it now stands (ARG): a change raised, its ``question``\nopened for the consent holders of today, or a change settled at the round after its\nquestion was decided, taken whole or void. Told to its nation's seats. Never fed.",
+        "properties": {
+          "arrangement": {
+            "$ref": "#/$defs/Arrangement"
+          },
+          "kind": {
+            "const": "arrangement_set",
+            "default": "arrangement_set",
+            "title": "Kind",
+            "type": "string"
+          },
+          "proposal": {
+            "maxLength": 60,
+            "title": "Proposal",
+            "type": "string"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/revisionist__core__realism__question__Question"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "arrangement",
+          "proposal"
+        ],
+        "title": "ArrangementSet",
+        "type": "object"
+      },
       "Ask": {
         "additionalProperties": false,
         "description": "One part of an order before it is routed: what the seat wants, in short words,\nand the typed effect where the reader found one.",
@@ -3283,6 +3429,14 @@
         "additionalProperties": false,
         "description": "The scenario's cards, feeds and pipelines, compiled from the world file.\n\nOne event, after the entities it names, so the fold can check every\nreference at once. Engine only: cards carry the AI policy fields.",
         "properties": {
+          "arrangements": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Arrangement"
+            },
+            "title": "Arrangements",
+            "type": "array"
+          },
           "cards": {
             "default": [],
             "items": {
@@ -7990,7 +8144,7 @@
             "type": "string"
           },
           "proposal": {
-            "$ref": "#/$defs/Proposal"
+            "$ref": "#/$defs/revisionist__core__realism__groups__Proposal"
           }
         },
         "required": [
@@ -11711,6 +11865,16 @@
         "title": "PartRef",
         "type": "object"
       },
+      "Permission": {
+        "enum": [
+          "consent",
+          "delegation",
+          "censor",
+          "portfolio"
+        ],
+        "title": "Permission",
+        "type": "string"
+      },
       "Persona": {
         "additionalProperties": false,
         "description": "The player-designed face of their agent. Narrative only; no mechanics.",
@@ -12897,49 +13061,6 @@
           "measures"
         ],
         "title": "Program",
-        "type": "object"
-      },
-      "Proposal": {
-        "additionalProperties": false,
-        "description": "One seat's writing proposing to move a group (rule 2). Engine only: it carries a\nhash of the text, never the text, and no filing time.",
-        "properties": {
-          "change": {
-            "title": "Change",
-            "type": "integer"
-          },
-          "group": {
-            "maxLength": 60,
-            "title": "Group",
-            "type": "string"
-          },
-          "on": {
-            "format": "date",
-            "title": "On",
-            "type": "string"
-          },
-          "polity": {
-            "title": "Polity",
-            "type": "string"
-          },
-          "seat": {
-            "title": "Seat",
-            "type": "string"
-          },
-          "text_hash": {
-            "maxLength": 60,
-            "title": "Text Hash",
-            "type": "string"
-          }
-        },
-        "required": [
-          "seat",
-          "polity",
-          "group",
-          "change",
-          "text_hash",
-          "on"
-        ],
-        "title": "Proposal",
         "type": "object"
       },
       "ProposeMeasure": {
@@ -17483,6 +17604,76 @@
         "title": "ClauseKind",
         "type": "string"
       },
+      "revisionist__core__realism__arrangement__Proposal": {
+        "additionalProperties": false,
+        "description": "A declared change and where it stands. Only ``against`` (the version it was raised\nagainst) and ``settled`` move; the rest is the world's.",
+        "properties": {
+          "against": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Against"
+          },
+          "default": {
+            "title": "Default",
+            "type": "boolean"
+          },
+          "delta": {
+            "$ref": "#/$defs/ArrangementDelta"
+          },
+          "hold_days": {
+            "default": 0,
+            "maximum": 60,
+            "minimum": 0,
+            "title": "Hold Days",
+            "type": "integer"
+          },
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "notice_days": {
+            "maximum": 60,
+            "minimum": 1,
+            "title": "Notice Days",
+            "type": "integer"
+          },
+          "settled": {
+            "default": false,
+            "title": "Settled",
+            "type": "boolean"
+          },
+          "text": {
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 140,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "text",
+          "delta",
+          "notice_days",
+          "default"
+        ],
+        "title": "Proposal",
+        "type": "object"
+      },
       "revisionist__core__realism__card__Domain": {
         "additionalProperties": false,
         "description": "One field the office commands outright (spec \u00a78.1).",
@@ -17622,6 +17813,49 @@
         ],
         "title": "Cause",
         "type": "string"
+      },
+      "revisionist__core__realism__groups__Proposal": {
+        "additionalProperties": false,
+        "description": "One seat's writing proposing to move a group (rule 2). Engine only: it carries a\nhash of the text, never the text, and no filing time.",
+        "properties": {
+          "change": {
+            "title": "Change",
+            "type": "integer"
+          },
+          "group": {
+            "maxLength": 60,
+            "title": "Group",
+            "type": "string"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          },
+          "polity": {
+            "title": "Polity",
+            "type": "string"
+          },
+          "seat": {
+            "title": "Seat",
+            "type": "string"
+          },
+          "text_hash": {
+            "maxLength": 60,
+            "title": "Text Hash",
+            "type": "string"
+          }
+        },
+        "required": [
+          "seat",
+          "polity",
+          "group",
+          "change",
+          "text_hash",
+          "on"
+        ],
+        "title": "Proposal",
+        "type": "object"
       },
       "revisionist__core__realism__kinds__Domain": {
         "description": "Where a piece moves: over land, over sea, through the air, or as an envoy, who\ngoes anywhere and fights nobody.",
@@ -17852,6 +18086,7 @@
             "answer_made": "#/$defs/AnswerMade",
             "answer_planned": "#/$defs/AnswerPlanned",
             "area_held": "#/$defs/AreaHeld",
+            "arrangement_set": "#/$defs/ArrangementSet",
             "ask_answered": "#/$defs/AskAnswered",
             "asset_created": "#/$defs/AssetCreated",
             "battle_decided": "#/$defs/BattleDecided",
@@ -18231,6 +18466,9 @@
           },
           {
             "$ref": "#/$defs/QuestionChoiceCast"
+          },
+          {
+            "$ref": "#/$defs/ArrangementSet"
           },
           {
             "$ref": "#/$defs/MeasureEnacted"
@@ -20129,6 +20367,115 @@
           "office"
         ],
         "title": "Appointment",
+        "type": "object"
+      },
+      "Arrangement": {
+        "additionalProperties": false,
+        "description": "Which offices of ``nation`` hold each permission, how the consent offices decide,\nand the changes that may be put to them.",
+        "properties": {
+          "censor": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Censor",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "consent": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Consent",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "delegation": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Delegation",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "portfolio": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Portfolio",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "proposals": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/revisionist__core__realism__arrangement__Proposal"
+            },
+            "maxItems": 24,
+            "title": "Proposals",
+            "type": "array"
+          },
+          "version": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Version",
+            "type": "integer"
+          },
+          "way": {
+            "$ref": "#/$defs/QuestionWay"
+          }
+        },
+        "required": [
+          "nation",
+          "way",
+          "consent"
+        ],
+        "title": "Arrangement",
+        "type": "object"
+      },
+      "ArrangementDelta": {
+        "additionalProperties": false,
+        "description": "One permission given to some offices and taken from others.",
+        "properties": {
+          "give": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Give",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "permission": {
+            "$ref": "#/$defs/Permission"
+          },
+          "take": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Take",
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "permission"
+        ],
+        "title": "ArrangementDelta",
         "type": "object"
       },
       "Ask": {
@@ -23675,7 +24022,7 @@
           "proposed": {
             "default": [],
             "items": {
-              "$ref": "#/$defs/Proposal"
+              "$ref": "#/$defs/revisionist__core__realism__groups__Proposal"
             },
             "title": "Proposed",
             "type": "array"
@@ -26023,6 +26370,16 @@
         "title": "PartRef",
         "type": "object"
       },
+      "Permission": {
+        "enum": [
+          "consent",
+          "delegation",
+          "censor",
+          "portfolio"
+        ],
+        "title": "Permission",
+        "type": "string"
+      },
       "Persona": {
         "additionalProperties": false,
         "description": "The player-designed face of their agent. Narrative only; no mechanics.",
@@ -26981,49 +27338,6 @@
           "measures"
         ],
         "title": "Program",
-        "type": "object"
-      },
-      "Proposal": {
-        "additionalProperties": false,
-        "description": "One seat's writing proposing to move a group (rule 2). Engine only: it carries a\nhash of the text, never the text, and no filing time.",
-        "properties": {
-          "change": {
-            "title": "Change",
-            "type": "integer"
-          },
-          "group": {
-            "maxLength": 60,
-            "title": "Group",
-            "type": "string"
-          },
-          "on": {
-            "format": "date",
-            "title": "On",
-            "type": "string"
-          },
-          "polity": {
-            "title": "Polity",
-            "type": "string"
-          },
-          "seat": {
-            "title": "Seat",
-            "type": "string"
-          },
-          "text_hash": {
-            "maxLength": 60,
-            "title": "Text Hash",
-            "type": "string"
-          }
-        },
-        "required": [
-          "seat",
-          "polity",
-          "group",
-          "change",
-          "text_hash",
-          "on"
-        ],
-        "title": "Proposal",
         "type": "object"
       },
       "ProposeMeasure": {
@@ -30402,6 +30716,76 @@
         "title": "ClauseKind",
         "type": "string"
       },
+      "revisionist__core__realism__arrangement__Proposal": {
+        "additionalProperties": false,
+        "description": "A declared change and where it stands. Only ``against`` (the version it was raised\nagainst) and ``settled`` move; the rest is the world's.",
+        "properties": {
+          "against": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Against"
+          },
+          "default": {
+            "title": "Default",
+            "type": "boolean"
+          },
+          "delta": {
+            "$ref": "#/$defs/ArrangementDelta"
+          },
+          "hold_days": {
+            "default": 0,
+            "maximum": 60,
+            "minimum": 0,
+            "title": "Hold Days",
+            "type": "integer"
+          },
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "notice_days": {
+            "maximum": 60,
+            "minimum": 1,
+            "title": "Notice Days",
+            "type": "integer"
+          },
+          "settled": {
+            "default": false,
+            "title": "Settled",
+            "type": "boolean"
+          },
+          "text": {
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 140,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "text",
+          "delta",
+          "notice_days",
+          "default"
+        ],
+        "title": "Proposal",
+        "type": "object"
+      },
       "revisionist__core__realism__card__Domain": {
         "additionalProperties": false,
         "description": "One field the office commands outright (spec \u00a78.1).",
@@ -30521,6 +30905,49 @@
         ],
         "title": "ClauseKind",
         "type": "string"
+      },
+      "revisionist__core__realism__groups__Proposal": {
+        "additionalProperties": false,
+        "description": "One seat's writing proposing to move a group (rule 2). Engine only: it carries a\nhash of the text, never the text, and no filing time.",
+        "properties": {
+          "change": {
+            "title": "Change",
+            "type": "integer"
+          },
+          "group": {
+            "maxLength": 60,
+            "title": "Group",
+            "type": "string"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          },
+          "polity": {
+            "title": "Polity",
+            "type": "string"
+          },
+          "seat": {
+            "title": "Seat",
+            "type": "string"
+          },
+          "text_hash": {
+            "maxLength": 60,
+            "title": "Text Hash",
+            "type": "string"
+          }
+        },
+        "required": [
+          "seat",
+          "polity",
+          "group",
+          "change",
+          "text_hash",
+          "on"
+        ],
+        "title": "Proposal",
+        "type": "object"
       },
       "revisionist__core__realism__kinds__Domain": {
         "description": "Where a piece moves: over land, over sea, through the air, or as an envoy, who\ngoes anywhere and fights nobody.",
@@ -30749,6 +31176,13 @@
           "type": "object"
         },
         "title": "Answers",
+        "type": "object"
+      },
+      "arrangements": {
+        "additionalProperties": {
+          "$ref": "#/$defs/Arrangement"
+        },
+        "title": "Arrangements",
         "type": "object"
       },
       "asked": {

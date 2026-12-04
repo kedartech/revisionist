@@ -778,6 +778,7 @@ ABSENT_ON_PURPOSE = {
     "remits": "office remits stay off: no office reads past its own post",
     "programs": "political programs stay off: no nation has a program of measures",
     "questions": "political rounds stay off: no nation has an open question",
+    "arrangements": "arrangements stay off: no nation has a standing arrangement to change",
 }
 """The questions on main that Salt Strait leaves unanswered, each on purpose, by the first
 key of its row in ``worlds/TEMPLATE.md``, with why (SSO rule 4)."""

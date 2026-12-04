@@ -23,7 +23,7 @@ OrderAsked, AskAnswered, OrderDefied, IncidentOpened, IncidentAnswered, Incident
 MatterChosen, AimPatternsDeclared, OwnAimSet, OfferMade, OfferSettled, LossesHeld, PostChanged,
 OfficeQuestionOpened, OfficeChoiceFiled, OfficeQuestionDecided, SeatsRedrawn,
 WarEnded, PoliticalRoundClosed, QuestionSet,
-QuestionChoiceCast``, and
+QuestionChoiceCast, ArrangementSet``, and
 under engine v2 ``OrderRouted, OrderExecuted,
 EffectsEstimated, EffectsApplied, InfluenceDecided, MandateIssued, MandateSettled, WakeOpened,
 WakeCommitted, WakeClosed, PlayStyleSet, SeatHandover, RequestAnswered, StepChosen``.
@@ -85,6 +85,7 @@ from revisionist.core.realism.agenda import (
 )
 from revisionist.core.realism.agreement import Agreement, AgreementOffer, ClauseStatus
 from revisionist.core.realism.answer import Answer
+from revisionist.core.realism.arrangement import Arrangement
 from revisionist.core.realism.battle import Battle, Decision, Ending
 from revisionist.core.realism.card import (
     Address,
@@ -614,9 +615,11 @@ class CardsDeclared(Model):
     """With ``political_programs`` on, each nation's programs and their measures (PMG)."""
     questions: tuple[Question, ...] = ()
     """With ``political_rounds`` on, each nation's questions (QDY)."""
+    arrangements: tuple[Arrangement, ...] = ()
+    """With ``arrangements`` on, each nation's arrangement and the changes it may take (ARG)."""
 
     late_fields: ClassVar[frozenset[str]] = frozenset(
-        {"templates", "outlets", "topics", "remits", "programs", "questions"}
+        {"templates", "outlets", "topics", "remits", "programs", "questions", "arrangements"}
     )
 
 
@@ -877,6 +880,17 @@ class PoliticalRoundClosed(Model):
 
     kind: Literal["political_round_closed"] = "political_round_closed"
     on: date
+
+
+class ArrangementSet(Model):
+    """A nation's arrangement as it now stands (ARG): a change raised, its ``question``
+    opened for the consent holders of today, or a change settled at the round after its
+    question was decided, taken whole or void. Told to its nation's seats. Never fed."""
+
+    kind: Literal["arrangement_set"] = "arrangement_set"
+    arrangement: Arrangement
+    proposal: Label
+    question: Question | None = None
 
 
 class MeasureEnacted(Model):
@@ -1793,6 +1807,7 @@ Payload = Annotated[
     | PoliticalRoundClosed
     | QuestionSet
     | QuestionChoiceCast
+    | ArrangementSet
     | MeasureEnacted
     | MatterChosen
     | OfferMade
@@ -1923,6 +1938,7 @@ MUTATING_KINDS: frozenset[str] = frozenset(
         "political_round_closed",
         "question_set",
         "question_choice_cast",
+        "arrangement_set",
         "measure_enacted",
         "matter_chosen",
         "offer_made",

@@ -15,6 +15,7 @@ import hashlib
 import json
 from collections.abc import Iterable, Mapping
 from datetime import date, timedelta
+from functools import partial
 
 from pydantic import JsonValue, ValidationError
 
@@ -55,6 +56,7 @@ from revisionist.core.ontology import (
 )
 from revisionist.core.realism import (
     agreement,
+    arrangement,
     conference,
     defiance,
     detect,
@@ -71,6 +73,7 @@ from revisionist.core.realism import (
 )
 from revisionist.core.realism.agenda import MANDATE_CAP, MandateStatus, PlayStyle, opening_id
 from revisionist.core.realism.answer import AnswerLog
+from revisionist.core.realism.arrangement import Arrangement
 from revisionist.core.realism.battle import Battle
 from revisionist.core.realism.card import Domain, Post, PostPart, SeatCard, post_part, with_part
 from revisionist.core.realism.document import Document
@@ -442,6 +445,60 @@ def _question_choice_cast(state: State, p: ev.QuestionChoiceCast) -> State:
     if q.status is not QuestionStatus.OPEN or c.version != q.version:
         raise FoldError(f"question {q.key} is not open to that choice")
     return state.model_copy(update={"question_choices": _put(state.question_choices, c.slot, c)})
+
+
+def _arrangements_rule(state: State, kind: str) -> None:
+    if Rule.ARRANGEMENTS not in state.rules:
+        raise FoldError(f"{kind} needs the arrangements rule")
+
+
+def _declared_arrangement(
+    state: State, arrangements: Mapping[EntityId, Arrangement], a: Arrangement
+) -> None:
+    """An arrangement is declared once per polity, with ``arrangements`` on, naming only
+    that polity's offices, each change still unraised (ARG)."""
+    _arrangements_rule(state, "an arrangement")
+    _fresh(arrangements, a.nation, "arrangement")
+    if _need(state.entities, a.nation, "entity").kind is not EntityKind.POLITY:
+        raise FoldError(f"arrangement {a.nation}: not a polity")
+    if a.version or any(p.against is not None for p in a.proposals):
+        raise FoldError(f"arrangement {a.nation}: declared with a change already raised")
+    named = [*a.consent, *a.delegation, *a.censor, *a.portfolio]
+    for p in a.proposals:
+        named.extend([*p.delta.give, *p.delta.take])
+    for post in named:
+        _office(state, post, f"arrangement {a.nation}")
+        if polity_of(state, state.assets[post].controller) != a.nation:
+            raise FoldError(f"arrangement {a.nation}: {post} is not its office")
+
+
+def _arrangement_set(state: State, p: ev.ArrangementSet) -> State:
+    """A change raised or settled (ARG), exactly as ``arrangement`` makes it from the
+    arrangement as it stands: raised for the consent holders of the day it names, or
+    settled whole on its question's outcome, else void."""
+    _arrangements_rule(state, "arrangement_set")
+    was = _need(state.arrangements, p.arrangement.nation, "arrangement")
+    found = was.proposal(p.proposal)
+    if found is None:
+        raise FoldError(f"arrangement {was.nation}: no change {p.proposal}")
+    update: dict[str, object] = {}
+    if found.against is None:
+        q = p.question
+        if q is None or q.raised_on is None:
+            raise FoldError(f"change {p.proposal} is raised with its question")
+        _fresh(state.questions, q.key, "question")
+        expected = arrangement.raised(was, p.proposal, partial(posts.holder, state), q.raised_on)
+        if expected != (p.arrangement, q):
+            raise FoldError(f"change {p.proposal} is not raised as it stands")
+        update["questions"] = _put(state.questions, q.key, q)
+    else:
+        q = _need(state.questions, p.proposal, "question")
+        if found.settled or q.outcome is None or p.question is not None:
+            raise FoldError(f"change {p.proposal} is not waiting to settle")
+        if arrangement.settled(was, p.proposal, q.outcome) != p.arrangement:
+            raise FoldError(f"change {p.proposal} is not settled as it stands")
+    update["arrangements"] = _put(state.arrangements, was.nation, p.arrangement)
+    return state.model_copy(update=update)
 
 
 def _political_round_closed(state: State, p: ev.PoliticalRoundClosed) -> State:
@@ -1447,6 +1504,7 @@ def _mutate(state: State, event: Event) -> State:
             | ev.PoliticalRoundClosed()
             | ev.QuestionSet()
             | ev.QuestionChoiceCast()
+            | ev.ArrangementSet()
             | ev.MeasureEnacted()
             | ev.MatterChosen()
             | ev.OfferMade()
@@ -1664,6 +1722,10 @@ def _realism(state: State, p: ev.Payload) -> State:
             for declared in p.questions:
                 _declared_question(state, questions, declared)
                 questions[declared.key] = declared
+            arrangements = dict(state.arrangements)
+            for declared_arrangement in p.arrangements:
+                _declared_arrangement(state, arrangements, declared_arrangement)
+                arrangements[declared_arrangement.nation] = declared_arrangement
             return state.model_copy(
                 update={
                     "cards": cards,
@@ -1675,6 +1737,7 @@ def _realism(state: State, p: ev.Payload) -> State:
                     "remits": remits,
                     "programs": programs,
                     "questions": questions,
+                    "arrangements": arrangements,
                 }
             )
         case ev.DocumentIssued():
@@ -1952,6 +2015,8 @@ def _realism(state: State, p: ev.Payload) -> State:
             return _question_set(state, p)
         case ev.QuestionChoiceCast():
             return _question_choice_cast(state, p)
+        case ev.ArrangementSet():
+            return _arrangement_set(state, p)
         case ev.MeasureEnacted():
             return _measure_enacted(state, p)
         case ev.MatterChosen():

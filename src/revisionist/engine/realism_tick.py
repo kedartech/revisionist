@@ -429,6 +429,8 @@ def _scope_of(state: State, payload: ev.Payload) -> Scope:
         return political_round.question_scope(state, payload.question)  # QDY: its nation
     if isinstance(payload, ev.QuestionChoiceCast):
         return private_to(payload.choice.seat)  # QDY: sealed to the member's seat
+    if isinstance(payload, ev.ArrangementSet):  # ARG: its nation's seats
+        return political_action.arrangement_scope(state, payload.arrangement.nation)
     if isinstance(payload, ev.DocumentIssued):
         return payload.document.scope
     if isinstance(payload, ev.RelationshipSet):
@@ -676,6 +678,7 @@ def _walk(em: Emitter, events: Sequence[Event], before: date, until: date) -> li
         day_from, day_mark = state, len(out)  # GRP: the day's happenings are read from here
         for move_id in ladder.due(state):  # LDR: changes ordered a wake ago land
             add(ladder.land(state, move_id, day))
+        add(political_action.settle(state, day))  # ARG: a change decided before today
         for act in political_action.due(state, day):  # GRM: a round's acts, in fixed order
             add(political_action.resolve(state, act, day))
         for question_id in office.due(state, day):  # OFQ: a sitting on its day decides

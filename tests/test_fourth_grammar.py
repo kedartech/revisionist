@@ -154,7 +154,7 @@ def test_a_verb_owned_by_a_later_item_is_refused_not_accepted_as_a_stub(tmp_path
     g = table(tmp_path, appoints)
     day = g.today
     later = [v for vs in pa.MATRIX.values() for v in vs if v not in pa.HANDLERS]
-    assert ActVerb.HAND_OVER in later and ActVerb.SUPPRESS in later
+    assert ActVerb.HAND_OVER in later and ActVerb.PUBLISH in later
     for verb in later:
         obj = next(o for o, vs in pa.MATRIX.items() if verb in vs)
         r = request(verb, obj, COMMAND, ILSE, day, person=OLAV)

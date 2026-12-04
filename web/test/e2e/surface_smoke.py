@@ -343,13 +343,18 @@ OWN_JS = """() => {
 
 LIT_JS = """() => {
   // a lit area's ring the pointer can reach, the piece held over the map
+  const held = document.querySelector('.rl-tm-lifted')?.getBoundingClientRect();
   for (const t of document.querySelectorAll('.rl-map-target:not([aria-disabled=true])')) {
     const r = t.querySelector('circle').getBoundingClientRect();
-    const x = r.left + r.width / 2; const y = r.top + r.height / 2;
-    if (x < 8 || y < 8 || x > innerWidth - 8 || y > innerHeight - 8) continue;
-    const on = document.elementFromPoint(x, y);
-    if (on && t.contains(on)) {
-      return { x, y, area: t.getAttribute('data-area'), label: t.getAttribute('aria-label') };
+    if (held && Math.hypot(r.left + r.width / 2 - held.left - held.width / 2,
+      r.top + r.height / 2 - held.top - held.height / 2) < 40) continue;
+    for (const [fx, fy] of [[0, 0], [0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6]]) {
+      const x = r.left + r.width * (0.5 + fx / 2); const y = r.top + r.height * (0.5 + fy / 2);
+      if (x < 8 || y < 8 || x > innerWidth - 8 || y > innerHeight - 8) continue;
+      const on = document.elementFromPoint(x, y);
+      if (on && t.contains(on)) {
+        return { x, y, area: t.getAttribute('data-area'), label: t.getAttribute('aria-label') };
+      }
     }
   }
   return null;
@@ -362,7 +367,7 @@ UNLIT_JS = """(sel) => {
   const targets = [...document.querySelectorAll('.rl-map-target')];
   const lit = new Set(targets.map((t) => t.getAttribute('data-area')));
   const rings = targets.map((t) => t.querySelector('circle').getBoundingClientRect());
-  const phone = innerWidth < 600; const gap = phone ? 30 : 60; const away = phone ? 48 : 80;
+  const phone = innerWidth < 600; const gap = phone ? 30 : 60; const away = phone ? 28 : 80;
   const left = Math.max(b.left, 0) + gap; const right = Math.min(b.right, innerWidth) - gap;
   const top = Math.max(b.top, 0) + gap; const bottom = Math.min(b.bottom, innerHeight) - gap;
   for (let y = top; y < bottom; y += 23) {

@@ -178,6 +178,8 @@ NEVER: frozenset[str] = frozenset(
         "arrangement_set",
         # A nation's budget is sealed to its splitting office's seat (BGT).
         "budget_set",
+        # A raising is told to the seats of its chain (RAI).
+        "raising_set",
         # A holder's choice at a step on another seat's order is theirs until the
         # step's held due day takes it (SHS).
         "step_chosen",

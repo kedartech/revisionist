@@ -785,7 +785,17 @@ class ActParams(Model):
     """``allocate`` on a nation's budget by a service's office: its request (BGT)."""
     shares: dict[Label, Share] = Field(default_factory=dict)
     """``allocate`` on a nation's budget by its splitting office: the month's split (BGT)."""
-    late_fields: ClassVar[frozenset[str]] = frozenset({"day", "ask", "shares"})
+    kind: Label | None = None
+    """``order`` on a nation's budget: the piece kind a service raises (RAI)."""
+    place: Label | None = None
+    """``order`` on a nation's budget: the world key of the place it is raised at (RAI)."""
+    service: Label | None = None
+    """``order`` on a nation's budget: the service that raises and pays (RAI)."""
+    raising: Label | None = None
+    """``order`` on a nation's budget: the raising answered or called off (RAI)."""
+    late_fields: ClassVar[frozenset[str]] = frozenset(
+        {"day", "ask", "shares", "kind", "place", "service", "raising"}
+    )
 
 
 class ActRequest(Model):

@@ -73,6 +73,7 @@ from revisionist.core.realism import (
     program,
     remits,
     service_budget,
+    service_raising,
     territory,
     war_rules,
 )
@@ -434,6 +435,8 @@ def _scope_of(state: State, payload: ev.Payload) -> Scope:
         return political_action.arrangement_scope(state, payload.arrangement.nation)
     if isinstance(payload, ev.BudgetSet):  # BGT: sealed to the splitting office's seat
         return service_budget.scope(state, payload.budget.nation)
+    if isinstance(payload, ev.RaisingSet):  # RAI: the seats of its chain
+        return service_raising.scope(state, payload.raising)
     if isinstance(payload, ev.DocumentIssued):
         return payload.document.scope
     if isinstance(payload, ev.RelationshipSet):
@@ -691,6 +694,7 @@ def _walk(em: Emitter, events: Sequence[Event], before: date, until: date) -> li
         add(posts.walk(state, day))  # PPP: a vacant post to its successor, before any step
         add(political_round.walk(state, day))  # QDY: the day's round closed, its acts resolved
         add(service_budget.walk(state, day))  # BGT: requests opened, the month split
+        add(service_raising.walk(state, day))  # RAI: a silent answer's default, pieces stand
         add(offers.batch(state, day))  # PRC: the wake's offers, settled before a vote
         for incident in defiance.due(state, day):  # DFY: the sealed choice, else the card
             found = state.incidents[incident]

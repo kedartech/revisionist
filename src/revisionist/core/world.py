@@ -86,6 +86,7 @@ from revisionist.core.realism.quantity import ResolverKey
 from revisionist.core.realism.question import MAX_MEMBERS, MAX_NOTICE_DAYS, QuestionWay
 from revisionist.core.realism.remits import Acts, Channel
 from revisionist.core.realism.service_budget import MAX_SERVICES, Finite, Share
+from revisionist.core.realism.service_raising import Bound, Default
 from revisionist.core.realism.territory import Coords, Sha256, TerrainKind
 from revisionist.core.realism.weather import Closure, Month, Shift, Slow
 from revisionist.core.settings import Settings
@@ -706,6 +707,9 @@ class PieceKindDecl(Model):
     lead_days: int | None = Field(default=None, ge=1)
     raised_at: BaseDomain | None = None
     """The domain of base a place needs to raise one."""
+    eligible_services: tuple[Key, ...] = Field(default=(), max_length=MAX_SERVICES)
+    """With ``service_raising`` on, the budget services that may raise one, apart from
+    its domain (RAI)."""
 
 
 class IntelSourceDecl(Model):
@@ -1295,6 +1299,18 @@ class BudgetDecl(Model):
     services: tuple[ServiceDecl, ...] = Field(min_length=1, max_length=MAX_SERVICES)
 
 
+class RaisingPlanDecl(Model):
+    """A nation's raising plan (RAI), with ``service_raising`` on: the line of a small kind
+    (within it on all three counts) and of the largest (at or past it on any), the days a
+    request upward waits for its answer, and what a silent answer comes to."""
+
+    nation: Key
+    small: Bound
+    largest: Bound
+    reply_days: int = Field(ge=1, le=60)
+    default: Default
+
+
 class ArrangementDecl(Model):
     """A nation's arrangement (ARG), with ``arrangements`` on: which of its offices
     consent to a change and how they decide, which delegate, censor and hold a
@@ -1427,6 +1443,9 @@ class WorldFile(Model):
     budgets: SkipJsonSchema[tuple[BudgetDecl, ...]] = ()
     """With ``service_budgets`` on, each nation's monthly budget. Realism only. Written by
     hand: not offered to a model."""
+    raisings: SkipJsonSchema[tuple[RaisingPlanDecl, ...]] = ()
+    """With ``service_raising`` on, each budgeted nation's raising plan. Realism only.
+    Written by hand: not offered to a model."""
     wars: SkipJsonSchema[tuple[WarDecl, ...]] = ()
     """Wars in force on the start date. Realism only. Written by hand: not offered to a model."""
     rules: SkipJsonSchema[tuple[Rule, ...]] = ()

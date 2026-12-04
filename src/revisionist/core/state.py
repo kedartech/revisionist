@@ -81,6 +81,8 @@ from revisionist.core.realism.program import Program
 from revisionist.core.realism.quantity import Quantity
 from revisionist.core.realism.question import Question, QuestionChoice
 from revisionist.core.realism.remits import Remit
+from revisionist.core.realism.service_raising import Plan as RaisingPlan
+from revisionist.core.realism.service_raising import Raising
 from revisionist.core.realism.stance import Standing
 from revisionist.core.realism.territory import WorldMap
 from revisionist.core.realism.war import NewsEvent, Outlet, War, WarEnd
@@ -500,6 +502,13 @@ class State(_World):
     )
     """With ``political_actions`` on, each filed political act by its seat and key
     (``political_act_filed``, GRM). Engine only: sealed to the seat that filed it."""
+    raising_plans: dict[EntityId, RaisingPlan] = Field(
+        default_factory=dict, exclude_if=lambda v: not v
+    )
+    """With ``service_raising`` on, each nation's raising plan (``cards_declared``, RAI)."""
+    service_raisings: dict[str, Raising] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    """With ``service_raising`` on, each raising by a service by its id (``raising_set``,
+    RAI). Engine only: told to the seats of its chain."""
     political_round: date | None = Field(default=None, exclude_if=lambda v: v is None)
     """With ``political_rounds`` on, the last round closed (``political_round_closed``,
     QDY): no act is filed for it or any round before it. None until the first day walked."""

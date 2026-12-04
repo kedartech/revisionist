@@ -195,6 +195,19 @@
             "default": null,
             "title": "Effect"
           },
+          "kind": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Kind"
+          },
           "person": {
             "anyOf": [
               {
@@ -206,6 +219,45 @@
             ],
             "default": null,
             "title": "Person"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Place"
+          },
+          "raising": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Raising"
+          },
+          "service": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Service"
           },
           "shares": {
             "additionalProperties": {
@@ -3127,6 +3179,34 @@
         "title": "BodyField",
         "type": "object"
       },
+      "Bound": {
+        "additionalProperties": false,
+        "description": "A size's line: cost in output and manpower, and lead days.",
+        "properties": {
+          "lead_days": {
+            "minimum": 1,
+            "title": "Lead Days",
+            "type": "integer"
+          },
+          "manpower": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Manpower",
+            "type": "number"
+          },
+          "output": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Output",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lead_days"
+        ],
+        "title": "Bound",
+        "type": "object"
+      },
       "BriefingDelivered": {
         "additionalProperties": false,
         "properties": {
@@ -3628,6 +3708,14 @@
               "$ref": "#/$defs/revisionist__core__realism__question__Question"
             },
             "title": "Questions",
+            "type": "array"
+          },
+          "raisings": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Plan"
+            },
+            "title": "Raisings",
             "type": "array"
           },
           "remits": {
@@ -5577,6 +5665,15 @@
           "withdraw"
         ],
         "title": "Decision",
+        "type": "string"
+      },
+      "Default": {
+        "description": "What a silent answerer's request comes to on its due day.",
+        "enum": [
+          "approve",
+          "refuse"
+        ],
+        "title": "Default",
         "type": "string"
       },
       "Defied": {
@@ -9660,6 +9757,15 @@
         "title": "Lethality",
         "type": "string"
       },
+      "Level": {
+        "enum": [
+          "government",
+          "chief",
+          "lower"
+        ],
+        "title": "Level",
+        "type": "string"
+      },
       "Lever": {
         "additionalProperties": false,
         "description": "Something the person can set moving. Names a pipeline and a resolver, never a verb.",
@@ -12170,6 +12276,15 @@
           "domain": {
             "$ref": "#/$defs/revisionist__core__realism__kinds__Domain"
           },
+          "eligible_services": {
+            "default": [],
+            "items": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "title": "Eligible Services",
+            "type": "array"
+          },
           "fuel_per_step": {
             "default": 0,
             "minimum": 0,
@@ -12396,6 +12511,40 @@
           "moves"
         ],
         "title": "Place",
+        "type": "object"
+      },
+      "Plan": {
+        "additionalProperties": false,
+        "description": "A nation's raising plan: its sizes, the days a request waits for its answer, and\nwhat a silent answer comes to. World-authored.",
+        "properties": {
+          "default": {
+            "$ref": "#/$defs/Default"
+          },
+          "largest": {
+            "$ref": "#/$defs/Bound"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "reply_days": {
+            "maximum": 60,
+            "minimum": 1,
+            "title": "Reply Days",
+            "type": "integer"
+          },
+          "small": {
+            "$ref": "#/$defs/Bound"
+          }
+        },
+        "required": [
+          "nation",
+          "small",
+          "largest",
+          "reply_days",
+          "default"
+        ],
+        "title": "Plan",
         "type": "object"
       },
       "Plausibility": {
@@ -13513,6 +13662,160 @@
         ],
         "title": "QuestionWay",
         "type": "string"
+      },
+      "Raising": {
+        "additionalProperties": false,
+        "description": "One raising as it stands. ``office`` and ``purse`` say what paid for it: the\nallotment of ``office``, or with ``office`` None the service's envelope. ``post`` or\n``person`` says who commands the piece: the holder of ``post`` on the day it stands,\nelse ``person``.",
+        "properties": {
+          "commander": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Commander"
+          },
+          "due": {
+            "format": "date",
+            "title": "Due",
+            "type": "string"
+          },
+          "filed": {
+            "format": "date",
+            "title": "Filed",
+            "type": "string"
+          },
+          "kind": {
+            "maxLength": 60,
+            "title": "Kind",
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/$defs/Level"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "office": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Office"
+          },
+          "person": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Person"
+          },
+          "piece_id": {
+            "title": "Piece Id",
+            "type": "string"
+          },
+          "place": {
+            "title": "Place",
+            "type": "string"
+          },
+          "post": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Post"
+          },
+          "purse": {
+            "$ref": "#/$defs/Purse",
+            "default": {
+              "manpower": 0.0,
+              "output": 0.0
+            }
+          },
+          "raiser": {
+            "title": "Raiser",
+            "type": "string"
+          },
+          "raiser_post": {
+            "title": "Raiser Post",
+            "type": "string"
+          },
+          "raising_id": {
+            "maxLength": 60,
+            "title": "Raising Id",
+            "type": "string"
+          },
+          "service": {
+            "maxLength": 60,
+            "title": "Service",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/$defs/Status"
+          }
+        },
+        "required": [
+          "raising_id",
+          "nation",
+          "service",
+          "kind",
+          "place",
+          "raiser",
+          "raiser_post",
+          "level",
+          "status",
+          "filed",
+          "due",
+          "piece_id"
+        ],
+        "title": "Raising",
+        "type": "object"
+      },
+      "RaisingSet": {
+        "additionalProperties": false,
+        "description": "A raising by a service as it now stands (RAI): filed, asked upward, answered, paid\nfor, refused, called off or done. Told to the seats of its chain. Never fed.",
+        "properties": {
+          "kind": {
+            "const": "raising_set",
+            "default": "raising_set",
+            "title": "Kind",
+            "type": "string"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          },
+          "raising": {
+            "$ref": "#/$defs/Raising"
+          }
+        },
+        "required": [
+          "raising",
+          "on"
+        ],
+        "title": "RaisingSet",
+        "type": "object"
       },
       "Reach": {
         "additionalProperties": false,
@@ -16307,6 +16610,17 @@
         "title": "StatementIssued",
         "type": "object"
       },
+      "Status": {
+        "enum": [
+          "asked",
+          "under_way",
+          "done",
+          "refused",
+          "cancelled"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
       "Step": {
         "additionalProperties": false,
         "properties": {
@@ -18473,6 +18787,7 @@
             "quantity_set": "#/$defs/QuantitySet",
             "question_choice_cast": "#/$defs/QuestionChoiceCast",
             "question_set": "#/$defs/QuestionSet",
+            "raising_set": "#/$defs/RaisingSet",
             "relationship_set": "#/$defs/RelationshipSet",
             "report_made": "#/$defs/ReportMade",
             "request_answered": "#/$defs/RequestAnswered",
@@ -18756,6 +19071,9 @@
           },
           {
             "$ref": "#/$defs/BudgetSet"
+          },
+          {
+            "$ref": "#/$defs/RaisingSet"
           },
           {
             "$ref": "#/$defs/MeasureEnacted"
@@ -19184,6 +19502,19 @@
             "default": null,
             "title": "Effect"
           },
+          "kind": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Kind"
+          },
           "person": {
             "anyOf": [
               {
@@ -19195,6 +19526,45 @@
             ],
             "default": null,
             "title": "Person"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Place"
+          },
+          "raising": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Raising"
+          },
+          "service": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Service"
           },
           "shares": {
             "additionalProperties": {
@@ -21428,6 +21798,34 @@
         "title": "BodyField",
         "type": "object"
       },
+      "Bound": {
+        "additionalProperties": false,
+        "description": "A size's line: cost in output and manpower, and lead days.",
+        "properties": {
+          "lead_days": {
+            "minimum": 1,
+            "title": "Lead Days",
+            "type": "integer"
+          },
+          "manpower": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Manpower",
+            "type": "number"
+          },
+          "output": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Output",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lead_days"
+        ],
+        "title": "Bound",
+        "type": "object"
+      },
       "Budget": {
         "additionalProperties": false,
         "description": "A nation's budget: the services and the month's split as they stand.",
@@ -22756,6 +23154,15 @@
           "withdraw"
         ],
         "title": "Decision",
+        "type": "string"
+      },
+      "Default": {
+        "description": "What a silent answerer's request comes to on its due day.",
+        "enum": [
+          "approve",
+          "refuse"
+        ],
+        "title": "Default",
         "type": "string"
       },
       "Defied": {
@@ -25432,6 +25839,15 @@
         "title": "Lethality",
         "type": "string"
       },
+      "Level": {
+        "enum": [
+          "government",
+          "chief",
+          "lower"
+        ],
+        "title": "Level",
+        "type": "string"
+      },
       "Lever": {
         "additionalProperties": false,
         "description": "Something the person can set moving. Names a pipeline and a resolver, never a verb.",
@@ -26924,6 +27340,15 @@
           "domain": {
             "$ref": "#/$defs/revisionist__core__realism__kinds__Domain"
           },
+          "eligible_services": {
+            "default": [],
+            "items": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "title": "Eligible Services",
+            "type": "array"
+          },
           "fuel_per_step": {
             "default": 0,
             "minimum": 0,
@@ -27103,6 +27528,40 @@
           "moves"
         ],
         "title": "Place",
+        "type": "object"
+      },
+      "Plan": {
+        "additionalProperties": false,
+        "description": "A nation's raising plan: its sizes, the days a request waits for its answer, and\nwhat a silent answer comes to. World-authored.",
+        "properties": {
+          "default": {
+            "$ref": "#/$defs/Default"
+          },
+          "largest": {
+            "$ref": "#/$defs/Bound"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "reply_days": {
+            "maximum": 60,
+            "minimum": 1,
+            "title": "Reply Days",
+            "type": "integer"
+          },
+          "small": {
+            "$ref": "#/$defs/Bound"
+          }
+        },
+        "required": [
+          "nation",
+          "small",
+          "largest",
+          "reply_days",
+          "default"
+        ],
+        "title": "Plan",
         "type": "object"
       },
       "Plausibility": {
@@ -27990,6 +28449,134 @@
         ],
         "title": "QuestionWay",
         "type": "string"
+      },
+      "Raising": {
+        "additionalProperties": false,
+        "description": "One raising as it stands. ``office`` and ``purse`` say what paid for it: the\nallotment of ``office``, or with ``office`` None the service's envelope. ``post`` or\n``person`` says who commands the piece: the holder of ``post`` on the day it stands,\nelse ``person``.",
+        "properties": {
+          "commander": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Commander"
+          },
+          "due": {
+            "format": "date",
+            "title": "Due",
+            "type": "string"
+          },
+          "filed": {
+            "format": "date",
+            "title": "Filed",
+            "type": "string"
+          },
+          "kind": {
+            "maxLength": 60,
+            "title": "Kind",
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/$defs/Level"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "office": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Office"
+          },
+          "person": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Person"
+          },
+          "piece_id": {
+            "title": "Piece Id",
+            "type": "string"
+          },
+          "place": {
+            "title": "Place",
+            "type": "string"
+          },
+          "post": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Post"
+          },
+          "purse": {
+            "$ref": "#/$defs/Purse",
+            "default": {
+              "manpower": 0.0,
+              "output": 0.0
+            }
+          },
+          "raiser": {
+            "title": "Raiser",
+            "type": "string"
+          },
+          "raiser_post": {
+            "title": "Raiser Post",
+            "type": "string"
+          },
+          "raising_id": {
+            "maxLength": 60,
+            "title": "Raising Id",
+            "type": "string"
+          },
+          "service": {
+            "maxLength": 60,
+            "title": "Service",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/$defs/Status"
+          }
+        },
+        "required": [
+          "raising_id",
+          "nation",
+          "service",
+          "kind",
+          "place",
+          "raiser",
+          "raiser_post",
+          "level",
+          "status",
+          "filed",
+          "due",
+          "piece_id"
+        ],
+        "title": "Raising",
+        "type": "object"
       },
       "Reach": {
         "additionalProperties": false,
@@ -30175,6 +30762,17 @@
         "title": "Standing",
         "type": "object"
       },
+      "Status": {
+        "enum": [
+          "asked",
+          "under_way",
+          "done",
+          "refused",
+          "cancelled"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
       "Step": {
         "additionalProperties": false,
         "properties": {
@@ -32174,6 +32772,13 @@
         "title": "Questions",
         "type": "object"
       },
+      "raising_plans": {
+        "additionalProperties": {
+          "$ref": "#/$defs/Plan"
+        },
+        "title": "Raising Plans",
+        "type": "object"
+      },
       "relationships": {
         "additionalProperties": {
           "$ref": "#/$defs/Relationship"
@@ -32246,6 +32851,13 @@
           "$ref": "#/$defs/Seat"
         },
         "title": "Seats",
+        "type": "object"
+      },
+      "service_raisings": {
+        "additionalProperties": {
+          "$ref": "#/$defs/Raising"
+        },
+        "title": "Service Raisings",
         "type": "object"
       },
       "settings": {
@@ -38471,6 +39083,15 @@
           },
           "domain": {
             "$ref": "#/$defs/revisionist__core__realism__kinds__Domain"
+          },
+          "eligible_services": {
+            "default": [],
+            "items": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "title": "Eligible Services",
+            "type": "array"
           },
           "fuel_per_step": {
             "default": 0,

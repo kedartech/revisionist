@@ -589,6 +589,7 @@ def _groups_declared(state: State, p: ev.GroupsDeclared) -> State:
         raise FoldError("groups are declared once")
     found: dict[EntityId, tuple[groups.Group, ...]] = {}
     themes: dict[EntityId, tuple[groups.Theme, ...]] = {}
+    acts: dict[EntityId, tuple[groups.GroupAct, ...]] = {}
     for nation in p.nations:
         _fresh(found, nation.nation, "groups of nation")
         if _need(state.entities, nation.nation, "entity").kind is not EntityKind.POLITY:
@@ -596,6 +597,10 @@ def _groups_declared(state: State, p: ev.GroupsDeclared) -> State:
         found[nation.nation] = nation.groups
         if nation.themes:
             themes[nation.nation] = nation.themes
+        if nation.acts:
+            if Rule.GROUP_ACTIONS not in state.rules:
+                raise FoldError("groups_declared: group acts need the group_actions rule")
+            acts[nation.nation] = nation.acts
     classes: dict[groups.Happening, groups.KindClass] = {}
     for c in p.classes:
         _fresh(classes, c.kind, "class of happening")
@@ -626,6 +631,7 @@ def _groups_declared(state: State, p: ev.GroupsDeclared) -> State:
             "classes": classes,
             "places": p.places,
             "elections": p.elections,
+            "acts": acts,
         }
     )
     return state.model_copy(update={"groups": g})

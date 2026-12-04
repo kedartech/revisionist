@@ -170,6 +170,7 @@ from revisionist.core.world import (
     FeatureDecl,
     FigureDecl,
     GoalDecl,
+    GroupsDecl,
     LeverDecl,
     LinkDecl,
     LockOrderDecl,
@@ -1494,6 +1495,28 @@ def _check_groups(world: WorldFile, problems: list[str]) -> None:
                 for k in t.moves
                 if k not in keys
             ]
+        _check_group_acts(world, decl, keys, problems)
+
+
+def _check_group_acts(
+    world: WorldFile, decl: GroupsDecl, keys: list[str], problems: list[str]
+) -> None:
+    """Each act on a nation's groups (GAC): each verb on a group once, moving only the
+    nation's own groups, taken only by offices of that nation."""
+    offices = {a.key: a.controller for a in world.assets if a.kind is AssetKind.OFFICE}
+    pairs = [(a.group, a.verb) for a in decl.acts]
+    if len(set(pairs)) != len(pairs):
+        problems.append(f"groups {decl.nation}: a verb on a group is declared twice")
+    for a in decl.acts:
+        where = f"groups {decl.nation} {a.verb.value} {a.group}"
+        problems += [
+            f"{where}: {k} is not a group of {decl.nation}" for k in a.moves if k not in keys
+        ]
+        for post in a.posts:
+            if post not in offices:
+                problems.append(f"{where}: {post} is not an office")
+            elif _polity_key(world, offices[post]) != decl.nation:
+                problems.append(f"{where}: {post} is not its office")
 
 
 def _check_happenings(world: WorldFile, problems: list[str]) -> None:
@@ -1625,6 +1648,11 @@ def _groups(world: WorldFile, ids: Mapping[str, str]) -> ev.GroupsDeclared:
                 nation=EntityId(ids[d.nation]),
                 groups=tuple(bound(g) for g in d.groups),
                 themes=d.themes,
+                acts=tuple(
+                    a.model_copy(update={"posts": tuple(ids[k] for k in a.posts)}) for a in d.acts
+                )
+                if Rule.GROUP_ACTIONS in world.rules
+                else (),
             )
             for d in world.groups
         ),

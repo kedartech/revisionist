@@ -77,7 +77,7 @@ from pydantic import Field, model_validator
 
 from revisionist.core._base import Label, Model
 from revisionist.core.ids import AssetId, EntityId, SeatId
-from revisionist.core.realism.effect import GROUP_DAY_CAP, ClauseKind, GroupNudge
+from revisionist.core.realism.effect import GROUP_DAY_CAP, ActVerb, ClauseKind, GroupNudge
 from revisionist.core.realism.offers import Price
 
 if TYPE_CHECKING:
@@ -241,6 +241,12 @@ class Cause(StrEnum):
     """A weighted place abandoned with no battle opened there (PLW)."""
     PLACE_RETAKEN = "place_retaken"
     """A weighted place taken back (PLW)."""
+    APPEALED = "appealed"
+    """An office's appeal to a group, by the world's table (GAC)."""
+    CONCEDED = "conceded"
+    """An office's concession to a group, by the world's table (GAC)."""
+    SUPPRESSED = "suppressed"
+    """An office's suppression of a group, by the world's table (GAC)."""
 
 
 class BlocVote(Model):
@@ -315,6 +321,37 @@ class Theme(Model):
         return self
 
 
+GROUP_VERBS = frozenset({ActVerb.APPEAL, ActVerb.CONCEDE, ActVerb.SUPPRESS})
+"""The verbs an office may take on a domestic group (GAC)."""
+
+
+class GroupAct(Model):
+    """What one verb on one group does, by the world's table (GAC): the offices that may
+    take it, and the points it moves each of the nation's groups by, signed. The group
+    acted on is among them; the others are what the act costs. Each move is bounded by
+    ``GROUP_DAY_CAP`` and support stays within 0 to 100."""
+
+    group: Label
+    verb: ActVerb
+    posts: tuple[Label, ...] = Field(min_length=1)
+    """The offices that may take it: world keys in a world file, asset ids in a game."""
+    moves: dict[Label, Annotated[int, Field(ge=-GROUP_DAY_CAP, le=GROUP_DAY_CAP)]] = Field(
+        min_length=1
+    )
+
+    @model_validator(mode="after")
+    def _shape(self) -> "GroupAct":
+        if self.verb not in GROUP_VERBS:
+            raise ValueError("a group act is an appeal, a concession or a suppression")
+        if self.group not in self.moves:
+            raise ValueError("a group act moves the group it acts on")
+        if 0 in self.moves.values():
+            raise ValueError("a group act moves each group it lists")
+        if len(set(self.posts)) != len(self.posts):
+            raise ValueError("a group act names each office once")
+        return self
+
+
 class Place(Model):
     """A place with political weight (PLW): a territory, the nation it matters to, and the
     points each of that nation's groups moves when it is lost in a fight, signed."""
@@ -336,8 +373,10 @@ class NationGroups(Model):
     nation: EntityId
     groups: tuple[Group, ...] = Field(min_length=1)
     themes: tuple[Theme, ...] = ()
+    acts: tuple[GroupAct, ...] = ()
+    """With ``group_actions`` on, what each verb on each of its groups does (GAC)."""
 
-    late_fields: ClassVar[frozenset[str]] = frozenset({"themes"})
+    late_fields: ClassVar[frozenset[str]] = frozenset({"themes", "acts"})
 
     @model_validator(mode="after")
     def _keys(self) -> "NationGroups":
@@ -349,6 +388,11 @@ class NationGroups(Model):
             raise ValueError("a nation's theme keys are distinct")
         if any(k not in keys for t in self.themes for k in t.moves):
             raise ValueError("a theme moves only the nation's own groups")
+        if any(k not in keys for a in self.acts for k in a.moves):
+            raise ValueError("a group act moves only the nation's own groups")
+        pairs = [(a.group, a.verb) for a in self.acts]
+        if len(set(pairs)) != len(pairs):
+            raise ValueError("each verb on a group is declared once")
         return self
 
 
@@ -431,9 +475,12 @@ class Groups(Model):
     elections: tuple[Election, ...] = ()
     """With ``elections`` on, the elections the world lists, in the world file's order
     (``groups_declared``). Engine only."""
+    acts: dict[EntityId, tuple[GroupAct, ...]] = Field(default_factory=dict)
+    """With ``group_actions`` on, each nation's table of acts on its groups, in the world
+    file's order (``groups_declared``). Engine only: read through ``group_action``."""
 
     late_fields: ClassVar[frozenset[str]] = frozenset(
-        {"themes", "classes", "held", "places", "left", "elections"}
+        {"themes", "classes", "held", "places", "left", "elections", "acts"}
     )
 
 
@@ -1095,6 +1142,7 @@ __all__ = [
     "DRIFT_POINTS",
     "FELT_DAYS",
     "GROUP_DAY_CAP",
+    "GROUP_VERBS",
     "GROUP_WEEK_CAP",
     "LOSSES_DAY_CAP",
     "LOSSES_FELT",
@@ -1109,6 +1157,7 @@ __all__ = [
     "Class",
     "Feeds",
     "Group",
+    "GroupAct",
     "Groups",
     "GroupsError",
     "Happening",

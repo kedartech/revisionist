@@ -32,6 +32,7 @@ from revisionist.core.ids import (
     QuantityId,
     SeatId,
 )
+from revisionist.core.realism.service_budget import Purse, Share
 
 DISPOSITION_CAP = 2
 """The most one order may move a disposition, either way (spec §8.3)."""
@@ -780,7 +781,11 @@ class ActParams(Model):
     """``ask``, ``offer``, ``press``, ``threaten``: the cost the seat declares it will bear."""
     day: date | None = None
     """``schedule``: the day the question is to be decided."""
-    late_fields: ClassVar[frozenset[str]] = frozenset({"day"})
+    ask: Purse | None = None
+    """``allocate`` on a nation's budget by a service's office: its request (BGT)."""
+    shares: dict[Label, Share] = Field(default_factory=dict)
+    """``allocate`` on a nation's budget by its splitting office: the month's split (BGT)."""
+    late_fields: ClassVar[frozenset[str]] = frozenset({"day", "ask", "shares"})
 
 
 class ActRequest(Model):

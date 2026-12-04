@@ -176,6 +176,8 @@ NEVER: frozenset[str] = frozenset(
         "question_choice_cast",
         # An arrangement's changes go to its nation's seats with its questions (ARG).
         "arrangement_set",
+        # A nation's budget is sealed to its splitting office's seat (BGT).
+        "budget_set",
         # A holder's choice at a step on another seat's order is theirs until the
         # step's held due day takes it (SHS).
         "step_chosen",

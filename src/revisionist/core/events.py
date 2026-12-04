@@ -23,7 +23,7 @@ OrderAsked, AskAnswered, OrderDefied, IncidentOpened, IncidentAnswered, Incident
 MatterChosen, AimPatternsDeclared, OwnAimSet, OfferMade, OfferSettled, LossesHeld, PostChanged,
 OfficeQuestionOpened, OfficeChoiceFiled, OfficeQuestionDecided, SeatsRedrawn,
 WarEnded, PoliticalRoundClosed, QuestionSet,
-QuestionChoiceCast, ArrangementSet``, and
+QuestionChoiceCast, ArrangementSet, BudgetSet``, and
 under engine v2 ``OrderRouted, OrderExecuted,
 EffectsEstimated, EffectsApplied, InfluenceDecided, MandateIssued, MandateSettled, WakeOpened,
 WakeCommitted, WakeClosed, PlayStyleSet, SeatHandover, RequestAnswered, StepChosen``.
@@ -134,6 +134,7 @@ from revisionist.core.realism.program import Program
 from revisionist.core.realism.quantity import Quantity
 from revisionist.core.realism.question import Question, QuestionChoice
 from revisionist.core.realism.remits import Remit
+from revisionist.core.realism.service_budget import Budget
 from revisionist.core.realism.stance import Standing
 from revisionist.core.realism.territory import StepCause, WorldMap
 from revisionist.core.realism.trade import TradeLine
@@ -617,9 +618,20 @@ class CardsDeclared(Model):
     """With ``political_rounds`` on, each nation's questions (QDY)."""
     arrangements: tuple[Arrangement, ...] = ()
     """With ``arrangements`` on, each nation's arrangement and the changes it may take (ARG)."""
+    budgets: tuple[Budget, ...] = ()
+    """With ``service_budgets`` on, each nation's budget, before any month (BGT)."""
 
     late_fields: ClassVar[frozenset[str]] = frozenset(
-        {"templates", "outlets", "topics", "remits", "programs", "questions", "arrangements"}
+        {
+            "templates",
+            "outlets",
+            "topics",
+            "remits",
+            "programs",
+            "questions",
+            "arrangements",
+            "budgets",
+        }
     )
 
 
@@ -879,6 +891,16 @@ class PoliticalRoundClosed(Model):
     from what its acts do."""
 
     kind: Literal["political_round_closed"] = "political_round_closed"
+    on: date
+
+
+class BudgetSet(Model):
+    """A nation's budget as it now stands (BGT): a service's request filed, the requests
+    opened on the request round, or the month's split set or taken on the split round.
+    Sealed to the seat holding the splitting office. Never fed."""
+
+    kind: Literal["budget_set"] = "budget_set"
+    budget: Budget
     on: date
 
 
@@ -1808,6 +1830,7 @@ Payload = Annotated[
     | QuestionSet
     | QuestionChoiceCast
     | ArrangementSet
+    | BudgetSet
     | MeasureEnacted
     | MatterChosen
     | OfferMade
@@ -1939,6 +1962,7 @@ MUTATING_KINDS: frozenset[str] = frozenset(
         "question_set",
         "question_choice_cast",
         "arrangement_set",
+        "budget_set",
         "measure_enacted",
         "matter_chosen",
         "offer_made",

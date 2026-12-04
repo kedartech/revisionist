@@ -69,6 +69,7 @@ from revisionist.core.realism import (
     office,
     political_round,
     posts,
+    service_budget,
     trade,
 )
 from revisionist.core.realism.agenda import MANDATE_CAP, MandateStatus, PlayStyle, opening_id
@@ -112,6 +113,7 @@ from revisionist.core.realism.pipeline import (
 from revisionist.core.realism.program import MeasureStatus, Program
 from revisionist.core.realism.question import Question, QuestionStatus
 from revisionist.core.realism.remits import Remit
+from revisionist.core.realism.service_budget import Budget, Service
 from revisionist.core.realism.territory import holder as territory_holder
 from revisionist.core.realism.war import WarEnd, at_war, polity_of
 from revisionist.core.state import (
@@ -806,6 +808,57 @@ def _remit(state: State, remits: Mapping[AssetId, Remit], remit: Remit) -> None:
     for g in remit.grants:
         if _need(state.entities, g.to, "entity").kind is not EntityKind.PERSON:
             raise FoldError(f"remit {remit.post}: grant {g.key} is not to a person")
+
+
+def _budget_shape(b: Budget) -> Budget:
+    """What a world declares of a budget; the rest the months move."""
+    return Budget(
+        nation=b.nation,
+        splitter=b.splitter,
+        request_day=b.request_day,
+        split_day=b.split_day,
+        services=tuple(
+            Service(key=s.key, office=s.office, members=s.members, share=s.share, floors=s.floors)
+            for s in b.services
+        ),
+    )
+
+
+def _declared_budget(state: State, budgets: Mapping[EntityId, Budget], b: Budget) -> None:
+    """A budget is declared once per polity, with ``service_budgets`` on, naming only
+    that polity's offices, before any month (BGT)."""
+    if not service_budget.on(state):
+        raise FoldError("a budget needs the service_budgets rule")
+    _fresh(budgets, b.nation, "budget")
+    if _need(state.entities, b.nation, "entity").kind is not EntityKind.POLITY:
+        raise FoldError(f"budget {b.nation}: not a polity")
+    if b != _budget_shape(b):
+        raise FoldError(f"budget {b.nation}: declared with a month already split")
+    for post in (b.splitter, *(p for s in b.services for p in (s.office, *s.members))):
+        _office(state, post, f"budget {b.nation}")
+        if polity_of(state, state.assets[post].controller) != b.nation:
+            raise FoldError(f"budget {b.nation}: {post} is not its office")
+
+
+def _budget_set(state: State, p: ev.BudgetSet) -> State:
+    """A nation's budget moved (BGT): its declared shape kept, every allotment within its
+    service's envelope."""
+    if not service_budget.on(state):
+        raise FoldError("budget_set needs the service_budgets rule")
+    was = state.economy.budgets.get(p.budget.nation)
+    if was is None:
+        raise FoldError(f"budget_set: {p.budget.nation} declared no budget")
+    if _budget_shape(was) != _budget_shape(p.budget):
+        raise FoldError(f"budget {was.nation}: not as declared")
+    for s in p.budget.services:
+        if not s.envelope.covers(service_budget.total(s.allotted.values())):
+            raise FoldError(f"budget {was.nation}: {s.key} allots more than its envelope")
+        if not set(s.allotted) <= s.members:
+            raise FoldError(f"budget {was.nation}: {s.key} allots to an office not its own")
+    budgets = _put(state.economy.budgets, was.nation, p.budget)
+    return state.model_copy(
+        update={"economy": state.economy.model_copy(update={"budgets": budgets})}
+    )
 
 
 def _office(state: State, post: AssetId, what: str) -> None:
@@ -1505,6 +1558,7 @@ def _mutate(state: State, event: Event) -> State:
             | ev.QuestionSet()
             | ev.QuestionChoiceCast()
             | ev.ArrangementSet()
+            | ev.BudgetSet()
             | ev.MeasureEnacted()
             | ev.MatterChosen()
             | ev.OfferMade()
@@ -1726,6 +1780,10 @@ def _realism(state: State, p: ev.Payload) -> State:
             for declared_arrangement in p.arrangements:
                 _declared_arrangement(state, arrangements, declared_arrangement)
                 arrangements[declared_arrangement.nation] = declared_arrangement
+            budgets = dict(state.economy.budgets)
+            for declared_budget in p.budgets:
+                _declared_budget(state, budgets, declared_budget)
+                budgets[declared_budget.nation] = declared_budget
             return state.model_copy(
                 update={
                     "cards": cards,
@@ -1738,6 +1796,7 @@ def _realism(state: State, p: ev.Payload) -> State:
                     "programs": programs,
                     "questions": questions,
                     "arrangements": arrangements,
+                    "economy": state.economy.model_copy(update={"budgets": budgets}),
                 }
             )
         case ev.DocumentIssued():
@@ -2017,6 +2076,8 @@ def _realism(state: State, p: ev.Payload) -> State:
             return _question_choice_cast(state, p)
         case ev.ArrangementSet():
             return _arrangement_set(state, p)
+        case ev.BudgetSet():
+            return _budget_set(state, p)
         case ev.MeasureEnacted():
             return _measure_enacted(state, p)
         case ev.MatterChosen():

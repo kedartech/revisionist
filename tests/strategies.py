@@ -93,6 +93,7 @@ from revisionist.core.realism.question import (
     QuestionStatus,
     QuestionWay,
 )
+from revisionist.core.realism.service_budget import Budget, Floor, Purse, Service
 from revisionist.core.realism.trade import TradeLine
 from revisionist.core.realism.war import War, war_id_for
 from revisionist.core.settings import Settings
@@ -1388,6 +1389,52 @@ def _questions(draw: st.DrawFn) -> Question:
     )
 
 
+_purses = st.builds(
+    Purse,
+    output=st.floats(0, 1e6, allow_nan=False, allow_infinity=False),
+    manpower=st.floats(0, 1e6, allow_nan=False, allow_infinity=False),
+)
+
+
+@st.composite
+def _budgets(draw: st.DrawFn) -> Budget:
+    """A nation's budget (BGT) at some point of a month."""
+    request_day = draw(st.integers(2, 21))
+    services = []
+    for key in draw(st.lists(labels, min_size=1, max_size=3, unique=True)):
+        members = draw(st.frozensets(asset_ids, min_size=1, max_size=3))
+        services.append(
+            Service(
+                key=key,
+                office=draw(asset_ids),
+                members=members,
+                share=draw(st.sampled_from([0.0, 0.1, 0.25])),
+                floors=tuple(
+                    Floor(rank=r, floor=draw(_purses)) for r in draw(st.sets(st.integers(0, 5)))
+                ),
+                envelope=draw(_purses),
+                allotted={
+                    m: draw(_purses) for m in draw(st.sets(st.sampled_from(sorted(members))))
+                },
+                request=draw(st.none() | _purses),
+                asked=draw(st.none() | in_world_dates),
+                added=draw(_purses),
+                held=draw(st.booleans()),
+                shortfall=draw(_purses),
+            )
+        )
+    return Budget(
+        nation=draw(entity_ids),
+        splitter=draw(asset_ids),
+        request_day=request_day,
+        split_day=draw(st.integers(request_day + 7, 28)),
+        services=tuple(services),
+        split={s.key: 0.25 for s in services if draw(st.booleans())},
+        split_on=draw(st.none() | in_world_dates),
+        month=draw(st.none() | in_world_dates),
+    )
+
+
 @st.composite
 def _arrangements(draw: st.DrawFn) -> Arrangement:
     """A whole arrangement (ARG), its changes raised and settled or not."""
@@ -1610,6 +1657,7 @@ realism_payloads = st.one_of(
     st.builds(ev.MeasureEnacted, program=labels, measure=labels, on=in_world_dates),
     st.builds(ev.PoliticalRoundClosed, on=in_world_dates),
     st.builds(ev.QuestionSet, question=st.deferred(lambda: _questions())),
+    st.builds(ev.BudgetSet, budget=st.deferred(lambda: _budgets()), on=in_world_dates),
     st.builds(
         ev.ArrangementSet,
         arrangement=st.deferred(lambda: _arrangements()),

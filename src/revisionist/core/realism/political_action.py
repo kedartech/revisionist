@@ -33,7 +33,14 @@ from functools import partial
 from revisionist.core import events as ev
 from revisionist.core.ids import AssetId, EntityId, OrderId, SeatId, derived_id
 from revisionist.core.ontology import EntityKind, EntityStatus
-from revisionist.core.realism import arrangement, office, political_round, posts, remits
+from revisionist.core.realism import (
+    arrangement,
+    office,
+    political_round,
+    posts,
+    remits,
+    service_budget,
+)
 from revisionist.core.realism.agenda import Ask
 from revisionist.core.realism.effect import (
     ActObject,
@@ -328,7 +335,10 @@ def _approach(
 
 def _holding(state: State, seat: SeatId, request: ActRequest, day: date) -> list[ev.Payload] | None:
     """``allocate`` or ``order`` on a holding the seat's person or nation controls, as an
-    ordinary order its authority commands."""
+    ordinary order its authority commands; ``allocate`` on a nation's budget, its
+    service's request or the month's split (BGT)."""
+    if request.verb is V.ALLOCATE and EntityId(request.object_id) in state.economy.budgets:
+        return service_budget.act(state, _holder(state, seat), request, day)
     held = state.assets.get(AssetId(request.object_id))
     me = _holder(state, seat)
     effect = request.params.effect

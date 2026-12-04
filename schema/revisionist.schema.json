@@ -87,6 +87,17 @@
         "additionalProperties": false,
         "description": "What a political act names besides its object; each verb reads only its own.",
         "properties": {
+          "ask": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Purse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "choice": {
             "anyOf": [
               {
@@ -195,6 +206,18 @@
             ],
             "default": null,
             "title": "Person"
+          },
+          "shares": {
+            "additionalProperties": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "propertyNames": {
+              "maxLength": 60
+            },
+            "title": "Shares",
+            "type": "object"
           },
           "words": {
             "default": "",
@@ -3139,6 +3162,114 @@
         "title": "BriefingDelivered",
         "type": "object"
       },
+      "Budget": {
+        "additionalProperties": false,
+        "description": "A nation's budget: the services and the month's split as they stand.",
+        "properties": {
+          "month": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Month"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "request_day": {
+            "maximum": 28,
+            "minimum": 2,
+            "title": "Request Day",
+            "type": "integer"
+          },
+          "services": {
+            "items": {
+              "$ref": "#/$defs/Service"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Services",
+            "type": "array"
+          },
+          "split": {
+            "additionalProperties": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "propertyNames": {
+              "maxLength": 60
+            },
+            "title": "Split",
+            "type": "object"
+          },
+          "split_day": {
+            "maximum": 28,
+            "minimum": 2,
+            "title": "Split Day",
+            "type": "integer"
+          },
+          "split_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split On"
+          },
+          "splitter": {
+            "title": "Splitter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nation",
+          "splitter",
+          "request_day",
+          "split_day",
+          "services"
+        ],
+        "title": "Budget",
+        "type": "object"
+      },
+      "BudgetSet": {
+        "additionalProperties": false,
+        "description": "A nation's budget as it now stands (BGT): a service's request filed, the requests\nopened on the request round, or the month's split set or taken on the split round.\nSealed to the seat holding the splitting office. Never fed.",
+        "properties": {
+          "budget": {
+            "$ref": "#/$defs/Budget"
+          },
+          "kind": {
+            "const": "budget_set",
+            "default": "budget_set",
+            "title": "Kind",
+            "type": "string"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "budget",
+          "on"
+        ],
+        "title": "BudgetSet",
+        "type": "object"
+      },
       "Call": {
         "additionalProperties": false,
         "description": "An attack that calls on a defence clause: war on ``against`` is due by ``due``.",
@@ -3435,6 +3566,14 @@
               "$ref": "#/$defs/Arrangement"
             },
             "title": "Arrangements",
+            "type": "array"
+          },
+          "budgets": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Budget"
+            },
+            "title": "Budgets",
             "type": "array"
           },
           "cards": {
@@ -7396,6 +7535,27 @@
         ],
         "title": "Fidelity",
         "type": "string"
+      },
+      "Floor": {
+        "additionalProperties": false,
+        "description": "What an active seat of ``rank`` is kept at, within its service's envelope.",
+        "properties": {
+          "floor": {
+            "$ref": "#/$defs/Purse"
+          },
+          "rank": {
+            "maximum": 5,
+            "minimum": 0,
+            "title": "Rank",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rank",
+          "floor"
+        ],
+        "title": "Floor",
+        "type": "object"
       },
       "Forecast": {
         "additionalProperties": false,
@@ -13095,6 +13255,26 @@
         "title": "ProposeMeasure",
         "type": "object"
       },
+      "Purse": {
+        "additionalProperties": false,
+        "description": "Output and manpower: what a budget moves.",
+        "properties": {
+          "manpower": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Manpower",
+            "type": "number"
+          },
+          "output": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Output",
+            "type": "number"
+          }
+        },
+        "title": "Purse",
+        "type": "object"
+      },
       "Quantity": {
         "additionalProperties": false,
         "properties": {
@@ -15476,6 +15656,109 @@
           "on"
         ],
         "title": "SeatsRedrawn",
+        "type": "object"
+      },
+      "Service": {
+        "additionalProperties": false,
+        "description": "One service of a nation's budget, as it stands.",
+        "properties": {
+          "added": {
+            "$ref": "#/$defs/Purse",
+            "default": {
+              "manpower": 0.0,
+              "output": 0.0
+            }
+          },
+          "allotted": {
+            "additionalProperties": {
+              "$ref": "#/$defs/Purse"
+            },
+            "title": "Allotted",
+            "type": "object"
+          },
+          "asked": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Asked"
+          },
+          "envelope": {
+            "$ref": "#/$defs/Purse",
+            "default": {
+              "manpower": 0.0,
+              "output": 0.0
+            }
+          },
+          "floors": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Floor"
+            },
+            "title": "Floors",
+            "type": "array"
+          },
+          "held": {
+            "default": false,
+            "title": "Held",
+            "type": "boolean"
+          },
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "members": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Members",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "office": {
+            "title": "Office",
+            "type": "string"
+          },
+          "request": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Purse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "share": {
+            "maximum": 1,
+            "minimum": 0,
+            "title": "Share",
+            "type": "number"
+          },
+          "shortfall": {
+            "$ref": "#/$defs/Purse",
+            "default": {
+              "manpower": 0.0,
+              "output": 0.0
+            }
+          }
+        },
+        "required": [
+          "key",
+          "office",
+          "members",
+          "share"
+        ],
+        "title": "Service",
         "type": "object"
       },
       "SessionZeroClosed": {
@@ -18094,6 +18377,7 @@
             "battle_opened": "#/$defs/BattleOpened",
             "battle_round": "#/$defs/BattleRound",
             "briefing_delivered": "#/$defs/BriefingDelivered",
+            "budget_set": "#/$defs/BudgetSet",
             "campaign_created": "#/$defs/CampaignCreated",
             "capture_counted": "#/$defs/CaptureCounted",
             "card_amended": "#/$defs/CardAmended",
@@ -18471,6 +18755,9 @@
             "$ref": "#/$defs/ArrangementSet"
           },
           {
+            "$ref": "#/$defs/BudgetSet"
+          },
+          {
             "$ref": "#/$defs/MeasureEnacted"
           },
           {
@@ -18789,6 +19076,17 @@
         "additionalProperties": false,
         "description": "What a political act names besides its object; each verb reads only its own.",
         "properties": {
+          "ask": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Purse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "choice": {
             "anyOf": [
               {
@@ -18897,6 +19195,18 @@
             ],
             "default": null,
             "title": "Person"
+          },
+          "shares": {
+            "additionalProperties": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "propertyNames": {
+              "maxLength": 60
+            },
+            "title": "Shares",
+            "type": "object"
           },
           "words": {
             "default": "",
@@ -21118,6 +21428,88 @@
         "title": "BodyField",
         "type": "object"
       },
+      "Budget": {
+        "additionalProperties": false,
+        "description": "A nation's budget: the services and the month's split as they stand.",
+        "properties": {
+          "month": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Month"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "request_day": {
+            "maximum": 28,
+            "minimum": 2,
+            "title": "Request Day",
+            "type": "integer"
+          },
+          "services": {
+            "items": {
+              "$ref": "#/$defs/Service"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Services",
+            "type": "array"
+          },
+          "split": {
+            "additionalProperties": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "propertyNames": {
+              "maxLength": 60
+            },
+            "title": "Split",
+            "type": "object"
+          },
+          "split_day": {
+            "maximum": 28,
+            "minimum": 2,
+            "title": "Split Day",
+            "type": "integer"
+          },
+          "split_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split On"
+          },
+          "splitter": {
+            "title": "Splitter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nation",
+          "splitter",
+          "request_day",
+          "split_day",
+          "services"
+        ],
+        "title": "Budget",
+        "type": "object"
+      },
       "Call": {
         "additionalProperties": false,
         "description": "An attack that calls on a defence clause: war on ``against`` is due by ``due``.",
@@ -22704,6 +23096,13 @@
         "additionalProperties": false,
         "description": "The war economy's truth. A seat sees its own nation's part only.",
         "properties": {
+          "budgets": {
+            "additionalProperties": {
+              "$ref": "#/$defs/Budget"
+            },
+            "title": "Budgets",
+            "type": "object"
+          },
           "lines": {
             "additionalProperties": {
               "$ref": "#/$defs/TradeLine"
@@ -23502,6 +23901,27 @@
         ],
         "title": "Fidelity",
         "type": "string"
+      },
+      "Floor": {
+        "additionalProperties": false,
+        "description": "What an active seat of ``rank`` is kept at, within its service's envelope.",
+        "properties": {
+          "floor": {
+            "$ref": "#/$defs/Purse"
+          },
+          "rank": {
+            "maximum": 5,
+            "minimum": 0,
+            "title": "Rank",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rank",
+          "floor"
+        ],
+        "title": "Floor",
+        "type": "object"
       },
       "Forecast": {
         "additionalProperties": false,
@@ -27372,6 +27792,26 @@
         "title": "ProposeMeasure",
         "type": "object"
       },
+      "Purse": {
+        "additionalProperties": false,
+        "description": "Output and manpower: what a budget moves.",
+        "properties": {
+          "manpower": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Manpower",
+            "type": "number"
+          },
+          "output": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Output",
+            "type": "number"
+          }
+        },
+        "title": "Purse",
+        "type": "object"
+      },
       "Quantity": {
         "additionalProperties": false,
         "properties": {
@@ -29157,6 +29597,109 @@
         ],
         "title": "SeatStatus",
         "type": "string"
+      },
+      "Service": {
+        "additionalProperties": false,
+        "description": "One service of a nation's budget, as it stands.",
+        "properties": {
+          "added": {
+            "$ref": "#/$defs/Purse",
+            "default": {
+              "manpower": 0.0,
+              "output": 0.0
+            }
+          },
+          "allotted": {
+            "additionalProperties": {
+              "$ref": "#/$defs/Purse"
+            },
+            "title": "Allotted",
+            "type": "object"
+          },
+          "asked": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Asked"
+          },
+          "envelope": {
+            "$ref": "#/$defs/Purse",
+            "default": {
+              "manpower": 0.0,
+              "output": 0.0
+            }
+          },
+          "floors": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Floor"
+            },
+            "title": "Floors",
+            "type": "array"
+          },
+          "held": {
+            "default": false,
+            "title": "Held",
+            "type": "boolean"
+          },
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "members": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Members",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "office": {
+            "title": "Office",
+            "type": "string"
+          },
+          "request": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Purse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "share": {
+            "maximum": 1,
+            "minimum": 0,
+            "title": "Share",
+            "type": "number"
+          },
+          "shortfall": {
+            "$ref": "#/$defs/Purse",
+            "default": {
+              "manpower": 0.0,
+              "output": 0.0
+            }
+          }
+        },
+        "required": [
+          "key",
+          "office",
+          "members",
+          "share"
+        ],
+        "title": "Service",
+        "type": "object"
       },
       "SetEngagement": {
         "additionalProperties": false,
@@ -33254,6 +33797,88 @@
         "title": "BodyField",
         "type": "object"
       },
+      "Budget": {
+        "additionalProperties": false,
+        "description": "A nation's budget: the services and the month's split as they stand.",
+        "properties": {
+          "month": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Month"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "request_day": {
+            "maximum": 28,
+            "minimum": 2,
+            "title": "Request Day",
+            "type": "integer"
+          },
+          "services": {
+            "items": {
+              "$ref": "#/$defs/Service"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Services",
+            "type": "array"
+          },
+          "split": {
+            "additionalProperties": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "propertyNames": {
+              "maxLength": 60
+            },
+            "title": "Split",
+            "type": "object"
+          },
+          "split_day": {
+            "maximum": 28,
+            "minimum": 2,
+            "title": "Split Day",
+            "type": "integer"
+          },
+          "split_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split On"
+          },
+          "splitter": {
+            "title": "Splitter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nation",
+          "splitter",
+          "request_day",
+          "split_day",
+          "services"
+        ],
+        "title": "Budget",
+        "type": "object"
+      },
       "Call": {
         "additionalProperties": false,
         "description": "An attack that calls on a defence clause: war on ``against`` is due by ``due``.",
@@ -34783,6 +35408,13 @@
         "additionalProperties": false,
         "description": "The war economy's truth. A seat sees its own nation's part only.",
         "properties": {
+          "budgets": {
+            "additionalProperties": {
+              "$ref": "#/$defs/Budget"
+            },
+            "title": "Budgets",
+            "type": "object"
+          },
           "lines": {
             "additionalProperties": {
               "$ref": "#/$defs/TradeLine"
@@ -35233,6 +35865,27 @@
         ],
         "title": "Fidelity",
         "type": "string"
+      },
+      "Floor": {
+        "additionalProperties": false,
+        "description": "What an active seat of ``rank`` is kept at, within its service's envelope.",
+        "properties": {
+          "floor": {
+            "$ref": "#/$defs/Purse"
+          },
+          "rank": {
+            "maximum": 5,
+            "minimum": 0,
+            "title": "Rank",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rank",
+          "floor"
+        ],
+        "title": "Floor",
+        "type": "object"
       },
       "Forecast": {
         "additionalProperties": false,
@@ -38450,6 +39103,26 @@
         "title": "ProposeMeasure",
         "type": "object"
       },
+      "Purse": {
+        "additionalProperties": false,
+        "description": "Output and manpower: what a budget moves.",
+        "properties": {
+          "manpower": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Manpower",
+            "type": "number"
+          },
+          "output": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Output",
+            "type": "number"
+          }
+        },
+        "title": "Purse",
+        "type": "object"
+      },
       "Quantity": {
         "additionalProperties": false,
         "properties": {
@@ -39440,6 +40113,109 @@
         ],
         "title": "SeatStatus",
         "type": "string"
+      },
+      "Service": {
+        "additionalProperties": false,
+        "description": "One service of a nation's budget, as it stands.",
+        "properties": {
+          "added": {
+            "$ref": "#/$defs/Purse",
+            "default": {
+              "manpower": 0.0,
+              "output": 0.0
+            }
+          },
+          "allotted": {
+            "additionalProperties": {
+              "$ref": "#/$defs/Purse"
+            },
+            "title": "Allotted",
+            "type": "object"
+          },
+          "asked": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Asked"
+          },
+          "envelope": {
+            "$ref": "#/$defs/Purse",
+            "default": {
+              "manpower": 0.0,
+              "output": 0.0
+            }
+          },
+          "floors": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Floor"
+            },
+            "title": "Floors",
+            "type": "array"
+          },
+          "held": {
+            "default": false,
+            "title": "Held",
+            "type": "boolean"
+          },
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "members": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Members",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "office": {
+            "title": "Office",
+            "type": "string"
+          },
+          "request": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Purse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "share": {
+            "maximum": 1,
+            "minimum": 0,
+            "title": "Share",
+            "type": "number"
+          },
+          "shortfall": {
+            "$ref": "#/$defs/Purse",
+            "default": {
+              "manpower": 0.0,
+              "output": 0.0
+            }
+          }
+        },
+        "required": [
+          "key",
+          "office",
+          "members",
+          "share"
+        ],
+        "title": "Service",
+        "type": "object"
       },
       "SetEngagement": {
         "additionalProperties": false,

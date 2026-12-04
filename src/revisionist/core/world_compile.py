@@ -147,12 +147,20 @@ from revisionist.core.realism.quantity import Quantity
 from revisionist.core.realism.question import Question as NationQuestion
 from revisionist.core.realism.question import QuestionStatus, QuestionWay
 from revisionist.core.realism.remits import Grant, Remit
+from revisionist.core.realism.service_budget import (
+    MIN_GAP_DAYS,
+    Budget,
+    Floor,
+    Purse,
+    Service,
+)
 from revisionist.core.realism.trade import TradeLine
 from revisionist.core.realism.war import Outlet, War, war_id_for
 from revisionist.core.state import Ladder, Removal, RemovalWay, Rule, State
 from revisionist.core.visibility import PUBLIC, Scope, Visibility, private_to
 from revisionist.core.world import (
     ArrangementDecl,
+    BudgetDecl,
     CardDecl,
     Cited,
     ClauseDecl,
@@ -604,6 +612,7 @@ def _check_realism(world: WorldFile, sections: Mapping[str, str], problems: list
     _check_programs(world, sections, problems)
     _check_questions(world, sections, problems)
     _check_arrangements(world, sections, problems)
+    _check_budgets(world, problems)
     _check_defiance(world, problems)
     _check_government(world, problems)
     _check_laws(world, problems)
@@ -2286,6 +2295,68 @@ def _check_questions(world: WorldFile, sections: Mapping[str, str], problems: li
             problems.append(f"{where}: due before its notice runs")
 
 
+def _check_budgets(world: WorldFile, problems: list[str]) -> None:
+    """With ``service_budgets`` on (BGT): a budget is a polity's, once, naming only its own
+    offices; its split falls due a wake after the requests; its first split gives out at
+    most the whole; each service and each rank's floor is named once. With it off a
+    budget is refused."""
+    if not world.budgets:
+        return
+    if Rule.SERVICE_BUDGETS not in world.rules:
+        problems.append("rules: budgets need the service_budgets rule")
+    offices = {a.key: a.controller for a in world.assets if a.kind is AssetKind.OFFICE}
+    nations: set[str] = set()
+    for b in world.budgets:
+        where = f"budget {b.nation}"
+        if b.nation in nations:
+            problems.append(f"{where}: named twice")
+        nations.add(b.nation)
+        if _polity_key(world, b.nation) != b.nation:
+            problems.append(f"{where}: {b.nation} is not a polity")
+        if b.split_day - b.request_day < MIN_GAP_DAYS:
+            problems.append(
+                f"{where}: the split falls due {MIN_GAP_DAYS} days or more after the requests"
+            )
+        if round(sum(s.share for s in b.services), 6) > 1:
+            problems.append(f"{where}: the first split gives out more than the whole")
+        keys = [s.key for s in b.services]
+        if len(set(keys)) != len(keys):
+            problems.append(f"{where}: a service is named twice")
+        named = [b.splitter]
+        for s in b.services:
+            ranks = [f.rank for f in s.floors]
+            if len(set(ranks)) != len(ranks):
+                problems.append(f"{where}: {s.key} names a rank's floor twice")
+            named.extend([s.office, *s.members])
+        for post in dict.fromkeys(named):
+            if post not in offices:
+                problems.append(f"{where}: {post} is not an office")
+            elif _polity_key(world, offices[post]) != b.nation:
+                problems.append(f"{where}: {post} is not its office")
+
+
+def _budget(b: BudgetDecl, ids: Mapping[str, str]) -> Budget:
+    return Budget(
+        nation=EntityId(ids[b.nation]),
+        splitter=AssetId(ids[b.splitter]),
+        request_day=b.request_day,
+        split_day=b.split_day,
+        services=tuple(
+            Service(
+                key=s.key,
+                office=AssetId(ids[s.office]),
+                members=frozenset(AssetId(ids[m]) for m in s.members),
+                share=s.share,
+                floors=tuple(
+                    Floor(rank=f.rank, floor=Purse(output=f.output, manpower=f.manpower))
+                    for f in s.floors
+                ),
+            )
+            for s in b.services
+        ),
+    )
+
+
 def _check_arrangements(world: WorldFile, sections: Mapping[str, str], problems: list[str]) -> None:
     """With ``arrangements`` on (ARG): an arrangement is a polity's, once, naming only its
     own offices, one office consenting alone; each change gives or takes, never both to
@@ -3439,6 +3510,7 @@ def _emit_realism(world: WorldFile, ids: Mapping[str, str]) -> list[tuple[ev.Pay
         programs=tuple(_program(p, ids) for p in world.programs),
         questions=tuple(_question(q, ids, world.start_date) for q in world.questions),
         arrangements=tuple(_arrangement(a, ids) for a in world.arrangements),
+        budgets=tuple(_budget(b, ids) for b in world.budgets),
     )
     out.append((declared, PUBLIC))
     for w in world.wars:

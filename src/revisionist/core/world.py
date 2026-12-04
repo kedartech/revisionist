@@ -85,6 +85,7 @@ from revisionist.core.realism.program import MAX_MEASURES
 from revisionist.core.realism.quantity import ResolverKey
 from revisionist.core.realism.question import MAX_MEMBERS, MAX_NOTICE_DAYS, QuestionWay
 from revisionist.core.realism.remits import Acts, Channel
+from revisionist.core.realism.service_budget import MAX_SERVICES, Finite, Share
 from revisionist.core.realism.territory import Coords, Sha256, TerrainKind
 from revisionist.core.realism.weather import Closure, Month, Shift, Slow
 from revisionist.core.settings import Settings
@@ -1261,6 +1262,39 @@ class ChangeDecl(Model):
     default: bool
 
 
+class FloorDecl(Model):
+    """What every active seat of ``rank`` in a service is kept at, of output and manpower
+    (BGT), at the ledger's precision."""
+
+    rank: int = Field(ge=0, le=5)
+    output: Finite = 0
+    manpower: Finite = 0
+
+
+class ServiceDecl(Model):
+    """One service of a nation's budget (BGT): the office that files its request, the
+    offices whose holders are its seats, its share of the first month's split, and its
+    floors by rank. Offices are office asset keys."""
+
+    key: Key
+    office: Key
+    members: tuple[Key, ...] = Field(min_length=1, max_length=MAX_MEMBERS)
+    share: Share
+    floors: tuple[FloorDecl, ...] = Field(default=(), max_length=6)
+
+
+class BudgetDecl(Model):
+    """A nation's monthly budget (BGT), with ``service_budgets`` on: the office that sets
+    the split, the days of the month its services' requests are opened and its split is
+    set, and its services. Fuel is not budgeted."""
+
+    nation: Key
+    splitter: Key
+    request_day: int = Field(ge=2, le=28)
+    split_day: int = Field(ge=2, le=28)
+    services: tuple[ServiceDecl, ...] = Field(min_length=1, max_length=MAX_SERVICES)
+
+
 class ArrangementDecl(Model):
     """A nation's arrangement (ARG), with ``arrangements`` on: which of its offices
     consent to a change and how they decide, which delegate, censor and hold a
@@ -1390,6 +1424,9 @@ class WorldFile(Model):
     arrangements: SkipJsonSchema[tuple[ArrangementDecl, ...]] = ()
     """With ``arrangements`` on, each nation's arrangement. Realism only. Written by hand:
     not offered to a model."""
+    budgets: SkipJsonSchema[tuple[BudgetDecl, ...]] = ()
+    """With ``service_budgets`` on, each nation's monthly budget. Realism only. Written by
+    hand: not offered to a model."""
     wars: SkipJsonSchema[tuple[WarDecl, ...]] = ()
     """Wars in force on the start date. Realism only. Written by hand: not offered to a model."""
     rules: SkipJsonSchema[tuple[Rule, ...]] = ()

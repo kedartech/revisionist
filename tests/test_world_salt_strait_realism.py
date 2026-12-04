@@ -780,6 +780,7 @@ ABSENT_ON_PURPOSE = {
     "questions": "political rounds stay off: no nation has an open question",
     "arrangements": "arrangements stay off: no nation has a standing arrangement to change",
     "budgets": "service budgets stay off: a nation's output and manpower stay national",
+    "groups.acts": "group actions stay off: no office appeals to, concedes to or quells a group",
 }
 """The questions on main that Salt Strait leaves unanswered, each on purpose, by the first
 key of its row in ``worlds/TEMPLATE.md``, with why (SSO rule 4)."""

@@ -431,13 +431,14 @@ def _hidden(state: "State", seat: SeatId, when: Condition | None) -> bool:
     are hidden unless their scope admits the seat, and from a commander held to his post
     (PVW) unless public. A posture is set by the seat's own superiors, whose orders come
     down its chain, so the seat knows it."""  # [proposed]
-    from revisionist.core.project import at_post
+    from revisionist.core.project import held_to
+    from revisionist.core.realism.remits import Channel
     from revisionist.core.visibility import Visibility
 
     if not isinstance(when, LawNotInForce):
         return False
     read = laws.flags(state, when.clause)
-    post = at_post(state, seat)
+    post = held_to(state, seat, Channel.FIGURES)
     return any(
         q.scope is None
         or not q.scope.visible_to(seat)

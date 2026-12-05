@@ -1,6 +1,6 @@
 // The war economy on screen (ECO): the strip's figure per nation; the seat's own sheet under
 // the world's resource names; another nation's figure read from the map; the economy layer's
-// pips, with the numbers on a tap. Fixture resources are grain, iron, levies, pitch, rails,
+// bands (the rest of that layer: fourth-economy-layer.test.js). Fixture resources are grain, iron, levies, pitch, rails,
 // glory: none is called industry or oil.
 // Run: node --test web/test/
 import assert from 'node:assert/strict';
@@ -161,45 +161,25 @@ test('a client given another nation\'s components does not draw them', () => {
 // --- Rule 4: the economy layer -------------------------------------------------------------
 
 const layerMap = () => rv().map;
-const draw = (map, layer) => territoryDrawing(map, SHAPES, { px: DESK, layer });
-const pips = (pic, key) => pic.querySelectorAll('g.rl-eco-pips').find((g) => g.getAttribute('data-area') === key);
+const HEAT = fixture.economy.heat;
+const draw = (map, layer) => territoryDrawing(map, SHAPES, { px: DESK, layer, heat: HEAT });
 
 test('the economy layer is offered after the others, and the board does not open on it', () => {
-  const view = territoryView(layerMap(), SHAPES, { mode: 'map' });
+  const view = territoryView(layerMap(), SHAPES, { mode: 'map', heat: HEAT });
   const layers = view.querySelectorAll('[aria-label="Layer"] button').map(words);
   assert.equal(layers.at(-1), 'Economy');
   assert.equal(view.querySelectorAll('[aria-label="Layer"] button').find((b) => words(b) === 'Economy').getAttribute('aria-pressed'), 'false');
   assert.ok(view.querySelector('svg'));
-  assert.equal(view.querySelectorAll('g.rl-eco-pips').length, 0, 'no pips on the first layer');
+  assert.equal(view.querySelectorAll('g.rl-heat').length, 0, 'no fills on the first layer');
 });
 
-test('the economy layer draws each territory\'s yields as pips, by the world\'s resource, and no number', () => {
+test('the economy layer fills each territory by its band, draws no pips and prints no number on the map', () => {
   const pic = draw(layerMap(), 'economy');
-  const plain = pips(pic, 'norra_plain');
-  assert.ok(plain);
-  const resources = new Set(plain.querySelectorAll('circle.rl-eco-pip').map((c) => c.getAttribute('data-resource')));
-  assert.deepEqual([...resources].sort(), ['grain', 'levies']);
-  assert.equal(pips(pic, 'the_gulf'), undefined, 'a sea zone has none');
-  assert.equal(plain.querySelectorAll('text').length, 0, 'no number is printed on the map');
-  assert.doesNotMatch(words(pic.querySelector('.rl-tm-frame')).replace(/The [A-Z][a-z]+( [A-Z][a-z]+)?/g, ''), /\b\d+\b/);
-});
-
-test('a tap on a territory\'s pips shows its numbers and a second tap takes them away; the name carries them for a screen reader', () => {
-  const pic = draw(layerMap(), 'economy');
-  const plain = pips(pic, 'norra_plain');
-  assert.match(plain.getAttribute('aria-label'), /^The Norra Plain: grain 10, levies 2000$/);
-  fire(plain, 'click');
-  assert.equal(words(plain.querySelector('text')), 'grain 10, levies 2000');
-  fire(plain, 'click');
-  assert.equal(plain.querySelectorAll('text').length, 0);
-  plain.dispatchEvent({ type: 'keydown', key: 'Enter', preventDefault() {}, stopPropagation() {} });
-  assert.equal(plain.querySelectorAll('text').length, 1, 'Enter does the same as a tap');
-});
-
-test('a bigger yield of a resource draws more pips than a smaller one', () => {
-  const pic = draw(layerMap(), 'economy');
-  const count = (key) => pips(pic, key).querySelectorAll('circle.rl-eco-pip').filter((c) => c.getAttribute('data-resource') === 'grain').length;
-  assert.ok(count('norra_plain') > count('sudland_coast'));
+  assert.equal(pic.querySelectorAll('g.rl-eco-pips').length, 0);
+  const plain = pic.querySelectorAll('path.rl-heat-fill').find((p) => p.getAttribute('data-area') === 'norra_plain');
+  assert.equal(plain.getAttribute('data-band'), '3');
+  assert.equal(pic.querySelectorAll('path.rl-heat-fill').find((p) => p.getAttribute('data-area') === 'the_gulf'), undefined, 'a sea zone has none');
+  assert.equal(pic.querySelector('g.rl-heat').querySelectorAll('text').length, 0, 'the fills print no number');
 });
 
 test('c-economy.css uses tokens only, wraps its sheet and is linked from the page', () => {

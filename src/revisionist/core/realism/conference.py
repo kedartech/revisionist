@@ -191,8 +191,13 @@ def topics_of(state: "State", wording: str, clauses: Sequence[AgreementClause]) 
 
 def seen_by(state: "State", seat: SeatId) -> Conferences:
     """What ``seat`` sees: each opened conference its nation is invited to, and each
-    opened public one; of the votes, its own only."""
+    opened public one; of the votes, its own only. With ``office_remits`` on, an invited
+    one only through a remit that reads agreements."""
+    from revisionist.core.realism import remits
+
     own = _nation(state, seat)
+    if not remits.readers(state, (seat,), remits.Channel.AGREEMENTS):
+        own = None
     today = state.in_world_date
     held = {
         k: c

@@ -53,6 +53,7 @@ from revisionist.core.ontology import (
 )
 from revisionist.core.realism.agenda import MandateKind, TriggerKind
 from revisionist.core.realism.answer import Answer, ParamValue
+from revisionist.core.realism.arrangement import MAX_PROPOSALS, Permission
 from revisionist.core.realism.card import Address, Aim, CardPath, ChannelKind, ParamSpec, WarNeed
 from revisionist.core.realism.defiance import Act
 from revisionist.core.realism.detect import Source as IntelSource
@@ -66,8 +67,9 @@ from revisionist.core.realism.effect import (
     EffectKind,
     Engagement,
 )
+from revisionist.core.realism.force_loan import LenderDefault, SuperiorDefault
 from revisionist.core.realism.geography import FeatureKind
-from revisionist.core.realism.groups import Group, KindClass, Theme
+from revisionist.core.realism.groups import Group, GroupAct, KindClass, Theme
 from revisionist.core.realism.kinds import (
     FIGURE,
     MAX_STRENGTH,
@@ -80,7 +82,13 @@ from revisionist.core.realism.kinds import (
     Role,
 )
 from revisionist.core.realism.pipeline import StepAction, StepKind
+from revisionist.core.realism.program import MAX_MEASURES
+from revisionist.core.realism.publication import Silent
 from revisionist.core.realism.quantity import ResolverKey
+from revisionist.core.realism.question import MAX_MEMBERS, MAX_NOTICE_DAYS, QuestionWay
+from revisionist.core.realism.remits import Acts, Channel
+from revisionist.core.realism.service_budget import MAX_SERVICES, Finite, Share
+from revisionist.core.realism.service_raising import Bound, Default
 from revisionist.core.realism.territory import Coords, Sha256, TerrainKind
 from revisionist.core.realism.weather import Closure, Month, Shift, Slow
 from revisionist.core.settings import Settings
@@ -701,6 +709,9 @@ class PieceKindDecl(Model):
     lead_days: int | None = Field(default=None, ge=1)
     raised_at: BaseDomain | None = None
     """The domain of base a place needs to raise one."""
+    eligible_services: tuple[Key, ...] = Field(default=(), max_length=MAX_SERVICES)
+    """With ``service_raising`` on, the budget services that may raise one, apart from
+    its domain (RAI)."""
 
 
 class IntelSourceDecl(Model):
@@ -743,6 +754,10 @@ class GroupsDecl(Model):
     themes: tuple[Theme, ...] = ()
     """The themes the nation's writing may name, each with the points it moves the
     nation's groups by (FWG). Writing that names one moves the groups by this table."""
+    acts: tuple[GroupAct, ...] = ()
+    """With ``group_actions`` on, what an appeal, a concession or a suppression of each
+    group does and which of the nation's offices may take it (GAC). Read with the rule
+    off, they are checked and left out of the game."""
 
 
 class PlaceDecl(Model):
@@ -1191,6 +1206,164 @@ class TopicDecl(Model):
     words: tuple[Label, ...] = ()
 
 
+class GrantDecl(Model):
+    """Part of an office's remit lent to one person to the end of ``until``. ``to`` is
+    a person's key; what it lends must be the remit's own."""
+
+    key: Key
+    to: Key
+    acts: tuple[Acts, ...] = ()
+    channels: tuple[Channel, ...] = ()
+    until: date
+
+
+class MeasureDecl(Model):
+    """One measure of a program (PMG): enacted the first day its condition holds. The
+    condition names keys, like an aim's."""
+
+    key: Key
+    outcome_condition: WinCondition
+
+
+class ProgramDecl(Model):
+    """A nation's program (PMG), with ``political_programs`` on: a summary anyone may read
+    and the measures that carry it out. ``nation`` is a polity's key. It names no
+    person's aim: those stay on the cards."""
+
+    key: Key
+    nation: Key
+    public_summary: str = Field(min_length=1, max_length=280)
+    measures: tuple[MeasureDecl, ...] = Field(min_length=1, max_length=MAX_MEASURES)
+
+
+class QuestionDecl(Model):
+    """A nation's question (QDY), with ``political_rounds`` on: the motion, who manages
+    its agenda, who decides it and how, its notice, its due day, the latest day a hold
+    may move it to, and what a silent member counts as. ``nation``, ``managers`` and
+    ``deciders`` are keys. ``raised`` false leaves it pending until a manager raises it."""
+
+    key: Key
+    nation: Key
+    title: str = Field(min_length=1, max_length=140)
+    text: str = Field(min_length=1, max_length=600)
+    managers: tuple[Key, ...] = Field(min_length=1, max_length=MAX_MEMBERS)
+    deciders: tuple[Key, ...] = Field(min_length=1, max_length=MAX_MEMBERS)
+    way: QuestionWay
+    notice_days: int = Field(ge=1, le=MAX_NOTICE_DAYS)
+    due: date
+    hold_until: date
+    default: bool
+    raised: bool = True
+
+
+class ChangeDecl(Model):
+    """A change that may be put to a nation's arrangement (ARG): one permission given to
+    some of its offices and taken from others, raised as a question to its consent
+    holders. ``give`` and ``take`` are office asset keys; ``key`` is also its question's."""
+
+    key: Key
+    title: str = Field(min_length=1, max_length=140)
+    text: str = Field(min_length=1, max_length=600)
+    permission: Permission
+    give: tuple[Key, ...] = Field(default=(), max_length=MAX_MEMBERS)
+    take: tuple[Key, ...] = Field(default=(), max_length=MAX_MEMBERS)
+    notice_days: int = Field(ge=1, le=MAX_NOTICE_DAYS)
+    hold_days: int = Field(default=0, ge=0, le=MAX_NOTICE_DAYS)
+    default: bool
+
+
+class FloorDecl(Model):
+    """What every active seat of ``rank`` in a service is kept at, of output and manpower
+    (BGT), at the ledger's precision."""
+
+    rank: int = Field(ge=0, le=5)
+    output: Finite = 0
+    manpower: Finite = 0
+
+
+class ServiceDecl(Model):
+    """One service of a nation's budget (BGT): the office that files its request, the
+    offices whose holders are its seats, its share of the first month's split, and its
+    floors by rank. Offices are office asset keys."""
+
+    key: Key
+    office: Key
+    members: tuple[Key, ...] = Field(min_length=1, max_length=MAX_MEMBERS)
+    share: Share
+    floors: tuple[FloorDecl, ...] = Field(default=(), max_length=6)
+
+
+class BudgetDecl(Model):
+    """A nation's monthly budget (BGT), with ``service_budgets`` on: the office that sets
+    the split, the days of the month its services' requests are opened and its split is
+    set, and its services. Fuel is not budgeted."""
+
+    nation: Key
+    splitter: Key
+    request_day: int = Field(ge=2, le=28)
+    split_day: int = Field(ge=2, le=28)
+    services: tuple[ServiceDecl, ...] = Field(min_length=1, max_length=MAX_SERVICES)
+
+
+class RaisingPlanDecl(Model):
+    """A nation's raising plan (RAI), with ``service_raising`` on: the line of a small kind
+    (within it on all three counts) and of the largest (at or past it on any), the days a
+    request upward waits for its answer, and what a silent answer comes to."""
+
+    nation: Key
+    small: Bound
+    largest: Bound
+    reply_days: int = Field(ge=1, le=60)
+    default: Default
+
+
+class LoanTermsDecl(Model):
+    """A nation's loan terms (LON), with ``force_loans`` on: the days each answer waits,
+    the longest loan in days, the regard an appeal costs the borrower with the superior,
+    and what a silent lender and a silent superior come to."""
+
+    nation: Key
+    reply_days: int = Field(ge=1, le=60)
+    longest_days: int = Field(ge=1, le=365)
+    standing_cost: int = Field(ge=1, le=5)
+    lender_default: LenderDefault
+    superior_default: SuperiorDefault
+
+
+class ReviewDecl(Model):
+    """A nation's review of publications (PWH), with ``publication`` on: the days its
+    censors have to choose on a publication, and what their silence comes to."""
+
+    nation: Key
+    review_days: int = Field(ge=1, le=60)
+    silent: Silent
+
+
+class ArrangementDecl(Model):
+    """A nation's arrangement (ARG), with ``arrangements`` on: which of its offices
+    consent to a change and how they decide, which delegate, censor and hold a
+    portfolio, and the changes that may be put. Offices are office asset keys."""
+
+    nation: Key
+    way: QuestionWay
+    consent: tuple[Key, ...] = Field(min_length=1, max_length=MAX_MEMBERS)
+    delegation: tuple[Key, ...] = Field(default=(), max_length=MAX_MEMBERS)
+    censor: tuple[Key, ...] = Field(default=(), max_length=MAX_MEMBERS)
+    portfolio: tuple[Key, ...] = Field(default=(), max_length=MAX_MEMBERS)
+    changes: tuple[ChangeDecl, ...] = Field(default=(), max_length=MAX_PROPOSALS)
+
+
+class RemitDecl(Model):
+    """One office's remit (VSC), with ``office_remits`` on: the nation-wide channels its
+    holder reads and the verbs he may take on each kind of thing. ``post`` is an office
+    asset's key."""
+
+    post: Key
+    channels: tuple[Channel, ...] = ()
+    acts: tuple[Acts, ...] = ()
+    grants: tuple[GrantDecl, ...] = ()
+
+
 class TriggerDecl(Model):
     """A mandate's trigger. ``history`` and ``quantity`` are keys."""
 
@@ -1283,6 +1456,30 @@ class WorldFile(Model):
     """The deck, read from the sidecar file, not from the world file itself."""
     topics: tuple[TopicDecl, ...] = ()
     """What people want and hold to, named once. Realism only."""
+    remits: SkipJsonSchema[tuple[RemitDecl, ...]] = ()
+    """With ``office_remits`` on, each office's remit. Realism only. Written by hand: not
+    offered to a model."""
+    programs: SkipJsonSchema[tuple[ProgramDecl, ...]] = ()
+    """With ``political_programs`` on, each nation's programs. Realism only. Written by
+    hand: not offered to a model."""
+    questions: SkipJsonSchema[tuple[QuestionDecl, ...]] = ()
+    """With ``political_rounds`` on, each nation's questions. Realism only. Written by
+    hand: not offered to a model."""
+    arrangements: SkipJsonSchema[tuple[ArrangementDecl, ...]] = ()
+    """With ``arrangements`` on, each nation's arrangement. Realism only. Written by hand:
+    not offered to a model."""
+    budgets: SkipJsonSchema[tuple[BudgetDecl, ...]] = ()
+    """With ``service_budgets`` on, each nation's monthly budget. Realism only. Written by
+    hand: not offered to a model."""
+    raisings: SkipJsonSchema[tuple[RaisingPlanDecl, ...]] = ()
+    """With ``service_raising`` on, each budgeted nation's raising plan. Realism only.
+    Written by hand: not offered to a model."""
+    loans: SkipJsonSchema[tuple[LoanTermsDecl, ...]] = ()
+    """With ``force_loans`` on, each nation's loan terms (LON). Written by hand: not offered
+    to a model."""
+    reviews: SkipJsonSchema[tuple[ReviewDecl, ...]] = ()
+    """With ``publication`` on, each nation's review of publications. Realism only.
+    Written by hand: not offered to a model."""
     wars: SkipJsonSchema[tuple[WarDecl, ...]] = ()
     """Wars in force on the start date. Realism only. Written by hand: not offered to a model."""
     rules: SkipJsonSchema[tuple[Rule, ...]] = ()

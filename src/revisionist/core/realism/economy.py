@@ -43,6 +43,7 @@ from pydantic import Field
 from revisionist.core._base import Label, Model
 from revisionist.core.ids import EntityId, SeatId
 from revisionist.core.realism.kinds import Role
+from revisionist.core.realism.service_budget import Budget
 from revisionist.core.realism.trade import TradeLine
 
 if TYPE_CHECKING:
@@ -90,7 +91,7 @@ class Restart(Model):
 class Economy(Model):
     """The war economy's truth. A seat sees its own nation's part only."""
 
-    late_fields: ClassVar[frozenset[str]] = frozenset({"pending", "lines"})
+    late_fields: ClassVar[frozenset[str]] = frozenset({"pending", "lines", "budgets"})
 
     pools: dict[EntityId, Pools] = Field(default_factory=dict)
     """Each nation's pools, by ``economy_set``. Absent: nothing paid yet."""
@@ -102,6 +103,8 @@ class Economy(Model):
     the parts and the days they restart, in the order moved. Kept past the date."""
     lines: dict[Label, TradeLine] = Field(default_factory=dict)
     """Each trade line (FUL), by its key, as it stands after its last ``trade_set``."""
+    budgets: dict[EntityId, Budget] = Field(default_factory=dict)
+    """With ``service_budgets`` on, each nation's budget (BGT), by ``budget_set``."""
 
 
 def on(state: "_World") -> bool:
@@ -377,10 +380,11 @@ def moved(
 
 def seen_by(state: "State", seat: SeatId, *, post: bool = False) -> Economy:
     """What ``seat`` sees of the economy: its own nation's pools, the moved yields and
-    pending parts of the territories its nation holds, and the trade lines it is a party
-    to. Nothing for a seat of no nation. With ``post`` (a commander held to his post,
-    PVW): of the pools its nation's fuel stock only, which his forces' steps spend; the
-    war-economy figure stays public."""
+    pending parts of the territories its nation holds, the trade lines it is a party
+    to, and what its office may see of the budgets (BGT). Nothing for a seat of no
+    nation. With ``post`` (a commander held to his post, PVW): of the pools its nation's
+    fuel stock only, which his forces' steps spend; the war-economy figure stays public."""
+    from revisionist.core.realism import service_budget
     from revisionist.core.realism.war import polity_of
 
     me = state.seats.get(seat)
@@ -395,6 +399,7 @@ def seen_by(state: "State", seat: SeatId, *, post: bool = False) -> Economy:
         yields={k: v for k, v in state.economy.yields.items() if holder(state, k) == own},
         pending={k: v for k, v in state.economy.pending.items() if holder(state, k) == own},
         lines={k: v for k, v in state.economy.lines.items() if own in (v.exporter, v.importer)},
+        budgets=service_budget.seen_by(state, seat),
     )
 
 

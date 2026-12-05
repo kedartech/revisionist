@@ -15,3 +15,11 @@ is in the world's dossier sidecar (`worlds/dossiers/<world>.yaml`).
 | `tojo.jpg` | [Hideki Tojo Portrait 1941 (3x4 cropped)(2)](https://commons.wikimedia.org/wiki/File:Hideki_Tojo_Portrait_1941_(3x4_cropped)(2).jpg), photographer unknown, before 1945 | Public domain (PD-Japan-oldphoto, PD-US) |
 | `mussolini.jpg` | [Mussolini mezzobusto](https://commons.wikimedia.org/wiki/File:Mussolini_mezzobusto.jpg), photographer and date not recorded | Public domain (PD-Italy, PD-1996) |
 | `chiang.jpg` | [Chiang Kai-shek（蔣中正） (9to12)](https://commons.wikimedia.org/wiki/File:Chiang_Kai-shek%EF%BC%88%E8%94%A3%E4%B8%AD%E6%AD%A3%EF%BC%89_(9to12).jpg), photographer unknown, about October 1943 | Public domain (PD-China-1996) |
+
+## Portraits owed
+
+No cleared file has arrived for these nine people, so each keeps initials in the client and carries
+no portrait name and no credit in the sidecar. A portrait is added only from a file Ava supplies with
+its Commons page, licence and hash; nothing is fetched while a game begins.
+
+`king`, `tovey`, `doenitz`, `yamamoto`, `iachino`, `timoshenko`, `xue_yue`, `ryti`, `mannerheim`

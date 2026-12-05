@@ -165,6 +165,32 @@ NEVER: frozenset[str] = frozenset(
         # A superior's sealed answer to an incident is his until the due day lands it, and
         # nobody reads whether a person or his card gave it (DFY).
         "incident_choice_filed",
+        # A seat's political act is its own until its round; others may read only what
+        # its effect makes public then (GRM).
+        "political_act_filed",
+        # The round cursor: a seat learns of a round from what its acts do (QDY).
+        "political_round_closed",
+        # A question's changes go to its nation's seats, and a member's choice is his own
+        # until the due round decides it; neither is fed (QDY).
+        "question_set",
+        "question_choice_cast",
+        # An arrangement's changes go to its nation's seats with its questions (ARG).
+        "arrangement_set",
+        # A nation's budget is sealed to its splitting office's seat (BGT).
+        "budget_set",
+        # A raising is told to the seats of its chain (RAI).
+        "raising_set",
+        # A force loan is told to its offices (LON).
+        "loan_set",
+        # A publication is told to the seats it names; what prints is its own public
+        # document. A censor's choice is sealed to his seat (PWH).
+        "publication_set",
+        "censor_choice_cast",
+        # A grant is told to the seats of its maker and of the person lent it, in their
+        # own responses; an act under it is its filer's sealed act (DLG).
+        "delegation_set",
+        # A wake's narrative is read from the view; a seat's own account is sealed to it.
+        "wake_narrative_written",
         # A holder's choice at a step on another seat's order is theirs until the
         # step's held due day takes it (SHS).
         "step_chosen",
@@ -186,6 +212,8 @@ NEVER: frozenset[str] = frozenset(
         "card_amended",
         "stance_changed",
         "opponents_ranked",
+        # A program's measure enacted (PMG): a seat learns of the outcome it reads.
+        "measure_enacted",
         "answer_planned",
         "answer_made",
         "feature_set",

@@ -1177,6 +1177,29 @@ class EconomyOwn(TypedDict):
     """With ``raising`` on: every piece the nation is raising, by day."""
 
 
+class EconomyHeatEntry(TypedDict):
+    """A land territory on the heat layer: the output it yields a month as the seat
+    knows it. A territory the seat does not know is None, never 0."""
+
+    territory_key: str
+    """The area's key in the map file."""
+    value: float | None
+    """The yields of its output resources, less idle parts, times its holder's share for
+    output; None when the seat does not know it."""
+    as_of: str | None
+    """The seat's own reading day the value is counted for; None with ``value``."""
+
+
+class EconomyHeat(TypedDict):
+    """The economy heat layer: fixed public band edges and every land territory."""
+
+    scale: list[float]
+    """Five band edges in output a month, lowest first; the last band is open-ended. The
+    same for every seat and game, never scaled to a value on the board."""
+    entries: list[EconomyHeatEntry]
+    """Every land territory of the board, by key."""
+
+
 class EconomyBlock(TypedDict):
     """The war economy as the seat sees it, with ``economy`` on."""
 
@@ -1186,6 +1209,8 @@ class EconomyBlock(TypedDict):
     """Every nation's figure, highest first, then by name."""
     own: EconomyOwn | None
     """None for a seat of no nation."""
+    heat: EconomyHeat | None
+    """None on a board whose territories print no output."""
 
 
 class GroupMove(TypedDict):
@@ -1213,6 +1238,9 @@ class GroupMove(TypedDict):
         "place_lost",
         "place_abandoned",
         "place_retaken",
+        "appealed",
+        "conceded",
+        "suppressed",
     ]
     change: int
     on: str
@@ -2508,6 +2536,22 @@ class RecordWake(TypedDict):
     """``RecordOrder.id`` of each entry settled since the wake before."""
 
 
+class NarrativeText(TypedDict):
+    """One block of a wake's narrative as its seat reads it."""
+
+    text: str
+    sources: list[str]
+    """The refs the text rests on, each a paper or event the seat already holds."""
+
+
+class WakeNarrative(TypedDict):
+    """A wake's narrative for the asking seat (``wake_narrative``): the news every seat
+    reads and the seat's own account. A part is None when its writer wrote none."""
+
+    news: NarrativeText | None
+    account: NarrativeText | None
+
+
 class PlaybackOrder(TypedDict):
     """A step on one of the seat's own orders (PBF)."""
 
@@ -2680,6 +2724,9 @@ class Dossier(TypedDict):
     """A file name under ``/assets/portraits/``; None: the client draws a monogram."""
     credit: str | None
     """The portrait's author and licence, shown under it."""
+    opening_paragraphs: list[str]
+    """At most three paragraphs: the shared opening, then two for this person. Served only in
+    the seat's own room block, never in the roster; empty keeps the setting crawl."""
 
 
 class SettingDate(TypedDict):
@@ -2700,6 +2747,42 @@ class Setting(TypedDict):
     """Short period lines for the overlay while a wake runs."""
     dates: list[SettingDate]
     """The dates history has on its clock, oldest first."""
+    opening_paragraphs: list[str]
+    """The one shared opening paragraph, public to every reader; empty when the world has none."""
+
+
+class CabinetObject(TypedDict):
+    """One thing on the cabinet board, as the seat may see it."""
+
+    id: str
+    """Opaque and salted per seat: two seats see one thing under different ids, and no id
+    carries a key or a sequence number."""
+    label: str
+    status: str
+    due: str | None
+    """The in-world day it is due, when the seat knows one."""
+    actions: list[str]
+    """The verbs this seat may take on it today, in the grammar's names; none to file."""
+
+
+class CabinetSection(TypedDict):
+    """One list of the cabinet board. ``available`` False: the seat cannot read it (its
+    remit shuts it, or the engine keeps it); ``items`` is then empty, never a guess."""
+
+    available: bool
+    items: list[CabinetObject]
+
+
+class CabinetSnapshot(TypedDict):
+    """The cabinet board, with ``office_remits`` on (VSA): every list read from the seat's
+    remit, its view and the rules' own checks."""
+
+    questions: CabinetSection
+    programs: CabinetSection
+    groups: CabinetSection
+    arrangements: CabinetSection
+    delegations: CabinetSection
+    publications: CabinetSection
 
 
 __all__ = [
@@ -2721,6 +2804,9 @@ __all__ = [
     "BattleView",
     "BlocCount",
     "BodyLine",
+    "CabinetObject",
+    "CabinetSection",
+    "CabinetSnapshot",
     "Chamber",
     "ChamberSeats",
     "ChamberVote",
@@ -2743,6 +2829,8 @@ __all__ = [
     "Dossier",
     "EconomyBlock",
     "EconomyFigure",
+    "EconomyHeat",
+    "EconomyHeatEntry",
     "EconomyIncome",
     "EconomyOwn",
     "EconomyPools",
@@ -2788,6 +2876,7 @@ __all__ = [
     "MapReply",
     "MapReport",
     "MarkArea",
+    "NarrativeText",
     "NationStanding",
     "OddsAtStrength",
     "OddsCause",
@@ -2882,6 +2971,7 @@ __all__ = [
     "TimelinePoint",
     "WaitLine",
     "WakeHeader",
+    "WakeNarrative",
     "WarNation",
     "WeatherBlock",
     "WeatherEffect",

@@ -3,7 +3,7 @@
 // line with a mark per dated thing, shaped by its kind; 2. a tap or Enter opens it to the same
 // things as a list in date order, each with its date and its days from today, and a row opens
 // its item where it lives; 3. a dated thing that comes or goes in the sitting is on or off the
-// strip at the next redraw; 4. closed, the strip is 44 px tall; open, it covers at most 40
+// strip at the next redraw; 4. closed, the strip is 40 px tall (32 px on a phone); open, it covers at most 40
 // percent of the map and the map's controls sit above it; 5. with no season's end the line runs
 // to the latest day sent and says so, and with nothing dated the strip is not drawn; 6. the strip
 // stays in full screen. Amended: a piece's arrival mark and the piece on the map light each
@@ -213,16 +213,18 @@ test('a redraw in the same sitting rebuilds the strip from the view it reads', (
   assert.equal(kinds(strip(r.now())).length, 6, 'the conference\'s two marks are gone');
 });
 
-// rule 4: 44 px closed; open over at most 40 percent of the map, the map's controls above it
+// rule 4: 40 px closed (32 px on a phone); open over at most 40 percent of the map, the map's controls above it
 
-test('c-timeline.css: the head is a 44 px target; open, the list is capped at 40 percent of the map; tokens only', () => {
+test('c-timeline.css: the head is a 40 px row, 32 px on a phone; open, the list is capped at 40 percent of the map; tokens only', () => {
   const sheet = css();
-  assert.match(sheet, /\.rl-tl-head\s*\{[^}]*height:\s*44px/, 'closed, 44 px');
+  assert.match(sheet, /\.rl-tl-head\s*\{[^}]*height:\s*var\(--rl-tl-row, 40px\)/, 'closed, one row');
+  assert.match(sheet, /\.rl-mapfirst-map\.rl-tl-on\s*\{[^}]*--rl-tl-row:\s*40px/, '40 px');
+  assert.match(sheet, /@media \(max-width: 767px\) \{\s*\.rl-mapfirst-map\.rl-tl-on\s*\{\s*--rl-tl-row:\s*32px/, '32 px on a phone');
   assert.match(sheet, /\.rl-tl-body\s*\{[^}]*position:\s*absolute/, 'the list lies over the map');
   const caps = [...sheet.matchAll(/^\s*\.rl-tl-body\s*\{([^}]*)\}/gm)].map((m) => m[1]);
   assert.equal(caps.length, 2, 'the list\'s rule, and its place below 1024 px');
   for (const rule of caps) assert.match(rule, /max-height:\s*min\(var\(--rl-tl-cap, 100%\), calc\(0\.4 \* /, 'at most 40 percent of the map at every width');
-  assert.match(sheet, /\.rl-mapfirst-map\.rl-tl-on\s*\{[^}]*--rl-tl-h:\s*44px/, 'the map is told how tall the strip is');
+  assert.match(sheet, /\.rl-mapfirst-map\.rl-tl-on\s*\{[^}]*--rl-tl-h:\s*var\(--rl-tl-row\)/, 'the map is told how tall the strip is');
   assert.match(sheet, /\.rl-mapfirst-map\.rl-tl-open\s*\{[^}]*--rl-tl-h:/, 'and how far the open list reaches');
   assert.match(sheet, /\.rl-mapfirst-map\.rl-tl-on > \.rl-status\s*\{[^}]*bottom:\s*calc\(var\(--rl-tl-h\)/, 'the status line sits above it');
   assert.match(sheet, /\.rl-mapfirst\.sheeted \.rl-tl-body\s*\{[^}]*right:\s*calc\(440px \+ var\(--space-5\)\)/, 'the open list stops at a side sheet, as the map does');

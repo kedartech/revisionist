@@ -202,7 +202,7 @@ function footingMiddle(q) {
 }
 
 /** Whether the board has anything to show: with nothing, the switch is not drawn. */
-export const hasCapital = (rv) => capitalQuestions(rv).length > 0;
+export const hasCapital = (rv) => capitalQuestions(rv).length > 0 || rv?.cabinet != null;
 
 /**
  * The board the room opens on: the one chosen on this device (`stored`), else the Capital for a
@@ -725,7 +725,51 @@ function sideColumn(rv, q, state, on) {
     h('h3', { class: 'rl-cap-h' }, 'Picked'),
     pickedCard(rv, q, state, on),
     h('h3', { class: 'rl-cap-h' }, 'You hold and owe'),
-    owed(ownHome(rv), rv?.clock?.world_date ?? null));
+    owed(ownHome(rv), rv?.clock?.world_date ?? null),
+    rv?.cabinet != null ? cabinetBoard(rv.cabinet) : null);
+}
+
+// --- the cabinet --------------------------------------------------------------------------------
+
+/** The cabinet's lists in the order the server's board gives them, each with its heading. */
+export const CABINET_LISTS = Object.freeze([
+  ['questions', 'Questions'], ['programs', 'Programs'], ['groups', 'Groups'],
+  ['arrangements', 'Arrangements'], ['delegations', 'Lent and held'], ['publications', 'Publications'],
+]);
+export const CABINET_EMPTY = 'None today.';
+export const CABINET_SHUT = 'Your office does not read this.';
+export const CABINET_UNREAD = 'Not read yet.';
+export const CABINET_BAD = 'This list could not be read.';
+
+const spaced = (word) => String(word).replace(/_/g, ' ');
+
+/**
+ * What the seat's office reads of the cabinet, one list under another. The same tree for every
+ * seat: only the lists the server sent decide what is drawn. A verb is words, not a control, until
+ * the server can take it.
+ */
+function cabinetBoard(cabinet) {
+  return h('section', { class: 'rl-cab', 'aria-label': 'The cabinet' },
+    h('h3', { class: 'rl-cap-h' }, 'The cabinet'),
+    CABINET_LISTS.map(([key, word]) => cabinetList(key, word, cabinet[key])));
+}
+
+function cabinetList(key, word, list) {
+  const none = (text) => h('p', { class: 'rl-cab-none' }, text);
+  const body = list === undefined ? none(CABINET_UNREAD)
+    : typeof list?.available !== 'boolean' || !Array.isArray(list.items) ? none(CABINET_BAD)
+      : !list.available ? none(CABINET_SHUT)
+        : !list.items.length ? none(CABINET_EMPTY)
+          : h('ul', { class: 'rl-cab-items', role: 'list' }, list.items.map(cabinetItem));
+  return h('div', { class: 'rl-cab-list', 'data-list': key }, h('h4', { class: 'rl-cab-h' }, word), body);
+}
+
+function cabinetItem(o) {
+  const sub = [spaced(o.status), o.due ? `due ${worldDate(o.due)}` : null].filter(Boolean).join(', ');
+  return h('li', { class: 'rl-cab-item' },
+    h('span', { class: 'rl-cap-pname' }, o.label),
+    h('span', { class: 'rl-cap-psub' }, sub),
+    o.actions?.length ? h('span', { class: 'rl-cab-verbs' }, `Open to you: ${o.actions.map(spaced).join(', ')}`) : null);
 }
 
 /** The promises the seat has made, each with where it stands; with none, the line that nothing is owed. */

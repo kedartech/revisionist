@@ -37,7 +37,7 @@ NO_NATION = "Without a nation"  # [proposed]
 """The heading for people the world places under no nation."""
 PITCHED = "cast-"
 """How the name of a world the cast drafts from a pitch begins (``engine.cast``)."""
-_PATHS = (CardPath.POLITICAL, CardPath.MILITARY, None)
+_PATHS = (CardPath.MILITARY, CardPath.POLITICAL, None)
 
 
 def timeline() -> list[TimelinePoint]:

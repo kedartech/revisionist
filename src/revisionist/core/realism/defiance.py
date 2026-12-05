@@ -478,12 +478,16 @@ def _known_forces(
     ``reports`` on, those of its own nation where they stand and any other's only where a
     report in its view places it; with it off, the seat's map shows every force where it
     stands. A force it does not know of makes no act; the order is judged on what it knows."""
-    from revisionist.core.project import at_post
+    from revisionist.core.project import held_to
     from revisionist.core.realism import detect, territory
+    from revisionist.core.realism.remits import Channel
 
     fog = detect.on(state)
     reports = (
-        {**detect.seen_by(state, seat, post=at_post(state, seat)), **detect.envoys(state, seat)}
+        {
+            **detect.seen_by(state, seat, post=held_to(state, seat, Channel.REPORTS)),
+            **detect.envoys(state, seat),
+        }
         if fog and seat in state.seats
         else {}
     )

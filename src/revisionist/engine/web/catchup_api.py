@@ -13,6 +13,13 @@ committing that did not go through when this wake opened; and ``steps``, the wak
 playback (PBF, ``playback.steps``), built from the same seam as ``papers``. A page takes
 further optional keys without a breaking change.
 
+With ``wake_narrative`` on, each page also carries ``narrative``: the wake's news and the
+asking seat's own account, as a writer wrote them for that wake, or None when neither was
+written (an old stored game, or a wake whose writer failed), so the client shows the
+narrative or the plain page and never both. The pair is the seat's projection's, so only
+the authenticated seat's own account is ever read, and a source is sent only when the
+seat already holds that paper or event. Reading writes nothing and calls no writer.
+
 With ``aide_note`` on, the reply also carries ``waits``, the aide's note of what the seat
 left alone (ABN): beside the pages' note of what the aide did, one line, with its day, for
 each held order of its own not asked for, each matter that waits on it (``due_matters``:
@@ -32,10 +39,17 @@ from revisionist.core.ids import OrderId, SeatId
 from revisionist.core.ontology import Controller
 from revisionist.core.project import project
 from revisionist.core.realism import groups, locks, offers
-from revisionist.core.state import Rule, State
+from revisionist.core.sealing import scopes_in
+from revisionist.core.state import NarrativeBlock, Rule, State, View
 from revisionist.engine import catchup
 from revisionist.engine.web import agenda_api, economy_api, locks_api, playback, stakes
-from revisionist.engine.web.realism_api import PlaybackStep, RecordWake, WaitLine
+from revisionist.engine.web.realism_api import (
+    NarrativeText,
+    PlaybackStep,
+    RecordWake,
+    WaitLine,
+    WakeNarrative,
+)
 from revisionist.engine.web.record_api import _day, _token
 
 
@@ -46,6 +60,9 @@ class CatchupPage(RecordWake):
     """The seat's held orders that were due in this wake and did not go through."""
     steps: NotRequired[list[PlaybackStep]]
     """What the seat's view held in this wake, in the order it happened (PBF)."""
+    narrative: NotRequired[WakeNarrative | None]
+    """With ``wake_narrative`` on, the wake's news and the seat's own account; None when
+    the wake has neither."""
 
 
 def _whole(body: dict[str, Any], key: str) -> int | None:
@@ -161,6 +178,46 @@ def _aim(state: State, seat: SeatId) -> list[WaitLine]:
     return [WaitLine(kind="aim", what=said, who=None, day=agenda_api.AT_CLOSE)]
 
 
+def _held_refs(view: View, events: Sequence[Event]) -> frozenset[str]:
+    """The refs ``view``'s seat already holds: its papers and the events it may see."""
+    seen = (
+        str(e.event_id)
+        for e in events
+        if all(s.visible_to(view.viewer) for s in (e.scope, *scopes_in(e.payload)))
+    )
+    return frozenset((*(str(d) for d in view.documents), *seen))
+
+
+def _told(block: NarrativeBlock | None, held: frozenset[str]) -> NarrativeText | None:
+    if block is None or block.fallback:
+        return None
+    return NarrativeText(text=block.text, sources=[s for s in block.sources if s in held])
+
+
+def narratives(
+    state: State, events: Sequence[Event], seat: SeatId
+) -> dict[int, WakeNarrative | None] | None:
+    """Each wake's narrative for ``seat`` by wake number, read from its own projection;
+    None with ``wake_narrative`` off. A wake with only the plain account built when the
+    writer failed has none."""
+    if Rule.WAKE_NARRATIVE not in state.rules:
+        return None
+    view = project(state, seat)
+    held = _held_refs(view, events)
+    news: dict[int, NarrativeBlock] = {}
+    own: dict[int, NarrativeBlock] = {}
+    for block in view.narratives:
+        if block.seat_id is None:
+            news[block.wake] = block
+        elif block.seat_id == seat:
+            own[block.wake] = block
+    out: dict[int, WakeNarrative | None] = {}
+    for wake in sorted({*news, *own}):
+        pair = WakeNarrative(news=_told(news.get(wake), held), account=_told(own.get(wake), held))
+        out[wake] = pair if pair["news"] or pair["account"] else None
+    return out
+
+
 def waits(state: State, seat: SeatId) -> list[WaitLine] | None:
     """The aide's note of what waits on ``seat`` (ABN), read now from its own view; None
     with ``aide_note`` off."""
@@ -193,6 +250,7 @@ def reply(
         playback.held_orders(events, seat),
         playback.raised(events, state, seat),
     )
+    told = narratives(state, events, seat)
     pages: list[CatchupPage] = []
     for page in ledger.wakes:
         if not first <= page.number <= last:
@@ -215,6 +273,8 @@ def reply(
             out["aide_filed"] = _labels(ledger, commit.aide_orders)
         if dropped and dropped.get(page.number):
             out["held_dropped"] = list(dropped[page.number])
+        if told is not None:
+            out["narrative"] = told.get(page.number)
         pages.append(out)
     answer: dict[str, Any] = {"first": first, "last": last, "pages": pages}
     note = waits(state, seat)
@@ -228,6 +288,7 @@ __all__ = [
     "BLOC_WOULD_TAKE",
     "OWN_AIM_OPEN",
     "CatchupPage",
+    "narratives",
     "reply",
     "waits",
 ]

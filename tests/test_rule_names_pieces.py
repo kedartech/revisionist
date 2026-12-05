@@ -51,8 +51,9 @@ def _with_pieces(rules: tuple[Rule, ...]) -> tuple[Rule, ...]:
 
 def test_the_three_piece_names_follow_the_third_run_names() -> None:
     values = [r.value for r in Rule]
-    assert values[-len(PIECES) :] == list(PIECES)
-    assert values[-len(PIECES) - len(THIRD_RUN) : -len(PIECES)] == list(THIRD_RUN)
+    first = values.index(PIECES[0])
+    assert values[first : first + len(PIECES)] == list(PIECES)
+    assert values[first - len(THIRD_RUN) : first] == list(THIRD_RUN)
 
 
 def test_none_of_the_three_leans_on_a_live_models_reading() -> None:

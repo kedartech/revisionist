@@ -9,9 +9,15 @@ sidecar gives empty blocks.
 Sidecar shape (keys under ``people`` are the world file's person keys)::
 
     world: <world key>
-    setting: {situation, sides: [..], crawl: [..], facts: [..], dates: [{on: <ISO date>, what}]}
+    setting: {situation, sides: [..], crawl: [..], shared_opening, facts: [..],
+              dates: [{on: <ISO date>, what}]}
     people:
-      <person key>: {bio, arena, history: [..], quote, source, fact, portrait, credit}
+      <person key>: {bio, arena, history: [..], quote, source, fact, portrait, credit,
+                     opening: [<two paragraphs>]}
+
+``setting.shared_opening`` is one public paragraph every seat reads first; a person's
+``opening`` is two paragraphs only that person's seat is served (``opening_for``). Both are
+optional: a world without them keeps the setting crawl.
 """
 
 import re
@@ -42,6 +48,9 @@ SITUATION_MAX = 500
 CRAWL_MAX = 320
 """One crawl paragraph."""
 CRAWL_PARAGRAPHS = 3
+OPENING_PERSON_PARAGRAPHS = 2
+"""The paragraphs a chosen person adds to the shared one."""
+OPENING_PARAGRAPHS = 1 + OPENING_PERSON_PARAGRAPHS
 PORTRAIT_NAME = re.compile(r"^[a-z0-9][a-z0-9-]*\.(jpg|png|webp)$")
 """A portrait file name: lowercase, no path, one of three image types."""
 
@@ -66,11 +75,12 @@ def empty_dossier() -> Dossier:
         fact=None,
         portrait=None,
         credit=None,
+        opening_paragraphs=[],
     )
 
 
 def empty_setting() -> Setting:
-    return Setting(situation=None, sides=[], crawl=[], facts=[], dates=[])
+    return Setting(situation=None, sides=[], crawl=[], facts=[], dates=[], opening_paragraphs=[])
 
 
 def _text(problems: list[str], where: str, value: Any, cap: int | None) -> str | None:
@@ -138,6 +148,18 @@ def _dossier(problems: list[str], key: str, raw: Any, portraits_dir: Path) -> Do
     return dossier
 
 
+def _person_opening(problems: list[str], key: str, raw: Any) -> list[str]:
+    if not isinstance(raw, Mapping) or raw.get("opening") is None:
+        return []
+    found = _lines(problems, f"{key}: opening paragraph", raw.get("opening"), CRAWL_MAX)
+    if len(found) != OPENING_PERSON_PARAGRAPHS:
+        problems.append(
+            f"{key}: opening has {len(found)} paragraphs; it takes {OPENING_PERSON_PARAGRAPHS}"
+        )
+        return []
+    return found
+
+
 def _setting(problems: list[str], raw: Any) -> Setting:
     if raw is None:
         return empty_setting()
@@ -149,6 +171,7 @@ def _setting(problems: list[str], raw: Any) -> Setting:
         problems.append(
             f"setting: crawl has {len(crawl)} paragraphs; the limit is {CRAWL_PARAGRAPHS}"
         )
+    shared = _text(problems, "setting: shared_opening", raw.get("shared_opening"), CRAWL_MAX)
     dated: list[tuple[date, str]] = []
     raw_dates = raw.get("dates")
     if raw_dates is not None and not isinstance(raw_dates, list):
@@ -173,20 +196,16 @@ def _setting(problems: list[str], raw: Any) -> Setting:
         "crawl": crawl,
         "facts": _lines(problems, "setting: fact", raw.get("facts"), LINE_MAX),
         "dates": dates,
+        "opening_paragraphs": [shared] if shared else [],
     }
 
 
-def load(
-    world: str, sidecar_dir: Path = SIDECAR_DIR, portraits_dir: Path = PORTRAITS_DIR
-) -> tuple[dict[str, Dossier], Setting]:
-    """The sidecar for ``world``: a dossier per person key, and the setting. No file gives
-    ``({}, empty_setting())``. Raises ``SidecarError`` listing every problem: a field over
-    its cap, a quote with no source, more than three crawl paragraphs, a portrait name that
-    is not a bare lowercase file name or whose file is missing under ``portraits_dir``, a
-    date that is not a date. Dates are served in words (``4 September 1941``)."""
+def _read(
+    world: str, sidecar_dir: Path, portraits_dir: Path
+) -> tuple[dict[str, Dossier], Setting, dict[str, list[str]]]:
     path = sidecar_dir / f"{world}.yaml"
     if not path.is_file():
-        return {}, empty_setting()
+        return {}, empty_setting(), {}
     try:
         doc = yaml.safe_load(path.read_text(encoding="utf-8"))
     except (OSError, yaml.YAMLError) as err:
@@ -203,9 +222,28 @@ def load(
         str(key): _dossier(problems, str(key), raw, portraits_dir)
         for key, raw in raw_people.items()
     }
+    openings = {
+        str(key): found
+        for key, raw in raw_people.items()
+        if (found := _person_opening(problems, str(key), raw))
+    }
     result = _setting(problems, doc.get("setting"))
     if problems:
         raise SidecarError(problems)
+    return people, result, openings
+
+
+def load(
+    world: str, sidecar_dir: Path = SIDECAR_DIR, portraits_dir: Path = PORTRAITS_DIR
+) -> tuple[dict[str, Dossier], Setting]:
+    """The sidecar for ``world``: a dossier per person key, and the setting. No file gives
+    ``({}, empty_setting())``. Raises ``SidecarError`` listing every problem: a field over
+    its cap, a quote with no source, more than three crawl paragraphs, a person opening that
+    is not two paragraphs, a portrait name that
+    is not a bare lowercase file name or whose file is missing under ``portraits_dir``, a
+    date that is not a date. Dates are served in words (``4 September 1941``). A dossier
+    from here never holds an opening: ``opening_for`` serves a seat its own."""
+    people, result, _ = _read(world, sidecar_dir, portraits_dir)
     return people, result
 
 
@@ -239,6 +277,27 @@ def for_people(state: State, events: Iterable[Event]) -> Mapping[EntityId, Dossi
     return out
 
 
+def opening_for(state: State, events: Iterable[Event], person: EntityId | None) -> list[str]:
+    """The opening paragraphs for the seat embodying ``person``: the shared one, then that
+    person's two. A person with no opening of their own, no person, a world with no sidecar
+    and a sidecar that fails to load give the shared paragraph alone, or ``[]``, so the
+    client keeps the setting crawl. Reads only the sidecar: no model, no other person's text."""
+    key = world_key(events)
+    if key is None:
+        return []
+    try:
+        _, shared, openings = _read(key, SIDECAR_DIR, PORTRAITS_DIR)
+    except SidecarError:
+        return []
+    mine: list[str] = []
+    for person_key, found in openings.items():
+        if EntityId(object_id(state.campaign_id, "entity", person_key)) == person:
+            mine = found
+    if not mine:
+        return []
+    return [*shared["opening_paragraphs"], *mine]
+
+
 def setting(state: State, events: Iterable[Event]) -> Setting:
     """The world's setting dossier; ``empty_setting()`` when there is no sidecar or it fails
     to load."""
@@ -258,6 +317,8 @@ __all__ = [
     "CRAWL_MAX",
     "CRAWL_PARAGRAPHS",
     "LINE_MAX",
+    "OPENING_PARAGRAPHS",
+    "OPENING_PERSON_PARAGRAPHS",
     "PORTRAITS_DIR",
     "QUOTE_MAX",
     "SIDECAR_DIR",
@@ -267,6 +328,7 @@ __all__ = [
     "empty_setting",
     "for_people",
     "load",
+    "opening_for",
     "setting",
     "world_key",
 ]

@@ -68,8 +68,8 @@ export const PROJECTIONS = Object.freeze({
   },
 });
 
-/** The projection every longitude-latitude map is drawn in. [proposed] */
-export const MAP_PROJECTION = 'equal-earth';
+/** The projection every longitude-latitude map is drawn in. */
+export const MAP_PROJECTION = 'miller';
 
 /** `pts` with every edge longer than `step` cut into equal parts no longer than it; as given with no step. */
 function cut(pts, step) {

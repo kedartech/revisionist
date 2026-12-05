@@ -131,7 +131,7 @@ test('on the diplomatic layer an envoy is picked up and put down like any piece'
   herald.click();
   assert.deepEqual(r.ui.piece, { kind: 'force', name: HERALD });
   const lit = r.view.querySelectorAll('g.rl-map-target').map((g) => g.getAttribute('data-area')).sort();
-  assert.deepEqual(lit, ['open_sea', 'the_gulf'], 'its moves the form can send it to');
+  assert.deepEqual(lit, ['norra_hills', 'open_sea', 'the_gulf'], 'every area the server offers its moves');
   r.view.querySelectorAll('g.rl-map-target').find((g) => g.getAttribute('data-area') === 'the_gulf').click();
   r.view.querySelector('.rl-pup-chip').querySelectorAll('button').find((b) => words(b) === 'Send it').click();
   const filed = r.acts.filter((a) => a.action === 'lever');

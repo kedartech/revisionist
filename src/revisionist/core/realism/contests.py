@@ -95,9 +95,10 @@ def sees(audience: Scope, fact: Scope | None) -> bool:
 
 
 def _nation_scope(state: "State", nation: EntityId) -> Scope | None:
+    from revisionist.core.realism import remits
     from revisionist.core.realism.holders import holding_seats
 
-    seats = frozenset(holding_seats(state, nation))
+    seats = remits.readers(state, holding_seats(state, nation), remits.Channel.GROUPS)
     return Scope(visibility=Visibility.RESTRICTED, known_by=seats) if seats else None
 
 

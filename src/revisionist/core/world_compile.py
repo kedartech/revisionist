@@ -11,7 +11,7 @@ have no card yet: ``compile_figure`` adds one person's card to a running campaig
 """
 
 from collections.abc import Callable, Mapping, Sequence
-from datetime import timedelta
+from datetime import date, timedelta
 from itertools import pairwise
 from typing import Any
 
@@ -102,6 +102,7 @@ from revisionist.core.realism import territory as tm
 from revisionist.core.realism import weather as wx
 from revisionist.core.realism.agenda import MandateKind, MandateTemplate, Trigger, TriggerKind
 from revisionist.core.realism.answer import ENTITY_FIELDS, Answer, ParamValue
+from revisionist.core.realism.arrangement import Arrangement, ArrangementDelta, Proposal
 from revisionist.core.realism.card import (
     CardPath,
     Conflict,
@@ -127,6 +128,7 @@ from revisionist.core.realism.effect import (
     SetEngagement,
     ShiftDisposition,
 )
+from revisionist.core.realism.force_loan import Terms as LoanTerms
 from revisionist.core.realism.geography import AT_ONE_PLACE, FORCES, Feature, FeatureKind, Leg
 from revisionist.core.realism.kinds import Domain as PieceDomain
 from revisionist.core.realism.kinds import Picture, PieceKind, Resource, Role
@@ -141,12 +143,27 @@ from revisionist.core.realism.locks import (
     Question,
 )
 from revisionist.core.realism.pipeline import Pipeline, Step
+from revisionist.core.realism.program import UNCOUNTED, Measure, Program
+from revisionist.core.realism.publication import Review
 from revisionist.core.realism.quantity import Quantity
+from revisionist.core.realism.question import Question as NationQuestion
+from revisionist.core.realism.question import QuestionStatus, QuestionWay
+from revisionist.core.realism.remits import Grant, Remit
+from revisionist.core.realism.service_budget import (
+    MIN_GAP_DAYS,
+    Budget,
+    Floor,
+    Purse,
+    Service,
+)
+from revisionist.core.realism.service_raising import Plan as RaisingPlan
 from revisionist.core.realism.trade import TradeLine
 from revisionist.core.realism.war import Outlet, War, war_id_for
 from revisionist.core.state import Ladder, Removal, RemovalWay, Rule, State
 from revisionist.core.visibility import PUBLIC, Scope, Visibility, private_to
 from revisionist.core.world import (
+    ArrangementDecl,
+    BudgetDecl,
     CardDecl,
     Cited,
     ClauseDecl,
@@ -156,14 +173,21 @@ from revisionist.core.world import (
     FeatureDecl,
     FigureDecl,
     GoalDecl,
+    GroupsDecl,
     LeverDecl,
     LinkDecl,
+    LoanTermsDecl,
     LockOrderDecl,
     LockWhenDecl,
     MandateDecl,
     PactClauseDecl,
     PieceKindDecl,
+    ProgramDecl,
+    QuestionDecl,
+    RaisingPlanDecl,
+    RemitDecl,
     RemovalDecl,
+    ReviewDecl,
     ScopeDecl,
     ScopeSpec,
     SeaZoneDecl,
@@ -546,6 +570,8 @@ def _check_realism(world: WorldFile, sections: Mapping[str, str], problems: list
             "mandates",
             "outlets",
             "topics",
+            "remits",
+            "programs",
             "wars",
             "rules",
             "map",
@@ -589,7 +615,16 @@ def _check_realism(world: WorldFile, sections: Mapping[str, str], problems: list
     _check_command(world, problems)
     _check_posts(world, sections, problems)
     _check_office(world, sections, problems)
+    _check_remits(world, sections, problems)
+    _check_programs(world, sections, problems)
+    _check_questions(world, sections, problems)
+    _check_arrangements(world, sections, problems)
+    _check_budgets(world, problems)
+    _check_raisings(world, problems)
+    _check_loans(world, problems)
+    _check_reviews(world, sections, problems)
     _check_defiance(world, problems)
+    _check_government(world, problems)
     _check_laws(world, problems)
     _check_locks(world, sections, problems)
     for seat in world.seats:
@@ -1469,6 +1504,28 @@ def _check_groups(world: WorldFile, problems: list[str]) -> None:
                 for k in t.moves
                 if k not in keys
             ]
+        _check_group_acts(world, decl, keys, problems)
+
+
+def _check_group_acts(
+    world: WorldFile, decl: GroupsDecl, keys: list[str], problems: list[str]
+) -> None:
+    """Each act on a nation's groups (GAC): each verb on a group once, moving only the
+    nation's own groups, taken only by offices of that nation."""
+    offices = {a.key: a.controller for a in world.assets if a.kind is AssetKind.OFFICE}
+    pairs = [(a.group, a.verb) for a in decl.acts]
+    if len(set(pairs)) != len(pairs):
+        problems.append(f"groups {decl.nation}: a verb on a group is declared twice")
+    for a in decl.acts:
+        where = f"groups {decl.nation} {a.verb.value} {a.group}"
+        problems += [
+            f"{where}: {k} is not a group of {decl.nation}" for k in a.moves if k not in keys
+        ]
+        for post in a.posts:
+            if post not in offices:
+                problems.append(f"{where}: {post} is not an office")
+            elif _polity_key(world, offices[post]) != decl.nation:
+                problems.append(f"{where}: {post} is not its office")
 
 
 def _check_happenings(world: WorldFile, problems: list[str]) -> None:
@@ -1600,6 +1657,11 @@ def _groups(world: WorldFile, ids: Mapping[str, str]) -> ev.GroupsDeclared:
                 nation=EntityId(ids[d.nation]),
                 groups=tuple(bound(g) for g in d.groups),
                 themes=d.themes,
+                acts=tuple(
+                    a.model_copy(update={"posts": tuple(ids[k] for k in a.posts)}) for a in d.acts
+                )
+                if Rule.GROUP_ACTIONS in world.rules
+                else (),
             )
             for d in world.groups
         ),
@@ -2145,6 +2207,404 @@ def _check_defiance(world: WorldFile, problems: list[str]) -> None:
             problems.append(f"asset {a.key}: only an office names acts without leave")
 
 
+GOVERNMENT_NEEDS: Mapping[Rule, tuple[Rule, ...]] = {
+    Rule.OFFICE_REMITS: (Rule.POSTS,),
+    Rule.POLITICAL_ACTIONS: (),
+    Rule.POLITICAL_ROUNDS: (Rule.POLITICAL_ACTIONS,),
+    Rule.POLITICAL_PROGRAMS: (Rule.POLITICAL_ACTIONS,),
+    Rule.ARRANGEMENTS: (Rule.POLITICAL_ROUNDS,),
+    Rule.DELEGATIONS: (Rule.ARRANGEMENTS,),
+    Rule.GROUP_ACTIONS: (Rule.POLITICAL_ROUNDS, Rule.GROUPS),
+    Rule.PUBLICATION: (Rule.ARRANGEMENTS,),
+    Rule.SERVICE_BUDGETS: (Rule.POLITICAL_ROUNDS, Rule.ECONOMY),
+    Rule.SERVICE_RAISING: (Rule.SERVICE_BUDGETS, Rule.RAISING, Rule.COMMAND, Rule.POSTS),
+    Rule.FORCE_LOANS: (Rule.SERVICE_RAISING, Rule.ARRANGEMENTS),
+    Rule.POLITICAL_OPPOSITION: (Rule.POLITICAL_PROGRAMS, Rule.POLITICAL_ROUNDS, Rule.GROUP_ACTIONS),
+    Rule.CABINET_COMMAND: (Rule.POLITICAL_PROGRAMS, Rule.POLITICAL_ROUNDS, Rule.SERVICE_RAISING),
+    Rule.CABINET_CRISIS: (Rule.POLITICAL_PROGRAMS, Rule.POLITICAL_ROUNDS, Rule.ARRANGEMENTS),
+    Rule.WAKE_NARRATIVE: (Rule.OFFICE_REMITS,),
+    Rule.SEASON_CARRY: (Rule.OFFICE_REMITS,),
+}
+"""The government table's switches and the rules each rests on, one step down; each of
+those is checked in turn, so a switch needs the whole chain under it."""
+
+ANSWERED = frozenset({Rule.POLITICAL_OPPOSITION, Rule.CABINET_COMMAND})
+"""The switches that also need the answers written on the world's cards."""
+
+
+def _check_government(world: WorldFile, problems: list[str]) -> None:
+    """A government switch is refused at compilation without every rule it rests on, so a
+    game never starts on a combination that would fail when a later rule first reads it."""
+    for rule, needs in GOVERNMENT_NEEDS.items():
+        if rule not in world.rules:
+            continue
+        problems.extend(
+            f"rules: {rule.value} needs {n.value}" for n in needs if n not in world.rules
+        )
+        if rule in ANSWERED and not any(c.answers for c in world.cards):
+            problems.append(f"rules: {rule.value} needs a card with answers")
+
+
+def _check_remits(world: WorldFile, sections: Mapping[str, str], problems: list[str]) -> None:
+    """With ``office_remits`` on (VSC): a remit is an office's, once, and a grant lends
+    a person only what the remit holds. With it off a remit is refused."""
+    if not world.remits:
+        return
+    if Rule.OFFICE_REMITS not in world.rules:
+        problems.append("rules: remits need office_remits")
+    offices = {a.key for a in world.assets if a.kind is AssetKind.OFFICE}
+    seen: set[str] = set()
+    for r in world.remits:
+        where = f"remit {r.post}"
+        if r.post in seen:
+            problems.append(f"{where}: named twice")
+        seen.add(r.post)
+        _ref(problems, where, r.post, "asset", sections)
+        if r.post in sections and r.post not in offices:
+            problems.append(f"{where}: {r.post} is not an office")
+        try:
+            _remit(r, {k: k for k in sections})
+        except ValueError as e:
+            problems.append(f"{where}: {e}")
+        for g in r.grants:
+            _ref(problems, f"{where}: grant {g.key} to", g.to, "entity", sections)
+
+
+def _check_programs(world: WorldFile, sections: Mapping[str, str], problems: list[str]) -> None:
+    """With ``political_programs`` on (PMG): a program is a polity's, named once, each
+    measure once, its condition reading outcomes the world declares and never who acted.
+    With it off a program is refused."""
+    if not world.programs:
+        return
+    if Rule.POLITICAL_PROGRAMS not in world.rules:
+        problems.append("rules: programs need political_programs")
+    polities = {e.key for e in world.entities if e.kind is EntityKind.POLITY}
+    groups_of = {d.nation: {g.key for g in d.groups} for d in world.groups}
+    seen: set[str] = set()
+    for p in world.programs:
+        where = f"program {p.key}"
+        if p.key in seen:
+            problems.append(f"{where}: named twice")
+        seen.add(p.key)
+        _ref(problems, where, p.nation, "entity", sections)
+        if p.nation in sections and p.nation not in polities:
+            problems.append(f"{where}: {p.nation} is not a polity")
+        measures = [m.key for m in p.measures]
+        if len(set(measures)) != len(measures):
+            problems.append(f"{where}: a measure is named twice")
+        for m in p.measures:
+            at = f"{where} measure {m.key}"
+            _check_condition(m.outcome_condition, at, sections, groups_of, problems)
+            if any(isinstance(leaf, UNCOUNTED) for leaf in leaves(m.outcome_condition)):
+                problems.append(f"{at}: a measure reads outcomes, not who acted")
+
+
+def _check_questions(world: WorldFile, sections: Mapping[str, str], problems: list[str]) -> None:
+    """With ``political_rounds`` on (QDY): a question is a polity's, named once, managed
+    and decided by its own people, one person deciding alone, held back no earlier than
+    it is due, and, raised at the start, due no sooner than its notice. With it off a
+    question is refused."""
+    if not world.questions:
+        return
+    if Rule.POLITICAL_ROUNDS not in world.rules:
+        problems.append("rules: questions need political_rounds")
+    seen: set[str] = set()
+    for q in world.questions:
+        where = f"question {q.key}"
+        if q.key in seen:
+            problems.append(f"{where}: named twice")
+        seen.add(q.key)
+        _ref(problems, where, q.nation, "entity", sections)
+        if q.nation in sections and _polity_key(world, q.nation) != q.nation:
+            problems.append(f"{where}: {q.nation} is not a polity")
+        _refs(problems, where, [*q.managers, *q.deciders], "entity", sections)
+        for person in dict.fromkeys([*q.managers, *q.deciders]):
+            if person in sections and _polity_key(world, person) != q.nation:
+                problems.append(f"{where}: {person} is not of its nation")
+        if q.way is QuestionWay.PERSON and len(set(q.deciders)) != 1:
+            problems.append(f"{where}: one person decides it alone")
+        if q.hold_until < q.due:
+            problems.append(f"{where}: held back to before it is due")
+        start = world.start_date
+        if q.raised and start is None:
+            problems.append(f"{where}: raised at the start, so the world needs a start_date")
+        if q.raised and start is not None and q.due < start + timedelta(days=q.notice_days):
+            problems.append(f"{where}: due before its notice runs")
+
+
+def _check_budgets(world: WorldFile, problems: list[str]) -> None:
+    """With ``service_budgets`` on (BGT): a budget is a polity's, once, naming only its own
+    offices; its split falls due a wake after the requests; its first split gives out at
+    most the whole; each service and each rank's floor is named once. With it off a
+    budget is refused."""
+    if not world.budgets:
+        return
+    if Rule.SERVICE_BUDGETS not in world.rules:
+        problems.append("rules: budgets need the service_budgets rule")
+    offices = {a.key: a.controller for a in world.assets if a.kind is AssetKind.OFFICE}
+    nations: set[str] = set()
+    for b in world.budgets:
+        where = f"budget {b.nation}"
+        if b.nation in nations:
+            problems.append(f"{where}: named twice")
+        nations.add(b.nation)
+        if _polity_key(world, b.nation) != b.nation:
+            problems.append(f"{where}: {b.nation} is not a polity")
+        if b.split_day - b.request_day < MIN_GAP_DAYS:
+            problems.append(
+                f"{where}: the split falls due {MIN_GAP_DAYS} days or more after the requests"
+            )
+        if round(sum(s.share for s in b.services), 6) > 1:
+            problems.append(f"{where}: the first split gives out more than the whole")
+        keys = [s.key for s in b.services]
+        if len(set(keys)) != len(keys):
+            problems.append(f"{where}: a service is named twice")
+        named = [b.splitter]
+        for s in b.services:
+            ranks = [f.rank for f in s.floors]
+            if len(set(ranks)) != len(ranks):
+                problems.append(f"{where}: {s.key} names a rank's floor twice")
+            named.extend([s.office, *s.members])
+        for post in dict.fromkeys(named):
+            if post not in offices:
+                problems.append(f"{where}: {post} is not an office")
+            elif _polity_key(world, offices[post]) != b.nation:
+                problems.append(f"{where}: {post} is not its office")
+
+
+def _check_raisings(world: WorldFile, problems: list[str]) -> None:
+    """With ``service_raising`` on (RAI): a raising plan is a budgeted nation's, once,
+    its small line under its largest; a kind's services are services of a budget. With
+    it off neither is accepted."""
+    eligible = [k for k in world.piece_kinds if k.eligible_services]
+    if not world.raisings and not eligible:
+        return
+    if Rule.SERVICE_RAISING not in world.rules:
+        problems.append("rules: raising plans and services that raise need service_raising")
+    budgeted = {b.nation for b in world.budgets}
+    services = {s.key for b in world.budgets for s in b.services}
+    nations: set[str] = set()
+    for r in world.raisings:
+        where = f"raising plan {r.nation}"
+        if r.nation in nations:
+            problems.append(f"{where}: named twice")
+        nations.add(r.nation)
+        if r.nation not in budgeted:
+            problems.append(f"{where}: {r.nation} has no budget")
+        low, big = r.small, r.largest
+        if low.output > big.output or low.manpower > big.manpower or low.lead_days > big.lead_days:
+            problems.append(f"{where}: its small line passes its largest")
+    for k in eligible:
+        for key in k.eligible_services:
+            if key not in services:
+                problems.append(f"piece kind {k.key}: {key} is no budget's service")
+        if k.cost is None or k.raised_at is None:
+            problems.append(
+                f"piece kind {k.key}: a service raises only a kind with a cost and base"
+            )
+
+
+def _check_loans(world: WorldFile, problems: list[str]) -> None:
+    """With ``force_loans`` on (LON): loan terms are a budgeted nation's, once. With it off
+    none are accepted."""
+    if not world.loans:
+        return
+    if Rule.FORCE_LOANS not in world.rules:
+        problems.append("rules: loan terms need force_loans")
+    budgeted = {b.nation for b in world.budgets}
+    nations: set[str] = set()
+    for t in world.loans:
+        where = f"loan terms {t.nation}"
+        if t.nation in nations:
+            problems.append(f"{where}: named twice")
+        nations.add(t.nation)
+        if t.nation not in budgeted:
+            problems.append(f"{where}: {t.nation} has no budget")
+
+
+def _loan_terms(t: LoanTermsDecl, ids: Mapping[str, str]) -> LoanTerms:
+    return LoanTerms(
+        nation=EntityId(ids[t.nation]),
+        reply_days=t.reply_days,
+        longest_days=t.longest_days,
+        standing_cost=t.standing_cost,
+        lender_default=t.lender_default,
+        superior_default=t.superior_default,
+    )
+
+
+def _check_reviews(world: WorldFile, sections: Mapping[str, str], problems: list[str]) -> None:
+    """With ``publication`` on (PWH): a review is a polity's, once. With it off a review
+    is refused."""
+    if not world.reviews:
+        return
+    if Rule.PUBLICATION not in world.rules:
+        problems.append("rules: reviews of publications need the publication rule")
+    nations: set[str] = set()
+    for r in world.reviews:
+        where = f"review {r.nation}"
+        if r.nation in nations:
+            problems.append(f"{where}: named twice")
+        nations.add(r.nation)
+        _ref(problems, where, r.nation, "entity", sections)
+        if r.nation in sections and _polity_key(world, r.nation) != r.nation:
+            problems.append(f"{where}: {r.nation} is not a polity")
+
+
+def _review(r: ReviewDecl, ids: Mapping[str, str]) -> Review:
+    return Review(nation=EntityId(ids[r.nation]), review_days=r.review_days, silent=r.silent)
+
+
+def _raising_plan(r: RaisingPlanDecl, ids: Mapping[str, str]) -> RaisingPlan:
+    return RaisingPlan(
+        nation=EntityId(ids[r.nation]),
+        small=r.small,
+        largest=r.largest,
+        reply_days=r.reply_days,
+        default=r.default,
+    )
+
+
+def _budget(b: BudgetDecl, ids: Mapping[str, str]) -> Budget:
+    return Budget(
+        nation=EntityId(ids[b.nation]),
+        splitter=AssetId(ids[b.splitter]),
+        request_day=b.request_day,
+        split_day=b.split_day,
+        services=tuple(
+            Service(
+                key=s.key,
+                office=AssetId(ids[s.office]),
+                members=frozenset(AssetId(ids[m]) for m in s.members),
+                share=s.share,
+                floors=tuple(
+                    Floor(rank=f.rank, floor=Purse(output=f.output, manpower=f.manpower))
+                    for f in s.floors
+                ),
+            )
+            for s in b.services
+        ),
+    )
+
+
+def _check_arrangements(world: WorldFile, sections: Mapping[str, str], problems: list[str]) -> None:
+    """With ``arrangements`` on (ARG): an arrangement is a polity's, once, naming only its
+    own offices, one office consenting alone; each change gives or takes, never both to
+    one office, and is named once among the changes and questions. With it off an
+    arrangement is refused."""
+    if not world.arrangements:
+        return
+    if Rule.ARRANGEMENTS not in world.rules:
+        problems.append("rules: arrangements need the arrangements rule")
+    offices = {a.key: a.controller for a in world.assets if a.kind is AssetKind.OFFICE}
+    nations: set[str] = set()
+    keys = {q.key for q in world.questions}
+    for a in world.arrangements:
+        where = f"arrangement {a.nation}"
+        if a.nation in nations:
+            problems.append(f"{where}: named twice")
+        nations.add(a.nation)
+        _ref(problems, where, a.nation, "entity", sections)
+        if a.nation in sections and _polity_key(world, a.nation) != a.nation:
+            problems.append(f"{where}: {a.nation} is not a polity")
+        if a.way is QuestionWay.PERSON and len(set(a.consent)) != 1:
+            problems.append(f"{where}: one office consents alone")
+        named = [*a.consent, *a.delegation, *a.censor, *a.portfolio]
+        for c in a.changes:
+            if c.key in keys:
+                problems.append(f"{where}: change {c.key} named twice")
+            keys.add(c.key)
+            if not c.give and not c.take:
+                problems.append(f"{where}: change {c.key} gives or takes nothing")
+            if set(c.give) & set(c.take):
+                problems.append(f"{where}: change {c.key} gives and takes one office")
+            named.extend([*c.give, *c.take])
+        _refs(problems, where, named, "asset", sections)
+        for post in dict.fromkeys(named):
+            if post not in sections:
+                continue
+            if post not in offices:
+                problems.append(f"{where}: {post} is not an office")
+            elif _polity_key(world, offices[post]) != a.nation:
+                problems.append(f"{where}: {post} is not its office")
+
+
+def _arrangement(a: ArrangementDecl, ids: Mapping[str, str]) -> Arrangement:
+    def posts(keys: tuple[str, ...]) -> frozenset[AssetId]:
+        return frozenset(AssetId(ids[k]) for k in keys)
+
+    return Arrangement(
+        nation=EntityId(ids[a.nation]),
+        way=a.way,
+        consent=posts(a.consent),
+        delegation=posts(a.delegation),
+        censor=posts(a.censor),
+        portfolio=posts(a.portfolio),
+        proposals=tuple(
+            Proposal(
+                key=c.key,
+                title=c.title,
+                text=c.text,
+                delta=ArrangementDelta(
+                    permission=c.permission, give=posts(c.give), take=posts(c.take)
+                ),
+                notice_days=c.notice_days,
+                hold_days=c.hold_days,
+                default=c.default,
+            )
+            for c in a.changes
+        ),
+    )
+
+
+def _question(q: QuestionDecl, ids: Mapping[str, str], start: date | None) -> NationQuestion:
+    return NationQuestion(
+        key=q.key,
+        nation=EntityId(ids[q.nation]),
+        title=q.title,
+        text=q.text,
+        managers=frozenset(EntityId(ids[k]) for k in q.managers),
+        deciders=frozenset(EntityId(ids[k]) for k in q.deciders),
+        way=q.way,
+        notice_days=q.notice_days,
+        due=q.due,
+        hold_until=q.hold_until,
+        default=q.default,
+        status=QuestionStatus.OPEN if q.raised else QuestionStatus.PENDING,
+        raised_on=start if q.raised else None,
+    )
+
+
+def _program(p: ProgramDecl, ids: Mapping[str, str]) -> Program:
+    return Program(
+        key=p.key,
+        nation=EntityId(ids[p.nation]),
+        public_summary=p.public_summary,
+        measures=tuple(
+            Measure(key=m.key, outcome_condition=_bind(m.outcome_condition, ids))
+            for m in p.measures
+        ),
+    )
+
+
+def _remit(r: RemitDecl, ids: Mapping[str, str]) -> Remit:
+    return Remit(
+        post=AssetId(ids[r.post]),
+        channels=frozenset(r.channels),
+        acts=r.acts,
+        grants=tuple(
+            Grant(
+                key=g.key,
+                to=EntityId(ids[g.to]),
+                acts=g.acts,
+                channels=frozenset(g.channels),
+                until=g.until,
+            )
+            for g in r.grants
+        ),
+    )
+
+
 def _check_office(world: WorldFile, sections: Mapping[str, str], problems: list[str]) -> None:
     """With ``office`` on (OFQ): it needs ``posts``; what an office rests on is a group
     or a body, and how its holder is removed names what its way needs. With it off, neither
@@ -2554,14 +3014,26 @@ def _check_aim_rules(world: WorldFile, sections: Mapping[str, str], problems: li
                 problems.append(f"{at}: the card has no aim {r.aim}")
             if r.opens is not None and r.deadline is not None and r.opens > r.deadline:
                 problems.append(f"{at}: opens after its deadline")
-            if depth(r.condition) > MAX_DEPTH or len(leaves(r.condition)) > MAX_PARTS:
-                problems.append(f"{at}: condition too large")
-            for leaf in leaves(r.condition):
-                for name, section in _CONDITION_REFS.items():
-                    _ref(problems, at, getattr(leaf, name, None), section, sections)
-                _refs(problems, at, getattr(leaf, "between", ()), "entity", sections)
-                if isinstance(leaf, SupportAt) and leaf.group not in groups_of.get(leaf.nation, ()):
-                    problems.append(f"{at}: {leaf.nation} has no group {leaf.group}")
+            _check_condition(r.condition, at, sections, groups_of, problems)
+
+
+def _check_condition(
+    c: WinCondition,
+    at: str,
+    sections: Mapping[str, str],
+    groups_of: Mapping[str, set[str]],
+    problems: list[str],
+) -> None:
+    """A condition of bounded size that names what the world declares, a group by its
+    nation's own key."""
+    if depth(c) > MAX_DEPTH or len(leaves(c)) > MAX_PARTS:
+        problems.append(f"{at}: condition too large")
+    for leaf in leaves(c):
+        for name, section in _CONDITION_REFS.items():
+            _ref(problems, at, getattr(leaf, name, None), section, sections)
+        _refs(problems, at, getattr(leaf, "between", ()), "entity", sections)
+        if isinstance(leaf, SupportAt) and leaf.group not in groups_of.get(leaf.nation, ()):
+            problems.append(f"{at}: {leaf.nation} has no group {leaf.group}")
 
 
 def _polity_key(world: WorldFile, key: str) -> str | None:
@@ -3164,6 +3636,14 @@ def _emit_realism(world: WorldFile, ids: Mapping[str, str]) -> list[tuple[ev.Pay
         templates=templates,
         outlets=outlets,
         topics=tuple(_topic(t) for t in world.topics),
+        remits=tuple(_remit(r, ids) for r in world.remits),
+        programs=tuple(_program(p, ids) for p in world.programs),
+        questions=tuple(_question(q, ids, world.start_date) for q in world.questions),
+        arrangements=tuple(_arrangement(a, ids) for a in world.arrangements),
+        budgets=tuple(_budget(b, ids) for b in world.budgets),
+        raisings=tuple(_raising_plan(r, ids) for r in world.raisings),
+        loans=tuple(_loan_terms(t, ids) for t in world.loans),
+        reviews=tuple(_review(r, ids) for r in world.reviews),
     )
     out.append((declared, PUBLIC))
     for w in world.wars:
@@ -3247,6 +3727,7 @@ def _piece_kind(k: PieceKindDecl) -> PieceKind:
         cost=k.cost,
         lead_days=k.lead_days,
         raised_at=k.raised_at,
+        eligible_services=k.eligible_services,
     )
 
 

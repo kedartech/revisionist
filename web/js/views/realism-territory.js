@@ -21,7 +21,7 @@ import { askedForFull, browserFull, clampZoom } from '../map/view.js';
 import { areaAt } from '../map/hit.js';
 import { trace } from '../map/projection.js';
 import { drawOn, fillIn, underWay } from '../map/motion.js';
-import { economyPips, hasYields } from './realism-economy.js';
+import { heatFills, heatKey, heatLayer, heatTable, heatWords } from './realism-economy.js';
 import { capitalGlyph, forceGlyph, markSwatch, pipGlyph, stanceClass, warGlyph, whatWord } from './realism-map.js';
 import { reportMarks, reportSheet, reportTables, reportsOf, ringsAndThreats, threatsSwitch, tokenMark } from './realism-reports.js';
 import { battleLayer, battleTable } from './realism-battle.js';
@@ -757,6 +757,9 @@ export function territoryDrawing(map, shapes, givenOpts = {}) {
   const show = (key) => root?.querySelector(`.rl-tm-label[data-area="${key}"]`)?.classList.toggle('shown');
   const economy = opts.layer === 'economy';
   const diplomatic = opts.layer === 'diplomatic';
+  // the Economy layer's fills, from the server's heat block; none without it
+  const heat = economy ? heatLayer(opts.heat) : null;
+  const heatOf = (a) => (heat && a.kind === 'land' && heat.by.has(a.key) ? `, ${heatWords(heat, a.key)}` : '');
   // the clock a course draws itself and a territory fills by (`opts.clock`, the page's own when not
   // given); none on a still drawing or under reduced motion
   const moving = opts.still || reducedMotion() ? null : { ...opts.clock };
@@ -766,7 +769,7 @@ export function territoryDrawing(map, shapes, givenOpts = {}) {
     ...(map.orders ?? []).filter((o) => changed(shown.orders, o.order, o.to?.name ?? '')).map((o) => o.order),
   ] : []);
   // on the Diplomatic layer the lit areas are a picked envoy's moves (the theatre picks envoys only)
-  const targets = economy || opts.still ? [] : opts.targets ?? [];
+  const targets = opts.still ? [] : opts.targets ?? [];
   const front = ([a, b]) => b !== null && isFront(byKey.get(a), byKey.get(b));
   const borderKind = ([a, b]) => {
     if (b === null || !kinds.has(b)) return 'edge';
@@ -777,7 +780,8 @@ export function territoryDrawing(map, shapes, givenOpts = {}) {
   const clip = `rl-tm-clip-${clips}`;
   const tag = `rl-hp-${clips}`;
   const byKey = new Map((map.areas ?? []).map((a) => [a.key, a]));
-  const held = areas.filter((a) => a.kind === 'land' && a.holder && HOLD_PATTERNS[holderRelation(a)]);
+  // on the Economy layer the fills take the holders' place: no stripes or dots under them
+  const held = economy ? [] : areas.filter((a) => a.kind === 'land' && a.holder && HOLD_PATTERNS[holderRelation(a)]);
   // weather is the Military layer's: an area hatched only where it changes one of the seat's kinds
   const wx = diplomatic || economy ? new Map() : new Map([...weatherAreas(map)].filter(([key]) => shapes.areas?.[key]));
   // a territory that changed hands since the last drawing fills evenly with its new holder's tone
@@ -799,9 +803,10 @@ export function territoryDrawing(map, shapes, givenOpts = {}) {
   (shapes.backdrop ?? []).map((ring) => svg('path', { d: ringsPath(shapes.vertices, [ring], line), class: 'rl-tm-backdrop' })),
   areas.map((a) => svg('path', {
     d: ringsPath(shapes.vertices, shapes.areas[a.key].rings, line), class: `rl-area rl-area-${a.kind === 'sea' ? 'sea' : 'land'}`,
-    'data-area': a.key, 'aria-label': `${a.name}: ${areaKindWord(a)}, ${regions.get(a.region) ?? a.region}${heldBy(a)}`,
+    'data-area': a.key, 'aria-label': `${a.name}: ${areaKindWord(a)}, ${regions.get(a.region) ?? a.region}${heldBy(a)}${heatOf(a)}`,
     ...(opts.still ? {} : activate(() => { show(a.key); opts.onArea?.(a.key); })),
   })),
+  heat ? heatFills(heat, areas, (key) => ringsPath(shapes.vertices, shapes.areas[key].rings, line)) : null,
   held.map((a) => svg('path', {
     d: ringsPath(shapes.vertices, shapes.areas[a.key].rings, line), class: `rl-hold rl-hold-${holderRelation(a)}`,
     'data-area': a.key, fill: `url(#${tag}-${holderRelation(a)})`, 'aria-hidden': 'true',
@@ -824,9 +829,8 @@ export function territoryDrawing(map, shapes, givenOpts = {}) {
   diplomatic || economy ? null : ringsAndThreats({
     map, shapes, at, opts, areaPath: (key) => ringsPath(shapes.vertices, shapes.areas[key].rings, line),
   }),
-  economy ? economyPips(areas, labelAt, (attrs, x, y) => atPx(attrs, x, y))
-    : diplomatic ? [capitalsLayer(map, at, opts), marksLayer({ ...map, marks: envoyMarks(map) }, labelAt, at, opts)]
-      : marksLayer(map, labelAt, at, opts),
+  diplomatic ? [capitalsLayer(map, at, opts), marksLayer({ ...map, marks: envoyMarks(map) }, labelAt, at, opts)]
+    : marksLayer(map, labelAt, at, opts),
   diplomatic || economy ? null : raisingsLayer(map, labelAt, at, opts),
   diplomatic || economy ? null : reportMarks({ map, labelAt, atPx, activate, opts }),
   diplomatic || economy || !opts.token ? null : tokenMark(opts.token, labelAt.get(opts.token.at), atPx),
@@ -861,27 +865,33 @@ const toggle = (value, word, current, on, extra = {}) => h('button', {
 const fold = (label, items, current, on, more = '') => h('select', { class: `rl-tm-fold${more}`, 'aria-label': label, onchange: (e) => on?.(e.target.value) },
   items.map(([value, word]) => h('option', { value, selected: value === current }, word)));
 
-/** The regions the picker offers: the frame's key, the regions down to it, and the regions under it. */
-function regionsOf(map, frames, frame) {
-  const trail = regionTrail(map.regions, frame);
-  const here = trail.at(-1)?.key ?? '';
-  return { here, trail, under: regionChildren(map.regions, here).filter((r) => frames.has(r.key)) };
+/**
+ * Every region Jump to offers, in the tree's order, each under its parent: those with a frame
+ * (an area of the map in them), with their depth in the tree.
+ */
+function jumpRegions(map, frames) {
+  const out = [];
+  const walk = (key, depth) => {
+    for (const r of regionChildren(map.regions, key)) {
+      if (out.some((x) => x.r.key === r.key)) continue;
+      const framed = frames.has(r.key);
+      if (framed) out.push({ r, depth });
+      walk(r.key, framed ? depth + 1 : depth);
+    }
+  };
+  walk('', 0);
+  return out;
 }
 
-/** The region picker: the whole map, the regions down to the frame, and the regions under it. */
-function regionPicker(map, frames, frame, onFrame, wide = '') {
-  const { here, trail, under } = regionsOf(map, frames, frame);
-  return h('div', { class: `rl-filters rl-tm-regions${wide}`, role: 'group', 'aria-label': 'Region' },
-    toggle('', 'Whole map', here, onFrame),
-    trail.map((r) => toggle(r.key, r.name, here, onFrame)),
-    under.length ? h('span', { class: 'rl-tm-under', 'aria-hidden': 'true' }, '›') : null,
-    under.map((r) => toggle(r.key, r.name, here, onFrame)));
-}
-
-/** The region picker as one control. */
-function regionFold(map, frames, frame, onFrame) {
-  const { here, trail, under } = regionsOf(map, frames, frame);
-  return fold('Region', [['', 'Whole map'], ...[...trail, ...under].map((r) => [r.key, r.name])], here, onFrame, ' rl-tm-fold-region');
+/** Jump to: one control that frames the map on the whole of it or on any declared region. */
+function regionJump(map, frames, frame, onFrame) {
+  const here = regionTrail(map.regions, frame).at(-1)?.key ?? '';
+  const pad = (depth) => '\u00a0\u00a0'.repeat(depth);
+  return h('div', { class: 'rl-filters rl-tm-regions', role: 'group', 'aria-label': 'Region' },
+    h('span', { class: 'rl-tm-jumpword', 'aria-hidden': 'true' }, 'Jump to'),
+    h('select', { class: 'rl-tm-jump', 'aria-label': 'Jump to region', onchange: (e) => onFrame?.(e.target.value) },
+      h('option', { value: '', selected: here === '' }, 'Whole map'),
+      jumpRegions(map, frames).map(({ r, depth }) => h('option', { value: r.key, selected: r.key === here }, `${pad(depth)}${r.name}`))));
 }
 
 /** Whether the map is in the room's full screen: the room marks its root (`opts.onFull`). */
@@ -1039,9 +1049,11 @@ function markTable(map, onFind) {
 export function territoryView(map, shapes, opts = {}) {
   const mode = opts.mode === 'list' ? 'list' : 'map';
   const offered = offeredLayers(map);
-  // the economy layer comes last, and never becomes the board's first view
+  // the economy layer comes last, and never becomes the board's first view; with no heat block
+  // (or no public scale in it) it is not offered, and the rest of the map is drawn as ever
   const first = offered[0] ?? 'military';
-  if (hasYields(map)) offered.push(...(offered.length ? [] : ['military']), 'economy');
+  const heat = heatLayer(opts.heat);
+  if (heat) offered.push(...(offered.length ? [] : ['military']), 'economy');
   const layer = offered.includes(opts.layer) ? opts.layer : first;
   const frames = shapes ? regionFrames(map, shapes) : null;
   const frame = frames?.has(opts.frame ?? '') ? opts.frame ?? '' : '';
@@ -1056,9 +1068,7 @@ export function territoryView(map, shapes, opts = {}) {
   const threats = mode === 'map' && layer === 'military' ? threatsSwitch(map, opts.threats, opts.onThreats) : null;
   const showAs = h('div', { class: 'rl-filters', role: 'group', 'aria-label': 'Show as' },
     toggle('map', 'Map', mode, opts.onMode), toggle('list', 'List', mode, opts.onMode));
-  const regions = mode === 'map' && frames
-    ? [regionPicker(map, frames, frame, opts.onFrame, wide), over ? regionFold(map, frames, frame, opts.onFrame) : null]
-    : [];
+  const regions = mode === 'map' && frames ? regionJump(map, frames, frame, opts.onFrame) : null;
   const zooms = mode === 'map' && frames
     ? h('div', { class: 'rl-filters rl-tm-zoom', role: 'group', 'aria-label': 'Zoom' },
       ZOOMS.map((z) => toggle(z, `${z}×`, zoom, (v) => opts.onView?.({ zoom: v, centre: opts.centre ?? null }), { 'aria-label': `Zoom ${z} times` })))
@@ -1073,7 +1083,8 @@ export function territoryView(map, shapes, opts = {}) {
   const figure = mode === 'map' ? h('figure', { class: 'rl-map-figure' },
     shapes ? territoryDrawing(map, shapes, { ...opts, layer, frame, zoom }) : h('p', { class: 'muted rl-tm-wait' }, opts.waiting ?? 'Drawing the map…')) : null;
   const body = mode === 'list'
-    ? [areaTable(map), (map.marks ?? []).length ? markTable(map, find) : null, reportTables(map, opts), battleTable(opts.battles, opts.onBattle)]
+    ? [areaTable(map), layer === 'economy' && heat ? heatTable(heat, map.areas ?? []) : null,
+      (map.marks ?? []).length ? markTable(map, find) : null, reportTables(map, opts), battleTable(opts.battles, opts.onBattle)]
     : over
       ? [h('div', { class: 'rl-tm-stage' },
         h('div', { class: 'rl-tm-corner rl-tm-top' },
@@ -1084,7 +1095,8 @@ export function territoryView(map, shapes, opts = {}) {
       : [figure, area, report, weather, raise];
   const bar = mode === 'map' && over ? null : h('div', { class: 'rl-bar' }, layers, threats, showAs, regions, zooms, full);
   // the Diplomatic layer's key (realism-diplomacy.js): nations, capitals, public pacts and envoys
-  const key = layer === 'diplomatic' ? (typeof opts.diplomacy === 'function' ? opts.diplomacy() : opts.diplomacy) : null;
+  const key = layer === 'diplomatic' ? (typeof opts.diplomacy === 'function' ? opts.diplomacy() : opts.diplomacy)
+    : layer === 'economy' && heat && mode === 'map' ? heatKey(heat, map.areas ?? []) : null;
   const section = h('section', { class: `rl-map rl-tmap${over ? ' rl-tm-overlay' : ''}`, 'aria-labelledby': 'rl-map-h' },
     h('h2', { id: 'rl-map-h', class: over ? 'sr-only' : null }, 'Map'),
     over ? null : h('p', { class: 'muted' }, 'The board as the game\'s map draws it; your pieces and reports from your own papers.'),

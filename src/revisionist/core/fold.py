@@ -15,6 +15,7 @@ import hashlib
 import json
 from collections.abc import Iterable, Mapping
 from datetime import date, timedelta
+from functools import partial
 
 from pydantic import JsonValue, ValidationError
 
@@ -55,21 +56,29 @@ from revisionist.core.ontology import (
 )
 from revisionist.core.realism import (
     agreement,
+    arrangement,
     conference,
     defiance,
+    delegation,
     detect,
     economy,
     elections,
+    force_loan,
     groups,
     kinds,
     locks,
     offers,
     office,
+    political_round,
     posts,
+    publication,
+    service_budget,
+    service_raising,
     trade,
 )
 from revisionist.core.realism.agenda import MANDATE_CAP, MandateStatus, PlayStyle, opening_id
 from revisionist.core.realism.answer import AnswerLog
+from revisionist.core.realism.arrangement import Arrangement
 from revisionist.core.realism.battle import Battle
 from revisionist.core.realism.card import Domain, Post, PostPart, SeatCard, post_part, with_part
 from revisionist.core.realism.document import Document
@@ -92,6 +101,8 @@ from revisionist.core.realism.effect import (
     SetEngagement,
     ShiftDisposition,
 )
+from revisionist.core.realism.force_loan import Status as LoanStatus
+from revisionist.core.realism.force_loan import Terms as LoanTerms
 from revisionist.core.realism.geography import Feature
 from revisionist.core.realism.holders import Holding
 from revisionist.core.realism.kinds import Kinds
@@ -105,6 +116,15 @@ from revisionist.core.realism.pipeline import (
     StepAction,
     StepKind,
 )
+from revisionist.core.realism.program import MeasureStatus, Program
+from revisionist.core.realism.publication import Review
+from revisionist.core.realism.publication import Status as PublicationStatus
+from revisionist.core.realism.question import Question, QuestionStatus
+from revisionist.core.realism.remits import Remit
+from revisionist.core.realism.service_budget import Budget, Service
+from revisionist.core.realism.service_raising import Plan as RaisingPlan
+from revisionist.core.realism.service_raising import Raising
+from revisionist.core.realism.service_raising import Status as RaisingStatus
 from revisionist.core.realism.territory import holder as territory_holder
 from revisionist.core.realism.war import WarEnd, at_war, polity_of
 from revisionist.core.state import (
@@ -381,6 +401,157 @@ def _incident_choice_filed(state: State, p: ev.IncidentChoiceFiled) -> State:
     )
 
 
+def _political_act_filed(state: State, p: ev.PoliticalActFiled) -> State:
+    """A seat's sealed political act (GRM), kept by its seat and key until its round. A
+    key is filed once: a second act under it is not a retry."""
+    if Rule.POLITICAL_ACTIONS not in state.rules:
+        raise FoldError("political_act_filed needs the political_actions rule")
+    key = p.act.slot
+    if key in state.political_acts:
+        raise FoldError(f"political act {key} is filed twice")
+    if political_round.shut(state, p.act.request.round, p.act.filed):
+        raise FoldError(f"political act {key} is filed for a closed round")
+    return state.model_copy(update={"political_acts": _put(state.political_acts, key, p.act)})
+
+
+def _rounds_rule(state: State, kind: str) -> None:
+    if Rule.POLITICAL_ROUNDS not in state.rules:
+        raise FoldError(f"{kind} needs the political_rounds rule")
+
+
+def _declared_question(state: State, questions: Mapping[str, Question], q: Question) -> None:
+    """A question is declared once, with ``political_rounds`` on, by a polity, for
+    people that exist (QDY)."""
+    _rounds_rule(state, "a question")
+    _fresh(questions, q.key, "question")
+    if _need(state.entities, q.nation, "entity").kind is not EntityKind.POLITY:
+        raise FoldError(f"question {q.key}: {q.nation} is not a polity")
+    for person in q.managers | q.deciders:
+        _need(state.entities, person, "entity")
+
+
+def _question_set(state: State, p: ev.QuestionSet) -> State:
+    """A question moved (QDY): only an open or pending question moves, and only its
+    agenda; its key, nation, members and terms are the world's."""
+    _rounds_rule(state, "question_set")
+    q = p.question
+    was = _need(state.questions, q.key, "question")
+    if was.status is QuestionStatus.DECIDED:
+        raise FoldError(f"question {q.key} is not open")
+    if was.terms() != q.terms():
+        raise FoldError(f"question {q.key} keeps its key, nation, members and terms")
+    update: dict[str, object] = {"questions": _put(state.questions, q.key, q)}
+    if q.status is QuestionStatus.DECIDED:
+        update["question_choices"] = {
+            slot: c for slot, c in state.question_choices.items() if c.question != q.key
+        }
+    return state.model_copy(update=update)
+
+
+def _question_choice_cast(state: State, p: ev.QuestionChoiceCast) -> State:
+    """A member's sealed choice (QDY), on an open question, on its motion as it stands."""
+    _rounds_rule(state, "question_choice_cast")
+    c = p.choice
+    q = _need(state.questions, c.question, "question")
+    if c.person not in q.deciders:
+        raise FoldError(f"{c.person} does not decide question {q.key}")
+    if q.status is not QuestionStatus.OPEN or c.version != q.version:
+        raise FoldError(f"question {q.key} is not open to that choice")
+    return state.model_copy(update={"question_choices": _put(state.question_choices, c.slot, c)})
+
+
+def _arrangements_rule(state: State, kind: str) -> None:
+    if Rule.ARRANGEMENTS not in state.rules:
+        raise FoldError(f"{kind} needs the arrangements rule")
+
+
+def _declared_arrangement(
+    state: State, arrangements: Mapping[EntityId, Arrangement], a: Arrangement
+) -> None:
+    """An arrangement is declared once per polity, with ``arrangements`` on, naming only
+    that polity's offices, each change still unraised (ARG)."""
+    _arrangements_rule(state, "an arrangement")
+    _fresh(arrangements, a.nation, "arrangement")
+    if _need(state.entities, a.nation, "entity").kind is not EntityKind.POLITY:
+        raise FoldError(f"arrangement {a.nation}: not a polity")
+    if a.version or any(p.against is not None for p in a.proposals):
+        raise FoldError(f"arrangement {a.nation}: declared with a change already raised")
+    named = [*a.consent, *a.delegation, *a.censor, *a.portfolio]
+    for p in a.proposals:
+        named.extend([*p.delta.give, *p.delta.take])
+    for post in named:
+        _office(state, post, f"arrangement {a.nation}")
+        if polity_of(state, state.assets[post].controller) != a.nation:
+            raise FoldError(f"arrangement {a.nation}: {post} is not its office")
+
+
+def _arrangement_set(state: State, p: ev.ArrangementSet) -> State:
+    """A change raised or settled (ARG), exactly as ``arrangement`` makes it from the
+    arrangement as it stands: raised for the consent holders of the day it names, or
+    settled whole on its question's outcome, else void."""
+    _arrangements_rule(state, "arrangement_set")
+    was = _need(state.arrangements, p.arrangement.nation, "arrangement")
+    found = was.proposal(p.proposal)
+    if found is None:
+        raise FoldError(f"arrangement {was.nation}: no change {p.proposal}")
+    update: dict[str, object] = {}
+    if found.against is None:
+        q = p.question
+        if q is None or q.raised_on is None:
+            raise FoldError(f"change {p.proposal} is raised with its question")
+        _fresh(state.questions, q.key, "question")
+        expected = arrangement.raised(was, p.proposal, partial(posts.holder, state), q.raised_on)
+        if expected != (p.arrangement, q):
+            raise FoldError(f"change {p.proposal} is not raised as it stands")
+        update["questions"] = _put(state.questions, q.key, q)
+    else:
+        q = _need(state.questions, p.proposal, "question")
+        if found.settled or q.outcome is None or p.question is not None:
+            raise FoldError(f"change {p.proposal} is not waiting to settle")
+        if arrangement.settled(was, p.proposal, q.outcome) != p.arrangement:
+            raise FoldError(f"change {p.proposal} is not settled as it stands")
+    update["arrangements"] = _put(state.arrangements, was.nation, p.arrangement)
+    return state.model_copy(update=update)
+
+
+def _political_round_closed(state: State, p: ev.PoliticalRoundClosed) -> State:
+    """A day's political round closed (QDY): rounds close one at a time, in date order,
+    and only with ``political_rounds`` on."""
+    if Rule.POLITICAL_ROUNDS not in state.rules:
+        raise FoldError("political_round_closed needs the political_rounds rule")
+    last = state.political_round
+    if last is not None and p.on <= last:
+        raise FoldError(f"the political round of {p.on} is closed already")
+    return state.model_copy(update={"political_round": p.on})
+
+
+def _program(state: State, programs: Mapping[str, Program], program: Program) -> None:
+    """A program is declared once, with ``political_programs`` on, by a polity, its
+    measures not yet enacted."""
+    if Rule.POLITICAL_PROGRAMS not in state.rules:
+        raise FoldError(f"program {program.key}: a program needs the political_programs rule")
+    _fresh(programs, program.key, "program")
+    if _need(state.entities, program.nation, "entity").kind is not EntityKind.POLITY:
+        raise FoldError(f"program {program.key}: {program.nation} is not a polity")
+    if any(m.status is not MeasureStatus.PENDING for m in program.measures):
+        raise FoldError(f"program {program.key}: a measure is declared enacted")
+
+
+def _measure_enacted(state: State, p: ev.MeasureEnacted) -> State:
+    """A pending measure enacted, once: a second enactment is refused, so a replay or a
+    repeated walk cannot count it twice."""
+    program = _need(state.programs, p.program, "program")
+    measure = program.measure(p.measure)
+    if measure is None:
+        raise FoldError(f"program {p.program} has no measure {p.measure}")
+    if measure.status is MeasureStatus.ENACTED:
+        raise FoldError(f"measure {p.measure} of {p.program} is enacted twice")
+    enacted = measure.model_copy(update={"status": MeasureStatus.ENACTED})
+    measures = tuple(enacted if m.key == p.measure else m for m in program.measures)
+    programs = _put(state.programs, p.program, program.model_copy(update={"measures": measures}))
+    return state.model_copy(update={"programs": programs})
+
+
 def _ask_answered(state: State, p: ev.AskAnswered) -> State:
     """The card's answer to an ask, once, with ``ask_answers`` on, for a person no seat
     with a desk holds (AAK); or, with ``deciders`` on, a matter's answer on its due day
@@ -429,6 +600,7 @@ def _groups_declared(state: State, p: ev.GroupsDeclared) -> State:
         raise FoldError("groups are declared once")
     found: dict[EntityId, tuple[groups.Group, ...]] = {}
     themes: dict[EntityId, tuple[groups.Theme, ...]] = {}
+    acts: dict[EntityId, tuple[groups.GroupAct, ...]] = {}
     for nation in p.nations:
         _fresh(found, nation.nation, "groups of nation")
         if _need(state.entities, nation.nation, "entity").kind is not EntityKind.POLITY:
@@ -436,6 +608,10 @@ def _groups_declared(state: State, p: ev.GroupsDeclared) -> State:
         found[nation.nation] = nation.groups
         if nation.themes:
             themes[nation.nation] = nation.themes
+        if nation.acts:
+            if Rule.GROUP_ACTIONS not in state.rules:
+                raise FoldError("groups_declared: group acts need the group_actions rule")
+            acts[nation.nation] = nation.acts
     classes: dict[groups.Happening, groups.KindClass] = {}
     for c in p.classes:
         _fresh(classes, c.kind, "class of happening")
@@ -466,6 +642,7 @@ def _groups_declared(state: State, p: ev.GroupsDeclared) -> State:
             "classes": classes,
             "places": p.places,
             "elections": p.elections,
+            "acts": acts,
         }
     )
     return state.model_copy(update={"groups": g})
@@ -627,6 +804,166 @@ def _commanded(state: State, piece: Feature) -> State:
     return state.model_copy(update={"cards": cards})
 
 
+def _raised_by_service(state: State, fid: FeatureId) -> Raising | None:
+    """The done raising whose piece ``fid`` is, with ``service_raising`` on (RAI)."""
+    if not service_raising.on(state):
+        return None
+    return next(
+        (
+            r
+            for r in state.service_raisings.values()
+            if r.piece_id == fid and r.status is RaisingStatus.DONE
+        ),
+        None,
+    )
+
+
+def _granted(state: State, piece: Feature, commander: EntityId | None) -> State:
+    """A piece a service raised (RAI): commanded by its one named commander alone, in the
+    field of his card that commands its domain, else his first field that commands
+    forces, else his first field. Nobody when he has no card or no field."""
+    card = state.cards.get(commander) if commander is not None else None
+    if commander is None or card is None or not card.authority:
+        return state
+    where = kinds.domain(state, piece)
+
+    def alike(dm: Domain) -> bool:
+        return any(
+            (other := state.features.get(f)) is not None
+            and other.side == piece.side
+            and kinds.domain(state, other) is where
+            for f in dm.forces
+        )
+
+    fields = card.authority
+    at = next(
+        (i for i, dm in enumerate(fields) if alike(dm)),
+        next((i for i, dm in enumerate(fields) if dm.forces), 0),
+    )
+    authority = tuple(
+        dm.model_copy(update={"forces": (*dm.forces, piece.feature_id)}) if i == at else dm
+        for i, dm in enumerate(fields)
+    )
+    cards = _put(state.cards, commander, card.model_copy(update={"authority": authority}))
+    return state.model_copy(update={"cards": cards})
+
+
+def _raising_set(state: State, p: ev.RaisingSet) -> State:
+    """A raising by a service moved (RAI): of a nation with a budget, by one of its
+    services, of a kind that service may raise; a done raising does not move again."""
+    if not service_raising.on(state):
+        raise FoldError("raising_set needs the service_raising rule")
+    r = p.raising
+    b = state.economy.budgets.get(r.nation)
+    if b is None or b.service(r.service) is None:
+        raise FoldError(f"raising {r.raising_id}: no such service of {r.nation}")
+    kind = state.kinds.pieces.get(r.kind) if state.kinds is not None else None
+    if kind is None or r.service not in kind.eligible_services:
+        raise FoldError(f"raising {r.raising_id}: {r.service} may not raise {r.kind}")
+    was = state.service_raisings.get(r.raising_id)
+    if was is not None and was.status in (
+        RaisingStatus.DONE,
+        RaisingStatus.REFUSED,
+        RaisingStatus.CANCELLED,
+    ):
+        raise FoldError(f"raising {r.raising_id}: already {was.status}")
+    raisings = _put(state.service_raisings, r.raising_id, r)
+    return state.model_copy(update={"service_raisings": raisings})
+
+
+def _publication_rule(state: State, kind: str) -> None:
+    if not publication.on(state):
+        raise FoldError(f"{kind} needs the publication rule")
+
+
+def _publication_set(state: State, p: ev.PublicationSet) -> State:
+    """A publication moved (PWH): put out by a seat whose person holds its paper, then
+    decided once; a decided publication does not move again, and its paper and page
+    stay as they were put out."""
+    _publication_rule(state, "publication_set")
+    pub = p.publication
+    _need(state.documents, pub.source, "document")
+    _need(state.entities, pub.nation, "entity")
+    was = state.publications.get(pub.publication_id)
+    if was is None and pub.status is not PublicationStatus.PENDING:
+        if pub.status is not PublicationStatus.RELEASED or pub.due != pub.round:
+            raise FoldError(f"publication {pub.publication_id}: decided before it waited")
+    if was is not None:
+        if was.status is not PublicationStatus.PENDING or pub.status is PublicationStatus.PENDING:
+            raise FoldError(f"publication {pub.publication_id}: already {was.status}")
+        if (was.source, was.page.body, was.publisher) != (pub.source, pub.page.body, pub.publisher):
+            raise FoldError(f"publication {pub.publication_id}: changed in its decision")
+    update: dict[str, object] = {"publications": _put(state.publications, pub.publication_id, pub)}
+    if pub.status is not PublicationStatus.PENDING:
+        update["censor_choices"] = {
+            slot: c
+            for slot, c in state.censor_choices.items()
+            if c.publication_id != pub.publication_id
+        }
+    return state.model_copy(update=update)
+
+
+def _delegation_set(state: State, p: ev.DelegationSet) -> State:
+    """A grant moved (DLG): handed over once, told its revocation once, closed once; what
+    it lends, to whom and until when never moves."""
+    if not delegation.on(state):
+        raise FoldError("delegation_set needs the delegations rule")
+    d = p.delegation
+    _need(state.entities, d.nation, "entity")
+    _need(state.entities, d.grantor, "entity")
+    _need(state.entities, d.grantee, "entity")
+    _need(state.assets, d.grantor_post, "asset")
+    was = state.delegations.get(d.delegation_id)
+    if was is None:
+        if d.told is not None or d.closed is not None:
+            raise FoldError(f"delegation {d.delegation_id}: moved before it was handed over")
+    else:
+        if was.terms() != d.terms() or was.closed is not None:
+            raise FoldError(f"delegation {d.delegation_id}: changed after it was handed over")
+        if was.told is not None and (d.told, d.revoked_on) != (was.told, was.revoked_on):
+            raise FoldError(f"delegation {d.delegation_id}: revoked twice")
+        if d.closed is None and (was.told is not None or d.told is None):
+            raise FoldError(f"delegation {d.delegation_id}: moved without a change")
+    return state.model_copy(update={"delegations": _put(state.delegations, d.delegation_id, d)})
+
+
+def _censor_choice_cast(state: State, p: ev.CensorChoiceCast) -> State:
+    """A censor's sealed choice (PWH), on a waiting publication of his nation, by its due
+    day. A withholding stands: a later choice by the same seat does not lift it."""
+    _publication_rule(state, "censor_choice_cast")
+    c = p.choice
+    pub = _need(state.publications, c.publication_id, "publication")
+    if pub.status is not PublicationStatus.PENDING or c.cast > pub.due:
+        raise FoldError(f"publication {pub.publication_id} is not open to that choice")
+    if c.person not in publication.censors(state, pub.nation):
+        raise FoldError(f"{c.person} does not censor for {pub.nation}")
+    was = state.censor_choices.get(c.slot)
+    if was is not None and not was.release:
+        c = was
+    return state.model_copy(update={"censor_choices": _put(state.censor_choices, c.slot, c)})
+
+
+def _narrative_written(state: State, p: ev.WakeNarrativeWritten) -> State:
+    """A block of a closed wake's narrative (``wake_narrative``): written once by its key,
+    for a seat of the game or for every seat."""
+    if Rule.WAKE_NARRATIVE not in state.rules:
+        raise FoldError("wake_narrative_written needs the wake_narrative rule")
+    b = p.block
+    _fresh(state.narratives, b.key, "narrative")
+    if b.seat_id is not None:
+        _need(state.seats, b.seat_id, "seat")
+    if b.wake > state.tick:
+        raise FoldError(f"narrative {b.key} tells wake {b.wake}, not yet run")
+    return state.model_copy(update={"narratives": _put(state.narratives, b.key, b)})
+
+
+def _declared_review(state: State, reviews: Mapping[EntityId, Review], r: Review) -> None:
+    """A review is declared once per nation, with ``publication`` on (PWH)."""
+    _publication_rule(state, "a review")
+    _fresh(reviews, r.nation, "review")
+    _need(state.entities, r.nation, "entity")
+
+
 def _card_post(state: State, cards: Mapping[EntityId, SeatCard], c: SeatCard) -> None:
     """A card's post is an office its person holds, no other card's, with ``posts`` on."""
     if Rule.POSTS not in state.rules:
@@ -637,6 +974,118 @@ def _card_post(state: State, cards: Mapping[EntityId, SeatCard], c: SeatCard) ->
         raise FoldError(f"card {c.person}: {c.post} is not an office the person holds")
     if any(other.post == c.post for other in cards.values()):
         raise FoldError(f"card {c.person}: {c.post} is another card's post")
+
+
+def _remit(state: State, remits: Mapping[AssetId, Remit], remit: Remit) -> None:
+    """A remit is one office's, once, with ``office_remits`` on; its grants lend to people."""
+    if Rule.OFFICE_REMITS not in state.rules:
+        raise FoldError(f"remit {remit.post}: a remit needs the office_remits rule")
+    _fresh(remits, remit.post, "remit")
+    _office(state, remit.post, "remit")
+    for g in remit.grants:
+        if _need(state.entities, g.to, "entity").kind is not EntityKind.PERSON:
+            raise FoldError(f"remit {remit.post}: grant {g.key} is not to a person")
+
+
+def _budget_shape(b: Budget) -> Budget:
+    """What a world declares of a budget; the rest the months move."""
+    return Budget(
+        nation=b.nation,
+        splitter=b.splitter,
+        request_day=b.request_day,
+        split_day=b.split_day,
+        services=tuple(
+            Service(key=s.key, office=s.office, members=s.members, share=s.share, floors=s.floors)
+            for s in b.services
+        ),
+    )
+
+
+def _declared_budget(state: State, budgets: Mapping[EntityId, Budget], b: Budget) -> None:
+    """A budget is declared once per polity, with ``service_budgets`` on, naming only
+    that polity's offices, before any month (BGT)."""
+    if not service_budget.on(state):
+        raise FoldError("a budget needs the service_budgets rule")
+    _fresh(budgets, b.nation, "budget")
+    if _need(state.entities, b.nation, "entity").kind is not EntityKind.POLITY:
+        raise FoldError(f"budget {b.nation}: not a polity")
+    if b != _budget_shape(b):
+        raise FoldError(f"budget {b.nation}: declared with a month already split")
+    for post in (b.splitter, *(p for s in b.services for p in (s.office, *s.members))):
+        _office(state, post, f"budget {b.nation}")
+        if polity_of(state, state.assets[post].controller) != b.nation:
+            raise FoldError(f"budget {b.nation}: {post} is not its office")
+
+
+def _loan_set(state: State, p: ev.LoanSet) -> State:
+    """A force loan moved (LON): between two offices of one nation's budget with its loan
+    terms; a lent loan names its piece; an ended loan does not move again. Command of the
+    piece stays where it is: a loan never touches a card."""
+    if not force_loan.on(state):
+        raise FoldError("loan_set needs the force_loans rule")
+    x = p.loan
+    b = state.economy.budgets.get(x.nation)
+    if b is None or x.nation not in state.loan_terms:
+        raise FoldError(f"loan {x.loan_id}: {x.nation} has no loan terms")
+    if not force_loan.above(b, x.borrower_post) and x.borrower_post != b.splitter:
+        raise FoldError(f"loan {x.loan_id}: {x.borrower_post} is not an office of its budget")
+    if x.status is LoanStatus.LENT and x.piece_id is None:
+        raise FoldError(f"loan {x.loan_id}: lent with no piece")
+    was = state.force_loans.get(x.loan_id)
+    if was is not None and was.status not in force_loan.OPEN:
+        raise FoldError(f"loan {x.loan_id}: already {was.status}")
+    return state.model_copy(update={"force_loans": _put(state.force_loans, x.loan_id, x)})
+
+
+def _declared_terms(
+    state: State,
+    budgets: Mapping[EntityId, Budget],
+    terms: Mapping[EntityId, LoanTerms],
+    declared: LoanTerms,
+) -> None:
+    """Loan terms are declared once per nation with a budget, with ``force_loans`` on
+    (LON)."""
+    if not force_loan.on(state):
+        raise FoldError("loan terms need the force_loans rule")
+    _fresh(terms, declared.nation, "loan terms")
+    if declared.nation not in budgets:
+        raise FoldError(f"loan terms {declared.nation}: no budget")
+
+
+def _declared_plan(
+    state: State,
+    budgets: Mapping[EntityId, Budget],
+    plans: Mapping[EntityId, RaisingPlan],
+    plan: RaisingPlan,
+) -> None:
+    """A raising plan is declared once per nation with a budget, with ``service_raising``
+    on (RAI)."""
+    if not service_raising.on(state):
+        raise FoldError("a raising plan needs the service_raising rule")
+    _fresh(plans, plan.nation, "raising plan")
+    if plan.nation not in budgets:
+        raise FoldError(f"raising plan {plan.nation}: no budget")
+
+
+def _budget_set(state: State, p: ev.BudgetSet) -> State:
+    """A nation's budget moved (BGT): its declared shape kept, every allotment within its
+    service's envelope."""
+    if not service_budget.on(state):
+        raise FoldError("budget_set needs the service_budgets rule")
+    was = state.economy.budgets.get(p.budget.nation)
+    if was is None:
+        raise FoldError(f"budget_set: {p.budget.nation} declared no budget")
+    if _budget_shape(was) != _budget_shape(p.budget):
+        raise FoldError(f"budget {was.nation}: not as declared")
+    for s in p.budget.services:
+        if not s.envelope.covers(service_budget.total(s.allotted.values())):
+            raise FoldError(f"budget {was.nation}: {s.key} allots more than its envelope")
+        if not set(s.allotted) <= s.members:
+            raise FoldError(f"budget {was.nation}: {s.key} allots to an office not its own")
+    budgets = _put(state.economy.budgets, was.nation, p.budget)
+    return state.model_copy(
+        update={"economy": state.economy.model_copy(update={"budgets": budgets})}
+    )
 
 
 def _office(state: State, post: AssetId, what: str) -> None:
@@ -1331,6 +1780,19 @@ def _mutate(state: State, event: Event) -> State:
             | ev.IncidentOpened()
             | ev.IncidentAnswered()
             | ev.IncidentChoiceFiled()
+            | ev.PoliticalActFiled()
+            | ev.PoliticalRoundClosed()
+            | ev.QuestionSet()
+            | ev.QuestionChoiceCast()
+            | ev.ArrangementSet()
+            | ev.BudgetSet()
+            | ev.RaisingSet()
+            | ev.LoanSet()
+            | ev.PublicationSet()
+            | ev.CensorChoiceCast()
+            | ev.DelegationSet()
+            | ev.WakeNarrativeWritten()
+            | ev.MeasureEnacted()
             | ev.MatterChosen()
             | ev.OfferMade()
             | ev.OfferSettled()
@@ -1535,6 +1997,38 @@ def _realism(state: State, p: ev.Payload) -> State:
                 if _need(state.entities, outlet.polity, "entity").kind is not EntityKind.POLITY:
                     raise FoldError(f"outlet {outlet.outlet_id}: {outlet.polity} is not a polity")
                 outlets[outlet.outlet_id] = outlet
+            remits = dict(state.remits)
+            for remit in p.remits:
+                _remit(state, remits, remit)
+                remits[remit.post] = remit
+            programs = dict(state.programs)
+            for program in p.programs:
+                _program(state, programs, program)
+                programs[program.key] = program
+            questions = dict(state.questions)
+            for declared in p.questions:
+                _declared_question(state, questions, declared)
+                questions[declared.key] = declared
+            arrangements = dict(state.arrangements)
+            for declared_arrangement in p.arrangements:
+                _declared_arrangement(state, arrangements, declared_arrangement)
+                arrangements[declared_arrangement.nation] = declared_arrangement
+            budgets = dict(state.economy.budgets)
+            for declared_budget in p.budgets:
+                _declared_budget(state, budgets, declared_budget)
+                budgets[declared_budget.nation] = declared_budget
+            plans = dict(state.raising_plans)
+            for plan in p.raisings:
+                _declared_plan(state, budgets, plans, plan)
+                plans[plan.nation] = plan
+            loan_terms = dict(state.loan_terms)
+            for declared_terms in p.loans:
+                _declared_terms(state, budgets, loan_terms, declared_terms)
+                loan_terms[declared_terms.nation] = declared_terms
+            reviews = dict(state.publication_reviews)
+            for review in p.reviews:
+                _declared_review(state, reviews, review)
+                reviews[review.nation] = review
             return state.model_copy(
                 update={
                     "cards": cards,
@@ -1543,6 +2037,14 @@ def _realism(state: State, p: ev.Payload) -> State:
                     "templates": templates,
                     "outlets": outlets,
                     "topics": topics,
+                    "remits": remits,
+                    "programs": programs,
+                    "questions": questions,
+                    "arrangements": arrangements,
+                    "economy": state.economy.model_copy(update={"budgets": budgets}),
+                    "raising_plans": plans,
+                    "loan_terms": loan_terms,
+                    "publication_reviews": reviews,
                 }
             )
         case ev.DocumentIssued():
@@ -1654,13 +2156,12 @@ def _realism(state: State, p: ev.Payload) -> State:
             ):
                 raise FoldError(f"feature {ft.feature_id} cannot go back or change kind")
             state = state.model_copy(update={"features": _put(state.features, ft.feature_id, ft)})
-            if (
-                was is None
-                and ft.piece is not None
-                and ft.detached_from is None
-                and Rule.RAISING in state.rules
-            ):
-                return _commanded(state, ft)
+            if was is None and ft.piece is not None and ft.detached_from is None:
+                raised = _raised_by_service(state, ft.feature_id)
+                if raised is not None:
+                    return _granted(state, ft, raised.commander)
+                if Rule.RAISING in state.rules:
+                    return _commanded(state, ft)
             return state
         case ev.WarDeclared():
             w = p.war
@@ -1812,6 +2313,32 @@ def _realism(state: State, p: ev.Payload) -> State:
             return _incident_answered(state, p)
         case ev.IncidentChoiceFiled():
             return _incident_choice_filed(state, p)
+        case ev.PoliticalActFiled():
+            return _political_act_filed(state, p)
+        case ev.PoliticalRoundClosed():
+            return _political_round_closed(state, p)
+        case ev.QuestionSet():
+            return _question_set(state, p)
+        case ev.QuestionChoiceCast():
+            return _question_choice_cast(state, p)
+        case ev.ArrangementSet():
+            return _arrangement_set(state, p)
+        case ev.BudgetSet():
+            return _budget_set(state, p)
+        case ev.RaisingSet():
+            return _raising_set(state, p)
+        case ev.LoanSet():
+            return _loan_set(state, p)
+        case ev.PublicationSet():
+            return _publication_set(state, p)
+        case ev.WakeNarrativeWritten():
+            return _narrative_written(state, p)
+        case ev.CensorChoiceCast():
+            return _censor_choice_cast(state, p)
+        case ev.DelegationSet():
+            return _delegation_set(state, p)
+        case ev.MeasureEnacted():
+            return _measure_enacted(state, p)
         case ev.MatterChosen():
             return _matter_chosen(state, p)
         case ev.OfferMade():

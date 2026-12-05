@@ -19,7 +19,7 @@ import { figuresThere } from './realism-piece.js';
 import { raiseEntries, raiseSheet } from './realism-raise.js';
 import { intelTokens, tokenBar, tokenChip, tokenOrder, tokenTargets } from './realism-reports.js';
 import { territoryDrawing, territoryView } from './realism-territory.js';
-import { formCheck, heldOn, isLocked, keptCheck, lockCheck, lockedChoice, locksOn } from './realism-locks.js';
+import { formCheck, heldOn, isLocked, keptCheck, lockCheck, lockChecks, lockedChoice, locksOn } from './realism-locks.js';
 import { diplomacyKey } from './realism-diplomacy.js';
 import { capitalAt, ownCapital } from './realism-capital.js';
 
@@ -175,9 +175,9 @@ export function pieceMoves(rv, mark) {
   if (!mark || !Array.isArray(rv.map?.areas) || !rv.map.areas.length) return null;
   const form = pieceForm(rv.desk?.levers, mark);
   if (!form || !mark.piece?.moves?.length) return null;
-  // a form may offer places: each lights the area it lies in for this force, and files the place
+  // every area the server offers the piece is lit; a form place there is filed in its stead, else the area key
   const dest = formDestinations(form.lever, form.force);
-  const moves = mark.piece.moves.filter((mv) => dest.has(mv.area.key)).map((mv) => ({ ...mv, to: dest.get(mv.area.key) }));
+  const moves = mark.piece.moves.map((mv) => ({ ...mv, to: dest.get(mv.area.key) ?? { value: mv.area.key, place: null, count: 1 } }));
   return { mark, ...form, moves };
 }
 
@@ -383,6 +383,7 @@ export function theatreBoard(rv, ui, { pick, act, open, onCapital, hooks = {} } 
     onReport: (report, mode) => pick?.({ theatre: { ...theatre, report, ...(mode ? { mode } : {}) } }),
     onThreats: (threats) => pick?.({ theatre: { ...theatre, threats } }),
     raisings: rv.economy?.own?.raising ?? [], // the nation's pieces being raised, each drawn at its place
+    heat: rv.economy?.heat ?? null, // the Economy layer's bands and each territory's output, from the server
     onWeather: (weatherAt) => pick?.({ theatre: { ...theatre, weatherAt } }),
     onRaising: (raiseAt) => pick?.({ theatre: { ...theatre, raiseAt } }),
     // a place of the seat's own in an area that can raise: "Raise a piece here" in the area's sheet
@@ -509,7 +510,7 @@ export function theatreBoard(rv, ui, { pick, act, open, onCapital, hooks = {} } 
   const fig0 = view.querySelector('figure.rl-map-figure');
   if (fig0) fig0.after(...below);
   else view.append(...below);
-  if (piece && locksOn(rv)) for (const mv of piece.moves) lockCheck(rv, moveOrder(piece, mv), checked);
+  if (piece && locksOn(rv)) lockChecks(rv, piece.moves.map((mv) => moveOrder(piece, mv)), checked);
   showChip();
   redraw = () => {
     const fig = view.querySelector('figure.rl-map-figure');

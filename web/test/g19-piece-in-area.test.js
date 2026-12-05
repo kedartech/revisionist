@@ -151,10 +151,10 @@ test('the form\'s destinations by area: each place under the area it lies in for
   assert.deepEqual([...rules.formDestinations(lever, 'norra_kites').keys()], ['isle', 'sudby', 'sudby_quay'], 'a force the form gives no areas for keeps the values');
 });
 
-test('a picked piece whose form offers places lights the area each place lies in, when it is one of the piece\'s moves', async () => {
+test('a picked piece whose form offers places lights every area the server offers it, the form\'s place filed where it has one', async () => {
   const r = await room(seat());
   pickLevy(r);
-  assert.deepEqual(lit(r.view), ['sudland_coast'], 'the Levy moves to the Isle and the Sudland coast; only Sudby\'s area is offered');
+  assert.deepEqual(lit(r.view), ['isle', 'sudland_coast'], 'the Levy moves to the Isle and the Sudland coast');
 });
 
 test('an offered place\'s area that is not one of the piece\'s moves is not lit', async () => {

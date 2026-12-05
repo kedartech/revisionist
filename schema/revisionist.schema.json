@@ -10,6 +10,19 @@
         "title": "Act",
         "type": "string"
       },
+      "ActObject": {
+        "description": "The six kinds of thing a political act works on (``political_actions``).",
+        "enum": [
+          "question",
+          "post",
+          "person",
+          "holding",
+          "agreement",
+          "group"
+        ],
+        "title": "ActObject",
+        "type": "string"
+      },
       "ActOf": {
         "additionalProperties": false,
         "description": "``person`` did their historical act. Met when no human plays them (history\nfollows the record); else only when an order that human filed has got there.",
@@ -68,6 +81,411 @@
           "person"
         ],
         "title": "ActOf",
+        "type": "object"
+      },
+      "ActParams": {
+        "additionalProperties": false,
+        "description": "What a political act names besides its object; each verb reads only its own.",
+        "properties": {
+          "ask": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Purse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "choice": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Choice"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cost"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Day"
+          },
+          "delegation": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Delegation"
+          },
+          "effect": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "allocate": "#/$defs/Allocate",
+                    "appointment": "#/$defs/Appointment",
+                    "deal": "#/$defs/Deal",
+                    "disclosure": "#/$defs/Disclosure",
+                    "disposition": "#/$defs/ShiftDisposition",
+                    "engagement": "#/$defs/SetEngagement",
+                    "investigate": "#/$defs/Investigate",
+                    "measure": "#/$defs/ProposeMeasure",
+                    "move_force": "#/$defs/MoveForce",
+                    "statement": "#/$defs/MakeStatement"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/MoveForce"
+                  },
+                  {
+                    "$ref": "#/$defs/SetEngagement"
+                  },
+                  {
+                    "$ref": "#/$defs/Allocate"
+                  },
+                  {
+                    "$ref": "#/$defs/Appointment"
+                  },
+                  {
+                    "$ref": "#/$defs/ProposeMeasure"
+                  },
+                  {
+                    "$ref": "#/$defs/MakeStatement"
+                  },
+                  {
+                    "$ref": "#/$defs/Investigate"
+                  },
+                  {
+                    "$ref": "#/$defs/Deal"
+                  },
+                  {
+                    "$ref": "#/$defs/ShiftDisposition"
+                  },
+                  {
+                    "$ref": "#/$defs/Disclosure"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Effect"
+          },
+          "fields": {
+            "default": [],
+            "items": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "maxItems": 40,
+            "title": "Fields",
+            "type": "array"
+          },
+          "force": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Force"
+          },
+          "handover": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Handover"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Kind"
+          },
+          "loan": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Loan"
+          },
+          "person": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Person"
+          },
+          "piece_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Piece Id"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Place"
+          },
+          "raising": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Raising"
+          },
+          "service": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Service"
+          },
+          "shares": {
+            "additionalProperties": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "propertyNames": {
+              "maxLength": 60
+            },
+            "title": "Shares",
+            "type": "object"
+          },
+          "task": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Task"
+          },
+          "words": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Words",
+            "type": "string"
+          }
+        },
+        "title": "ActParams",
+        "type": "object"
+      },
+      "ActRequest": {
+        "additionalProperties": false,
+        "description": "A seat's political act as it files it: what it believes of its own holder, grant\nand round, so a request made on an old view is refused, and a key that makes a retry\nharmless.",
+        "properties": {
+          "grant": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Grant"
+          },
+          "holder": {
+            "title": "Holder",
+            "type": "string"
+          },
+          "key": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "object": {
+            "$ref": "#/$defs/ActObject"
+          },
+          "object_id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Object Id",
+            "type": "string"
+          },
+          "params": {
+            "$ref": "#/$defs/ActParams",
+            "default": {
+              "choice": null,
+              "cost": null,
+              "effect": null,
+              "person": null,
+              "words": ""
+            }
+          },
+          "round": {
+            "format": "date",
+            "title": "Round",
+            "type": "string"
+          },
+          "verb": {
+            "$ref": "#/$defs/ActVerb"
+          }
+        },
+        "required": [
+          "key",
+          "verb",
+          "object",
+          "object_id",
+          "holder",
+          "round"
+        ],
+        "title": "ActRequest",
+        "type": "object"
+      },
+      "ActVerb": {
+        "description": "Every verb of the political grammar; ``political_action.MATRIX`` says which kind\nof thing takes which.",
+        "enum": [
+          "raise",
+          "schedule",
+          "hold_back",
+          "amend",
+          "force_decision",
+          "decide",
+          "vote",
+          "appoint",
+          "dismiss",
+          "hand_over",
+          "take_back",
+          "ask",
+          "offer",
+          "press",
+          "threaten",
+          "allocate",
+          "order",
+          "publish",
+          "withhold",
+          "propose",
+          "sign",
+          "break",
+          "appeal",
+          "concede",
+          "suppress"
+        ],
+        "title": "ActVerb",
+        "type": "string"
+      },
+      "Acts": {
+        "additionalProperties": false,
+        "description": "The verbs a remit may take on one kind of thing.",
+        "properties": {
+          "object": {
+            "$ref": "#/$defs/ActObject"
+          },
+          "verbs": {
+            "items": {
+              "$ref": "#/$defs/ActVerb"
+            },
+            "minItems": 1,
+            "title": "Verbs",
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "object",
+          "verbs"
+        ],
+        "title": "Acts",
         "type": "object"
       },
       "AdminRead": {
@@ -1652,6 +2070,152 @@
         "title": "AreaHeld",
         "type": "object"
       },
+      "Arrangement": {
+        "additionalProperties": false,
+        "description": "Which offices of ``nation`` hold each permission, how the consent offices decide,\nand the changes that may be put to them.",
+        "properties": {
+          "censor": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Censor",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "consent": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Consent",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "delegation": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Delegation",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "portfolio": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Portfolio",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "proposals": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/revisionist__core__realism__arrangement__Proposal"
+            },
+            "maxItems": 24,
+            "title": "Proposals",
+            "type": "array"
+          },
+          "version": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Version",
+            "type": "integer"
+          },
+          "way": {
+            "$ref": "#/$defs/QuestionWay"
+          }
+        },
+        "required": [
+          "nation",
+          "way",
+          "consent"
+        ],
+        "title": "Arrangement",
+        "type": "object"
+      },
+      "ArrangementDelta": {
+        "additionalProperties": false,
+        "description": "One permission given to some offices and taken from others.",
+        "properties": {
+          "give": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Give",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "permission": {
+            "$ref": "#/$defs/Permission"
+          },
+          "take": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Take",
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "permission"
+        ],
+        "title": "ArrangementDelta",
+        "type": "object"
+      },
+      "ArrangementSet": {
+        "additionalProperties": false,
+        "description": "A nation's arrangement as it now stands (ARG): a change raised, its ``question``\nopened for the consent holders of today, or a change settled at the round after its\nquestion was decided, taken whole or void. Told to its nation's seats. Never fed.",
+        "properties": {
+          "arrangement": {
+            "$ref": "#/$defs/Arrangement"
+          },
+          "kind": {
+            "const": "arrangement_set",
+            "default": "arrangement_set",
+            "title": "Kind",
+            "type": "string"
+          },
+          "proposal": {
+            "maxLength": 60,
+            "title": "Proposal",
+            "type": "string"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/revisionist__core__realism__question__Question"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "arrangement",
+          "proposal"
+        ],
+        "title": "ArrangementSet",
+        "type": "object"
+      },
       "Ask": {
         "additionalProperties": false,
         "description": "One part of an order before it is routed: what the seat wants, in short words,\nand the typed effect where the reader found one.",
@@ -2700,6 +3264,34 @@
         "title": "BodyField",
         "type": "object"
       },
+      "Bound": {
+        "additionalProperties": false,
+        "description": "A size's line: cost in output and manpower, and lead days.",
+        "properties": {
+          "lead_days": {
+            "minimum": 1,
+            "title": "Lead Days",
+            "type": "integer"
+          },
+          "manpower": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Manpower",
+            "type": "number"
+          },
+          "output": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Output",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lead_days"
+        ],
+        "title": "Bound",
+        "type": "object"
+      },
       "BriefingDelivered": {
         "additionalProperties": false,
         "properties": {
@@ -2733,6 +3325,114 @@
           "idempotency_key"
         ],
         "title": "BriefingDelivered",
+        "type": "object"
+      },
+      "Budget": {
+        "additionalProperties": false,
+        "description": "A nation's budget: the services and the month's split as they stand.",
+        "properties": {
+          "month": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Month"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "request_day": {
+            "maximum": 28,
+            "minimum": 2,
+            "title": "Request Day",
+            "type": "integer"
+          },
+          "services": {
+            "items": {
+              "$ref": "#/$defs/Service"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Services",
+            "type": "array"
+          },
+          "split": {
+            "additionalProperties": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "propertyNames": {
+              "maxLength": 60
+            },
+            "title": "Split",
+            "type": "object"
+          },
+          "split_day": {
+            "maximum": 28,
+            "minimum": 2,
+            "title": "Split Day",
+            "type": "integer"
+          },
+          "split_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split On"
+          },
+          "splitter": {
+            "title": "Splitter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nation",
+          "splitter",
+          "request_day",
+          "split_day",
+          "services"
+        ],
+        "title": "Budget",
+        "type": "object"
+      },
+      "BudgetSet": {
+        "additionalProperties": false,
+        "description": "A nation's budget as it now stands (BGT): a service's request filed, the requests\nopened on the request round, or the month's split set or taken on the split round.\nSealed to the seat holding the splitting office. Never fed.",
+        "properties": {
+          "budget": {
+            "$ref": "#/$defs/Budget"
+          },
+          "kind": {
+            "const": "budget_set",
+            "default": "budget_set",
+            "title": "Kind",
+            "type": "string"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "budget",
+          "on"
+        ],
+        "title": "BudgetSet",
         "type": "object"
       },
       "Call": {
@@ -3025,6 +3725,22 @@
         "additionalProperties": false,
         "description": "The scenario's cards, feeds and pipelines, compiled from the world file.\n\nOne event, after the entities it names, so the fold can check every\nreference at once. Engine only: cards carry the AI policy fields.",
         "properties": {
+          "arrangements": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Arrangement"
+            },
+            "title": "Arrangements",
+            "type": "array"
+          },
+          "budgets": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Budget"
+            },
+            "title": "Budgets",
+            "type": "array"
+          },
           "cards": {
             "default": [],
             "items": {
@@ -3047,6 +3763,14 @@
             "title": "Kind",
             "type": "string"
           },
+          "loans": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Terms"
+            },
+            "title": "Loans",
+            "type": "array"
+          },
           "outlets": {
             "default": [],
             "items": {
@@ -3061,6 +3785,46 @@
               "$ref": "#/$defs/Pipeline"
             },
             "title": "Pipelines",
+            "type": "array"
+          },
+          "programs": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Program"
+            },
+            "title": "Programs",
+            "type": "array"
+          },
+          "questions": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/revisionist__core__realism__question__Question"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "raisings": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Plan"
+            },
+            "title": "Raisings",
+            "type": "array"
+          },
+          "remits": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Remit"
+            },
+            "title": "Remits",
+            "type": "array"
+          },
+          "reviews": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Review"
+            },
+            "title": "Reviews",
             "type": "array"
           },
           "templates": {
@@ -3081,6 +3845,63 @@
           }
         },
         "title": "CardsDeclared",
+        "type": "object"
+      },
+      "CensorChoice": {
+        "additionalProperties": false,
+        "description": "A censor's sealed choice on a waiting publication: ``release`` to let it pass.",
+        "properties": {
+          "cast": {
+            "format": "date",
+            "title": "Cast",
+            "type": "string"
+          },
+          "person": {
+            "title": "Person",
+            "type": "string"
+          },
+          "publication_id": {
+            "maxLength": 60,
+            "title": "Publication Id",
+            "type": "string"
+          },
+          "release": {
+            "title": "Release",
+            "type": "boolean"
+          },
+          "seat": {
+            "title": "Seat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "publication_id",
+          "seat",
+          "person",
+          "release",
+          "cast"
+        ],
+        "title": "CensorChoice",
+        "type": "object"
+      },
+      "CensorChoiceCast": {
+        "additionalProperties": false,
+        "description": "A censor's sealed choice on a waiting publication (PWH). Sealed to the censor's\nseat; read on the publication's due day. Never fed.",
+        "properties": {
+          "choice": {
+            "$ref": "#/$defs/CensorChoice"
+          },
+          "kind": {
+            "const": "censor_choice_cast",
+            "default": "censor_choice_cast",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "choice"
+        ],
+        "title": "CensorChoiceCast",
         "type": "object"
       },
       "Change": {
@@ -3104,6 +3925,21 @@
         },
         "title": "Change",
         "type": "object"
+      },
+      "Channel": {
+        "description": "A nation-wide channel a remit may open; each is closed to a seat whose remit does\nnot open it. The names are typed scope labels.",
+        "enum": [
+          "economy",
+          "groups",
+          "offers",
+          "agreements",
+          "figures",
+          "reports",
+          "aims",
+          "forces"
+        ],
+        "title": "Channel",
+        "type": "string"
       },
       "ChannelKind": {
         "description": "How words travel. Each trades speed against exposure (direction, channels table).",
@@ -4989,6 +5825,15 @@
         "title": "Decision",
         "type": "string"
       },
+      "Default": {
+        "description": "What a silent answerer's request comes to on its due day.",
+        "enum": [
+          "approve",
+          "refuse"
+        ],
+        "title": "Default",
+        "type": "string"
+      },
       "Defied": {
         "additionalProperties": false,
         "description": "A held order sent anyway: the held order, the order it landed as, its seat, the\nacts it does, and the day; the person who could have allowed it, the nation it is\ndone to when abroad, and the rule each force it sets a rule for held before. Sealed\nto the issuer's seat.",
@@ -5066,6 +5911,147 @@
           "on"
         ],
         "title": "Defied",
+        "type": "object"
+      },
+      "Delegation": {
+        "additionalProperties": false,
+        "description": "Part of a post holder's authority on one thing, lent to one person. Only ``told``,\n``revoked_on`` and ``closed`` move; the rest is as it was handed over.",
+        "properties": {
+          "closed": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Closed"
+          },
+          "delegation_id": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Delegation Id",
+            "type": "string"
+          },
+          "ends": {
+            "format": "date",
+            "title": "Ends",
+            "type": "string"
+          },
+          "grantee": {
+            "title": "Grantee",
+            "type": "string"
+          },
+          "grantor": {
+            "title": "Grantor",
+            "type": "string"
+          },
+          "grantor_post": {
+            "title": "Grantor Post",
+            "type": "string"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "object": {
+            "$ref": "#/$defs/ActObject"
+          },
+          "object_id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Object Id",
+            "type": "string"
+          },
+          "report": {
+            "default": false,
+            "title": "Report",
+            "type": "boolean"
+          },
+          "revoked_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Revoked On"
+          },
+          "starts": {
+            "format": "date",
+            "title": "Starts",
+            "type": "string"
+          },
+          "told": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Told"
+          },
+          "verbs": {
+            "items": {
+              "$ref": "#/$defs/ActVerb"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Verbs",
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "delegation_id",
+          "nation",
+          "grantor_post",
+          "grantor",
+          "grantee",
+          "object",
+          "object_id",
+          "verbs",
+          "starts",
+          "ends"
+        ],
+        "title": "Delegation",
+        "type": "object"
+      },
+      "DelegationSet": {
+        "additionalProperties": false,
+        "description": "A grant as it now stands (DLG): handed over, told its revocation, or closed. Told\nto the seats of its maker and of the person lent it. Never fed.",
+        "properties": {
+          "delegation": {
+            "$ref": "#/$defs/Delegation"
+          },
+          "kind": {
+            "const": "delegation_set",
+            "default": "delegation_set",
+            "title": "Kind",
+            "type": "string"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "delegation",
+          "on"
+        ],
+        "title": "DelegationSet",
         "type": "object"
       },
       "DeltaApplied": {
@@ -6946,6 +7932,27 @@
         "title": "Fidelity",
         "type": "string"
       },
+      "Floor": {
+        "additionalProperties": false,
+        "description": "What an active seat of ``rank`` is kept at, within its service's envelope.",
+        "properties": {
+          "floor": {
+            "$ref": "#/$defs/Purse"
+          },
+          "rank": {
+            "maximum": 5,
+            "minimum": 0,
+            "title": "Rank",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rank",
+          "floor"
+        ],
+        "title": "Floor",
+        "type": "object"
+      },
       "Forecast": {
         "additionalProperties": false,
         "description": "What the staff expected a picked suggestion to move and what they thought it\nrisked, kept with the order it filed (FCS). Private to the issuer, as the order is.\nNo rule reads it: an order files and lands the same with or without it.",
@@ -7411,6 +8418,50 @@
         "title": "GoalUndone",
         "type": "object"
       },
+      "Grant": {
+        "additionalProperties": false,
+        "description": "Part of a remit lent to one person, to the end of ``until``. Not lent on.",
+        "properties": {
+          "acts": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Acts"
+            },
+            "title": "Acts",
+            "type": "array"
+          },
+          "channels": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Channel"
+            },
+            "title": "Channels",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "to": {
+            "title": "To",
+            "type": "string"
+          },
+          "until": {
+            "format": "date",
+            "title": "Until",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "to",
+          "until"
+        ],
+        "title": "Grant",
+        "type": "object"
+      },
       "Group": {
         "additionalProperties": false,
         "description": "A group at home as the world declares it. True: a view holds its own nation's.",
@@ -7549,6 +8600,50 @@
         "title": "Group",
         "type": "object"
       },
+      "GroupAct": {
+        "additionalProperties": false,
+        "description": "What one verb on one group does, by the world's table (GAC): the offices that may\ntake it, and the points it moves each of the nation's groups by, signed. The group\nacted on is among them; the others are what the act costs. Each move is bounded by\n``GROUP_DAY_CAP`` and support stays within 0 to 100.",
+        "properties": {
+          "group": {
+            "maxLength": 60,
+            "title": "Group",
+            "type": "string"
+          },
+          "moves": {
+            "additionalProperties": {
+              "maximum": 3,
+              "minimum": -3,
+              "type": "integer"
+            },
+            "minProperties": 1,
+            "propertyNames": {
+              "maxLength": 60
+            },
+            "title": "Moves",
+            "type": "object"
+          },
+          "posts": {
+            "items": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Posts",
+            "type": "array"
+          },
+          "verb": {
+            "$ref": "#/$defs/ActVerb"
+          }
+        },
+        "required": [
+          "group",
+          "verb",
+          "posts",
+          "moves"
+        ],
+        "title": "GroupAct",
+        "type": "object"
+      },
       "GroupMoved": {
         "additionalProperties": false,
         "description": "A nation's group's support moved (GRP): to ``support``, by ``change`` after the\nclamp to 0 to 100, for ``cause``, on world day ``on``. ``used``: the writing points\nthe day's batch spent toward the week cap (absolute, never restored); 0 for any other\ncause. Sealed to the nation's seats: true support.",
@@ -7649,7 +8744,7 @@
             "type": "string"
           },
           "proposal": {
-            "$ref": "#/$defs/Proposal"
+            "$ref": "#/$defs/revisionist__core__realism__groups__Proposal"
           }
         },
         "required": [
@@ -7702,6 +8797,49 @@
           }
         },
         "title": "GroupsDeclared",
+        "type": "object"
+      },
+      "Handover": {
+        "additionalProperties": false,
+        "description": "``hand_over`` on a post: the part of its holder's authority lent, on one thing, and\nthe last day it authorizes (DLG).",
+        "properties": {
+          "object": {
+            "$ref": "#/$defs/ActObject"
+          },
+          "object_id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Object Id",
+            "type": "string"
+          },
+          "report": {
+            "default": false,
+            "title": "Report",
+            "type": "boolean"
+          },
+          "until": {
+            "format": "date",
+            "title": "Until",
+            "type": "string"
+          },
+          "verbs": {
+            "items": {
+              "$ref": "#/$defs/ActVerb"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Verbs",
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "object",
+          "object_id",
+          "verbs",
+          "until"
+        ],
+        "title": "Handover",
         "type": "object"
       },
       "Happening": {
@@ -8996,6 +10134,15 @@
         "title": "Leg",
         "type": "object"
       },
+      "LenderDefault": {
+        "description": "What a silent lender's request comes to on its due day.",
+        "enum": [
+          "lend",
+          "refuse"
+        ],
+        "title": "LenderDefault",
+        "type": "string"
+      },
       "Lethality": {
         "enum": [
           "soft",
@@ -9003,6 +10150,15 @@
           "brutal"
         ],
         "title": "Lethality",
+        "type": "string"
+      },
+      "Level": {
+        "enum": [
+          "government",
+          "chief",
+          "lower"
+        ],
+        "title": "Level",
         "type": "string"
       },
       "Lever": {
@@ -9145,6 +10301,129 @@
         "title": "Link",
         "type": "object"
       },
+      "Loan": {
+        "additionalProperties": false,
+        "description": "One loan as it stands. ``piece`` is set when the lender picks it; ``superior`` is\nthe post an appeal went to; ``charged`` says the appeal's standing cost was paid.",
+        "properties": {
+          "borrower": {
+            "title": "Borrower",
+            "type": "string"
+          },
+          "borrower_post": {
+            "title": "Borrower Post",
+            "type": "string"
+          },
+          "charged": {
+            "default": false,
+            "title": "Charged",
+            "type": "boolean"
+          },
+          "due": {
+            "format": "date",
+            "title": "Due",
+            "type": "string"
+          },
+          "ends": {
+            "format": "date",
+            "title": "Ends",
+            "type": "string"
+          },
+          "filed": {
+            "format": "date",
+            "title": "Filed",
+            "type": "string"
+          },
+          "force": {
+            "$ref": "#/$defs/revisionist__core__realism__kinds__Domain"
+          },
+          "lender_post": {
+            "title": "Lender Post",
+            "type": "string"
+          },
+          "loan_id": {
+            "maxLength": 60,
+            "title": "Loan Id",
+            "type": "string"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "piece_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Piece Id"
+          },
+          "status": {
+            "$ref": "#/$defs/revisionist__core__realism__force_loan__Status"
+          },
+          "superior": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Superior"
+          },
+          "task": {
+            "maxLength": 60,
+            "title": "Task",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loan_id",
+          "nation",
+          "borrower",
+          "borrower_post",
+          "lender_post",
+          "task",
+          "force",
+          "ends",
+          "status",
+          "filed",
+          "due"
+        ],
+        "title": "Loan",
+        "type": "object"
+      },
+      "LoanSet": {
+        "additionalProperties": false,
+        "description": "A force loan as it now stands (LON): asked, lent, refused, appealed, ordered, done,\ntaken back, expired or closed. Told to its offices. Never fed.",
+        "properties": {
+          "kind": {
+            "const": "loan_set",
+            "default": "loan_set",
+            "title": "Kind",
+            "type": "string"
+          },
+          "loan": {
+            "$ref": "#/$defs/Loan"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loan",
+          "on"
+        ],
+        "title": "LoanSet",
+        "type": "object"
+      },
       "LockRow": {
         "additionalProperties": false,
         "description": "One row of the world's ``locks``: which order, under which condition, needs\nwhich decision, from whom.",
@@ -9170,7 +10449,7 @@
           "question": {
             "anyOf": [
               {
-                "$ref": "#/$defs/Question"
+                "$ref": "#/$defs/revisionist__core__realism__locks__Question"
               },
               {
                 "type": "null"
@@ -9678,6 +10957,123 @@
         "title": "MatterChosen",
         "type": "object"
       },
+      "Measure": {
+        "additionalProperties": false,
+        "description": "One measure of a program and whether it has been enacted.",
+        "properties": {
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "outcome_condition": {
+            "discriminator": {
+              "mapping": {
+                "act_of": "#/$defs/ActOf",
+                "all_of": "#/$defs/AllOf",
+                "any_of": "#/$defs/AnyOf",
+                "commitment_in_force": "#/$defs/CommitmentInForce",
+                "controls_asset": "#/$defs/ControlsAsset",
+                "disposition_at": "#/$defs/DispositionAt",
+                "entity_is": "#/$defs/EntityIs",
+                "holds_office": "#/$defs/HoldsOffice",
+                "meter_at": "#/$defs/MeterAt",
+                "ordered": "#/$defs/Ordered",
+                "quantity_at": "#/$defs/QuantityAt"
+              },
+              "propertyName": "check"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/HoldsOffice"
+              },
+              {
+                "$ref": "#/$defs/ControlsAsset"
+              },
+              {
+                "$ref": "#/$defs/EntityIs"
+              },
+              {
+                "$ref": "#/$defs/MeterAt"
+              },
+              {
+                "$ref": "#/$defs/CommitmentInForce"
+              },
+              {
+                "$ref": "#/$defs/DispositionAt"
+              },
+              {
+                "$ref": "#/$defs/ActOf"
+              },
+              {
+                "$ref": "#/$defs/Ordered"
+              },
+              {
+                "$ref": "#/$defs/QuantityAt"
+              },
+              {
+                "$ref": "#/$defs/AllOf"
+              },
+              {
+                "$ref": "#/$defs/AnyOf"
+              }
+            ],
+            "title": "Outcome Condition"
+          },
+          "status": {
+            "$ref": "#/$defs/MeasureStatus",
+            "default": "pending"
+          }
+        },
+        "required": [
+          "key",
+          "outcome_condition"
+        ],
+        "title": "Measure",
+        "type": "object"
+      },
+      "MeasureEnacted": {
+        "additionalProperties": false,
+        "description": "A program's measure is enacted: its outcome holds on ``on`` (PMG). Once per\nmeasure. Engine only, like the program it moves.",
+        "properties": {
+          "kind": {
+            "const": "measure_enacted",
+            "default": "measure_enacted",
+            "title": "Kind",
+            "type": "string"
+          },
+          "measure": {
+            "maxLength": 60,
+            "title": "Measure",
+            "type": "string"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          },
+          "program": {
+            "maxLength": 60,
+            "title": "Program",
+            "type": "string"
+          }
+        },
+        "required": [
+          "program",
+          "measure",
+          "on"
+        ],
+        "title": "MeasureEnacted",
+        "type": "object"
+      },
+      "MeasureStatus": {
+        "enum": [
+          "pending",
+          "enacted"
+        ],
+        "title": "MeasureStatus",
+        "type": "string"
+      },
       "Meter": {
         "additionalProperties": false,
         "properties": {
@@ -9943,10 +11339,88 @@
         "title": "NarrationWritten",
         "type": "object"
       },
+      "NarrativeBlock": {
+        "additionalProperties": false,
+        "description": "One block of a wake's narrative (``wake_narrative``): the public news every seat\nreads, or one seat's private account written from its own projected view.\n\n``key`` names what the block was written from (game, wake, seat, prompt version and\nthe seat's projection), so a reload or a retried tick finds it and writes nothing new.\n``sources`` are the refs of the facts the text rests on, each one its reader may see.",
+        "properties": {
+          "channels": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "fallback": {
+            "default": false,
+            "title": "Fallback",
+            "type": "boolean"
+          },
+          "key": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "seat_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Seat Id"
+          },
+          "sources": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "text": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "version": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Version",
+            "type": "string"
+          },
+          "wake": {
+            "minimum": 0,
+            "title": "Wake",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "wake",
+          "key",
+          "text",
+          "version"
+        ],
+        "title": "NarrativeBlock",
+        "type": "object"
+      },
       "NationGroups": {
         "additionalProperties": false,
         "description": "One nation's groups at home, in the world file's order, and its themes.",
         "properties": {
+          "acts": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GroupAct"
+            },
+            "title": "Acts",
+            "type": "array"
+          },
           "groups": {
             "items": {
               "$ref": "#/$defs/Group"
@@ -11253,6 +12727,16 @@
         "title": "PartRef",
         "type": "object"
       },
+      "Permission": {
+        "enum": [
+          "consent",
+          "delegation",
+          "censor",
+          "portfolio"
+        ],
+        "title": "Permission",
+        "type": "string"
+      },
       "Persona": {
         "additionalProperties": false,
         "description": "The player-designed face of their agent. Narrative only; no mechanics.",
@@ -11387,6 +12871,15 @@
           },
           "domain": {
             "$ref": "#/$defs/revisionist__core__realism__kinds__Domain"
+          },
+          "eligible_services": {
+            "default": [],
+            "items": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "title": "Eligible Services",
+            "type": "array"
           },
           "fuel_per_step": {
             "default": 0,
@@ -11616,6 +13109,40 @@
         "title": "Place",
         "type": "object"
       },
+      "Plan": {
+        "additionalProperties": false,
+        "description": "A nation's raising plan: its sizes, the days a request waits for its answer, and\nwhat a silent answer comes to. World-authored.",
+        "properties": {
+          "default": {
+            "$ref": "#/$defs/Default"
+          },
+          "largest": {
+            "$ref": "#/$defs/Bound"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "reply_days": {
+            "maximum": 60,
+            "minimum": 1,
+            "title": "Reply Days",
+            "type": "integer"
+          },
+          "small": {
+            "$ref": "#/$defs/Bound"
+          }
+        },
+        "required": [
+          "nation",
+          "small",
+          "largest",
+          "reply_days",
+          "default"
+        ],
+        "title": "Plan",
+        "type": "object"
+      },
       "Plausibility": {
         "enum": [
           "strict",
@@ -11666,6 +13193,73 @@
           "style"
         ],
         "title": "PlayStyleSet",
+        "type": "object"
+      },
+      "PoliticalAct": {
+        "additionalProperties": false,
+        "description": "A filed political act: sealed to its seat, resolved at its round in the order of\n``political_action.order_key``.",
+        "properties": {
+          "actor": {
+            "title": "Actor",
+            "type": "string"
+          },
+          "filed": {
+            "format": "date",
+            "title": "Filed",
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/$defs/ActRequest"
+          }
+        },
+        "required": [
+          "request",
+          "actor",
+          "filed"
+        ],
+        "title": "PoliticalAct",
+        "type": "object"
+      },
+      "PoliticalActFiled": {
+        "additionalProperties": false,
+        "description": "A seat's political act, checked against its own authority and filed as a sealed\nintent dated for its round (GRM). Sealed to that seat and never fed: the act's effect\nis what others may come to see, at its round.",
+        "properties": {
+          "act": {
+            "$ref": "#/$defs/PoliticalAct"
+          },
+          "kind": {
+            "const": "political_act_filed",
+            "default": "political_act_filed",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "act"
+        ],
+        "title": "PoliticalActFiled",
+        "type": "object"
+      },
+      "PoliticalRoundClosed": {
+        "additionalProperties": false,
+        "description": "The political round of ``on`` is over: its acts are resolved and no act is filed\nfor it or any earlier round (QDY). One a world day with ``political_rounds`` on,\nfrom the first day walked; the round cursor. Never fed: a seat learns of a round\nfrom what its acts do.",
+        "properties": {
+          "kind": {
+            "const": "political_round_closed",
+            "default": "political_round_closed",
+            "title": "Kind",
+            "type": "string"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "on"
+        ],
+        "title": "PoliticalRoundClosed",
         "type": "object"
       },
       "Pools": {
@@ -12336,47 +13930,42 @@
         "title": "Production",
         "type": "object"
       },
-      "Proposal": {
+      "Program": {
         "additionalProperties": false,
-        "description": "One seat's writing proposing to move a group (rule 2). Engine only: it carries a\nhash of the text, never the text, and no filing time.",
+        "description": "A nation's public program: what it means to pass, in plain words and as measures.",
         "properties": {
-          "change": {
-            "title": "Change",
-            "type": "integer"
-          },
-          "group": {
+          "key": {
             "maxLength": 60,
-            "title": "Group",
+            "title": "Key",
             "type": "string"
           },
-          "on": {
-            "format": "date",
-            "title": "On",
+          "measures": {
+            "items": {
+              "$ref": "#/$defs/Measure"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Measures",
+            "type": "array"
+          },
+          "nation": {
+            "title": "Nation",
             "type": "string"
           },
-          "polity": {
-            "title": "Polity",
-            "type": "string"
-          },
-          "seat": {
-            "title": "Seat",
-            "type": "string"
-          },
-          "text_hash": {
-            "maxLength": 60,
-            "title": "Text Hash",
+          "public_summary": {
+            "maxLength": 280,
+            "minLength": 1,
+            "title": "Public Summary",
             "type": "string"
           }
         },
         "required": [
-          "seat",
-          "polity",
-          "group",
-          "change",
-          "text_hash",
-          "on"
+          "key",
+          "nation",
+          "public_summary",
+          "measures"
         ],
-        "title": "Proposal",
+        "title": "Program",
         "type": "object"
       },
       "ProposeMeasure": {
@@ -12409,6 +13998,112 @@
           "clauses"
         ],
         "title": "ProposeMeasure",
+        "type": "object"
+      },
+      "Publication": {
+        "additionalProperties": false,
+        "description": "A paper put out by a seat, as it now stands. ``source`` is engine only: no seat is\ntold it, and the printed page does not carry it.",
+        "properties": {
+          "censors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Censors",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "due": {
+            "format": "date",
+            "title": "Due",
+            "type": "string"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "page": {
+            "$ref": "#/$defs/DocumentView"
+          },
+          "publication_id": {
+            "maxLength": 60,
+            "title": "Publication Id",
+            "type": "string"
+          },
+          "publisher": {
+            "title": "Publisher",
+            "type": "string"
+          },
+          "round": {
+            "format": "date",
+            "title": "Round",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/$defs/revisionist__core__realism__publication__Status"
+          }
+        },
+        "required": [
+          "publication_id",
+          "nation",
+          "publisher",
+          "source",
+          "page",
+          "censors",
+          "status",
+          "round",
+          "due"
+        ],
+        "title": "Publication",
+        "type": "object"
+      },
+      "PublicationSet": {
+        "additionalProperties": false,
+        "description": "A publication as it now stands (PWH): put out, waiting on its censors, or\ndecided. Told to the seats it names. Never fed.",
+        "properties": {
+          "kind": {
+            "const": "publication_set",
+            "default": "publication_set",
+            "title": "Kind",
+            "type": "string"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          },
+          "publication": {
+            "$ref": "#/$defs/Publication"
+          }
+        },
+        "required": [
+          "publication",
+          "on"
+        ],
+        "title": "PublicationSet",
+        "type": "object"
+      },
+      "Purse": {
+        "additionalProperties": false,
+        "description": "Output and manpower: what a budget moves.",
+        "properties": {
+          "manpower": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Manpower",
+            "type": "number"
+          },
+          "output": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Output",
+            "type": "number"
+          }
+        },
+        "title": "Purse",
         "type": "object"
       },
       "Quantity": {
@@ -12537,19 +14232,6 @@
         "title": "QuantitySet",
         "type": "object"
       },
-      "Question": {
-        "description": "The kind of question a lock row puts (QKD) [proposed].",
-        "enum": [
-          "permission",
-          "war",
-          "peace",
-          "money",
-          "posts",
-          "office"
-        ],
-        "title": "Question",
-        "type": "string"
-      },
       "QuestionCause": {
         "description": "Why an office question opened (OFQ).",
         "enum": [
@@ -12561,6 +14243,261 @@
         ],
         "title": "QuestionCause",
         "type": "string"
+      },
+      "QuestionChoice": {
+        "additionalProperties": false,
+        "description": "A member's choice on a question, sealed to his seat. A later choice of his\nreplaces it; an amendment voids it.",
+        "properties": {
+          "cast": {
+            "format": "date",
+            "title": "Cast",
+            "type": "string"
+          },
+          "choice": {
+            "title": "Choice",
+            "type": "boolean"
+          },
+          "person": {
+            "title": "Person",
+            "type": "string"
+          },
+          "question": {
+            "maxLength": 60,
+            "title": "Question",
+            "type": "string"
+          },
+          "seat": {
+            "title": "Seat",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "question",
+          "person",
+          "seat",
+          "version",
+          "choice",
+          "cast"
+        ],
+        "title": "QuestionChoice",
+        "type": "object"
+      },
+      "QuestionChoiceCast": {
+        "additionalProperties": false,
+        "description": "A member's choice on a question, at the round his act names (QDY). Sealed to his\nseat; the question reads it on its due round. Never fed.",
+        "properties": {
+          "choice": {
+            "$ref": "#/$defs/QuestionChoice"
+          },
+          "kind": {
+            "const": "question_choice_cast",
+            "default": "question_choice_cast",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "choice"
+        ],
+        "title": "QuestionChoiceCast",
+        "type": "object"
+      },
+      "QuestionSet": {
+        "additionalProperties": false,
+        "description": "A question as it now stands (QDY): raised, rescheduled, held back, amended, brought\nforward, or decided on its due round. Told to its nation's seats. Never fed.",
+        "properties": {
+          "kind": {
+            "const": "question_set",
+            "default": "question_set",
+            "title": "Kind",
+            "type": "string"
+          },
+          "question": {
+            "$ref": "#/$defs/revisionist__core__realism__question__Question"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "QuestionSet",
+        "type": "object"
+      },
+      "QuestionStatus": {
+        "enum": [
+          "pending",
+          "open",
+          "decided"
+        ],
+        "title": "QuestionStatus",
+        "type": "string"
+      },
+      "QuestionWay": {
+        "description": "Who decides: one person (``decide``) or a council by majority (``vote``).",
+        "enum": [
+          "person",
+          "council"
+        ],
+        "title": "QuestionWay",
+        "type": "string"
+      },
+      "Raising": {
+        "additionalProperties": false,
+        "description": "One raising as it stands. ``office`` and ``purse`` say what paid for it: the\nallotment of ``office``, or with ``office`` None the service's envelope. ``post`` or\n``person`` says who commands the piece: the holder of ``post`` on the day it stands,\nelse ``person``.",
+        "properties": {
+          "commander": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Commander"
+          },
+          "due": {
+            "format": "date",
+            "title": "Due",
+            "type": "string"
+          },
+          "filed": {
+            "format": "date",
+            "title": "Filed",
+            "type": "string"
+          },
+          "kind": {
+            "maxLength": 60,
+            "title": "Kind",
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/$defs/Level"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "office": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Office"
+          },
+          "person": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Person"
+          },
+          "piece_id": {
+            "title": "Piece Id",
+            "type": "string"
+          },
+          "place": {
+            "title": "Place",
+            "type": "string"
+          },
+          "post": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Post"
+          },
+          "purse": {
+            "$ref": "#/$defs/Purse",
+            "default": {
+              "manpower": 0.0,
+              "output": 0.0
+            }
+          },
+          "raiser": {
+            "title": "Raiser",
+            "type": "string"
+          },
+          "raiser_post": {
+            "title": "Raiser Post",
+            "type": "string"
+          },
+          "raising_id": {
+            "maxLength": 60,
+            "title": "Raising Id",
+            "type": "string"
+          },
+          "service": {
+            "maxLength": 60,
+            "title": "Service",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/$defs/revisionist__core__realism__service_raising__Status"
+          }
+        },
+        "required": [
+          "raising_id",
+          "nation",
+          "service",
+          "kind",
+          "place",
+          "raiser",
+          "raiser_post",
+          "level",
+          "status",
+          "filed",
+          "due",
+          "piece_id"
+        ],
+        "title": "Raising",
+        "type": "object"
+      },
+      "RaisingSet": {
+        "additionalProperties": false,
+        "description": "A raising by a service as it now stands (RAI): filed, asked upward, answered, paid\nfor, refused, called off or done. Told to the seats of its chain. Never fed.",
+        "properties": {
+          "kind": {
+            "const": "raising_set",
+            "default": "raising_set",
+            "title": "Kind",
+            "type": "string"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          },
+          "raising": {
+            "$ref": "#/$defs/Raising"
+          }
+        },
+        "required": [
+          "raising",
+          "on"
+        ],
+        "title": "RaisingSet",
+        "type": "object"
       },
       "Reach": {
         "additionalProperties": false,
@@ -12815,6 +14752,46 @@
           "relationship_id"
         ],
         "title": "RelationshipTagSet",
+        "type": "object"
+      },
+      "Remit": {
+        "additionalProperties": false,
+        "description": "What one office's holder reads and may do beyond what every seat has.",
+        "properties": {
+          "acts": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Acts"
+            },
+            "title": "Acts",
+            "type": "array"
+          },
+          "channels": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Channel"
+            },
+            "title": "Channels",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "grants": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Grant"
+            },
+            "title": "Grants",
+            "type": "array"
+          },
+          "post": {
+            "title": "Post",
+            "type": "string"
+          }
+        },
+        "required": [
+          "post"
+        ],
+        "title": "Remit",
         "type": "object"
       },
       "Removal": {
@@ -13118,6 +15095,32 @@
           "role"
         ],
         "title": "Resource",
+        "type": "object"
+      },
+      "Review": {
+        "additionalProperties": false,
+        "description": "A nation's review of publications: the days its censors have, and what their\nsilence comes to. World-authored.",
+        "properties": {
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "review_days": {
+            "maximum": 60,
+            "minimum": 1,
+            "title": "Review Days",
+            "type": "integer"
+          },
+          "silent": {
+            "$ref": "#/$defs/Silent"
+          }
+        },
+        "required": [
+          "nation",
+          "review_days",
+          "silent"
+        ],
+        "title": "Review",
         "type": "object"
       },
       "Risks": {
@@ -13580,7 +15583,23 @@
           "playable_rule",
           "kinds_in_battle",
           "weather",
-          "raising"
+          "raising",
+          "office_remits",
+          "political_actions",
+          "political_rounds",
+          "political_programs",
+          "arrangements",
+          "delegations",
+          "group_actions",
+          "publication",
+          "service_budgets",
+          "service_raising",
+          "force_loans",
+          "political_opposition",
+          "cabinet_command",
+          "cabinet_crisis",
+          "wake_narrative",
+          "season_carry"
         ],
         "title": "Rule",
         "type": "string"
@@ -14650,6 +16669,109 @@
         "title": "SeatsRedrawn",
         "type": "object"
       },
+      "Service": {
+        "additionalProperties": false,
+        "description": "One service of a nation's budget, as it stands.",
+        "properties": {
+          "added": {
+            "$ref": "#/$defs/Purse",
+            "default": {
+              "manpower": 0.0,
+              "output": 0.0
+            }
+          },
+          "allotted": {
+            "additionalProperties": {
+              "$ref": "#/$defs/Purse"
+            },
+            "title": "Allotted",
+            "type": "object"
+          },
+          "asked": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Asked"
+          },
+          "envelope": {
+            "$ref": "#/$defs/Purse",
+            "default": {
+              "manpower": 0.0,
+              "output": 0.0
+            }
+          },
+          "floors": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Floor"
+            },
+            "title": "Floors",
+            "type": "array"
+          },
+          "held": {
+            "default": false,
+            "title": "Held",
+            "type": "boolean"
+          },
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "members": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Members",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "office": {
+            "title": "Office",
+            "type": "string"
+          },
+          "request": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Purse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "share": {
+            "maximum": 1,
+            "minimum": 0,
+            "title": "Share",
+            "type": "number"
+          },
+          "shortfall": {
+            "$ref": "#/$defs/Purse",
+            "default": {
+              "manpower": 0.0,
+              "output": 0.0
+            }
+          }
+        },
+        "required": [
+          "key",
+          "office",
+          "members",
+          "share"
+        ],
+        "title": "Service",
+        "type": "object"
+      },
       "SessionZeroClosed": {
         "additionalProperties": false,
         "description": "Every player has a character, a goal and an agent: play begins.",
@@ -15010,6 +17132,15 @@
         ],
         "title": "SightRef",
         "type": "object"
+      },
+      "Silent": {
+        "description": "What a publication comes to when no censor chose by its due day.",
+        "enum": [
+          "release",
+          "lapse"
+        ],
+        "title": "Silent",
+        "type": "string"
       },
       "Slow": {
         "additionalProperties": false,
@@ -15416,6 +17547,15 @@
         "title": "StepRefused",
         "type": "object"
       },
+      "SuperiorDefault": {
+        "description": "What a silent superior's appeal comes to on its due day.",
+        "enum": [
+          "order",
+          "refuse"
+        ],
+        "title": "SuperiorDefault",
+        "type": "string"
+      },
       "SupportAt": {
         "additionalProperties": false,
         "description": "A group's support at home (GRP), 0 to 100, against a line.",
@@ -15499,6 +17639,50 @@
           "outcome"
         ],
         "title": "Tally",
+        "type": "object"
+      },
+      "Terms": {
+        "additionalProperties": false,
+        "description": "A nation's loan terms: the days each answer waits, the longest loan, the standing\nan appeal costs the borrower with the superior, and what silence comes to.\nWorld-authored; the values are [proposed] until Josh sets them.",
+        "properties": {
+          "lender_default": {
+            "$ref": "#/$defs/LenderDefault"
+          },
+          "longest_days": {
+            "maximum": 365,
+            "minimum": 1,
+            "title": "Longest Days",
+            "type": "integer"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "reply_days": {
+            "maximum": 60,
+            "minimum": 1,
+            "title": "Reply Days",
+            "type": "integer"
+          },
+          "standing_cost": {
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Standing Cost",
+            "type": "integer"
+          },
+          "superior_default": {
+            "$ref": "#/$defs/SuperiorDefault"
+          }
+        },
+        "required": [
+          "nation",
+          "reply_days",
+          "longest_days",
+          "standing_cost",
+          "lender_default",
+          "superior_default"
+        ],
+        "title": "Terms",
         "type": "object"
       },
       "Terrain": {
@@ -16235,6 +18419,26 @@
         "title": "WakeCommitted",
         "type": "object"
       },
+      "WakeNarrativeWritten": {
+        "additionalProperties": false,
+        "description": "One block of a closed wake's narrative (``wake_narrative``): the public news, or\none seat's private account, scoped ``private_to`` that seat alone (never its nation).\nFolded, so it takes the campaign key. Never fed.",
+        "properties": {
+          "block": {
+            "$ref": "#/$defs/NarrativeBlock"
+          },
+          "kind": {
+            "const": "wake_narrative_written",
+            "default": "wake_narrative_written",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "block"
+        ],
+        "title": "WakeNarrativeWritten",
+        "type": "object"
+      },
       "WakeOpened": {
         "additionalProperties": false,
         "description": "A shared wake opens for the table (spec \u00a74). Public.",
@@ -16776,6 +18980,76 @@
         "title": "ClauseKind",
         "type": "string"
       },
+      "revisionist__core__realism__arrangement__Proposal": {
+        "additionalProperties": false,
+        "description": "A declared change and where it stands. Only ``against`` (the version it was raised\nagainst) and ``settled`` move; the rest is the world's.",
+        "properties": {
+          "against": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Against"
+          },
+          "default": {
+            "title": "Default",
+            "type": "boolean"
+          },
+          "delta": {
+            "$ref": "#/$defs/ArrangementDelta"
+          },
+          "hold_days": {
+            "default": 0,
+            "maximum": 60,
+            "minimum": 0,
+            "title": "Hold Days",
+            "type": "integer"
+          },
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "notice_days": {
+            "maximum": 60,
+            "minimum": 1,
+            "title": "Notice Days",
+            "type": "integer"
+          },
+          "settled": {
+            "default": false,
+            "title": "Settled",
+            "type": "boolean"
+          },
+          "text": {
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 140,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "text",
+          "delta",
+          "notice_days",
+          "default"
+        ],
+        "title": "Proposal",
+        "type": "object"
+      },
       "revisionist__core__realism__card__Domain": {
         "additionalProperties": false,
         "description": "One field the office commands outright (spec \u00a78.1).",
@@ -16888,6 +19162,21 @@
         "title": "ClauseKind",
         "type": "string"
       },
+      "revisionist__core__realism__force_loan__Status": {
+        "enum": [
+          "asked",
+          "refused",
+          "appealed",
+          "ordered",
+          "lent",
+          "done",
+          "revoked",
+          "expired",
+          "closed"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
       "revisionist__core__realism__groups__Cause": {
         "description": "Why support moved: a happening, writing, or the Monday drift.",
         "enum": [
@@ -16911,10 +19200,56 @@
           "losses_halved",
           "place_lost",
           "place_abandoned",
-          "place_retaken"
+          "place_retaken",
+          "appealed",
+          "conceded",
+          "suppressed"
         ],
         "title": "Cause",
         "type": "string"
+      },
+      "revisionist__core__realism__groups__Proposal": {
+        "additionalProperties": false,
+        "description": "One seat's writing proposing to move a group (rule 2). Engine only: it carries a\nhash of the text, never the text, and no filing time.",
+        "properties": {
+          "change": {
+            "title": "Change",
+            "type": "integer"
+          },
+          "group": {
+            "maxLength": 60,
+            "title": "Group",
+            "type": "string"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          },
+          "polity": {
+            "title": "Polity",
+            "type": "string"
+          },
+          "seat": {
+            "title": "Seat",
+            "type": "string"
+          },
+          "text_hash": {
+            "maxLength": 60,
+            "title": "Text Hash",
+            "type": "string"
+          }
+        },
+        "required": [
+          "seat",
+          "polity",
+          "group",
+          "change",
+          "text_hash",
+          "on"
+        ],
+        "title": "Proposal",
+        "type": "object"
       },
       "revisionist__core__realism__kinds__Domain": {
         "description": "Where a piece moves: over land, over sea, through the air, or as an envoy, who\ngoes anywhere and fights nobody.",
@@ -16925,6 +19260,178 @@
           "envoy"
         ],
         "title": "Domain",
+        "type": "string"
+      },
+      "revisionist__core__realism__locks__Question": {
+        "description": "The kind of question a lock row puts (QKD) [proposed].",
+        "enum": [
+          "permission",
+          "war",
+          "peace",
+          "money",
+          "posts",
+          "office"
+        ],
+        "title": "Question",
+        "type": "string"
+      },
+      "revisionist__core__realism__publication__Status": {
+        "enum": [
+          "pending",
+          "released",
+          "withheld",
+          "lapsed"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "revisionist__core__realism__question__Question": {
+        "additionalProperties": false,
+        "description": "One question and where it stands. Only the agenda moves: its status, motion text,\ndue day, hold and outcome. Its nation, members, way, notice, latest day and default\nare the world's and never change.",
+        "properties": {
+          "decided_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decided On"
+          },
+          "deciders": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Deciders",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "default": {
+            "title": "Default",
+            "type": "boolean"
+          },
+          "due": {
+            "format": "date",
+            "title": "Due",
+            "type": "string"
+          },
+          "held": {
+            "default": false,
+            "title": "Held",
+            "type": "boolean"
+          },
+          "hold_until": {
+            "format": "date",
+            "title": "Hold Until",
+            "type": "string"
+          },
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "managers": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Managers",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "notice_days": {
+            "maximum": 60,
+            "minimum": 1,
+            "title": "Notice Days",
+            "type": "integer"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Outcome"
+          },
+          "raised_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Raised On"
+          },
+          "status": {
+            "$ref": "#/$defs/QuestionStatus",
+            "default": "open"
+          },
+          "text": {
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 140,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Version",
+            "type": "integer"
+          },
+          "way": {
+            "$ref": "#/$defs/QuestionWay"
+          }
+        },
+        "required": [
+          "key",
+          "nation",
+          "title",
+          "text",
+          "managers",
+          "deciders",
+          "way",
+          "notice_days",
+          "due",
+          "hold_until",
+          "default"
+        ],
+        "title": "Question",
+        "type": "object"
+      },
+      "revisionist__core__realism__service_raising__Status": {
+        "enum": [
+          "asked",
+          "under_way",
+          "done",
+          "refused",
+          "cancelled"
+        ],
+        "title": "Status",
         "type": "string"
       },
       "revisionist__core__realism__weather__Shift": {
@@ -16994,6 +19501,7 @@
             "answer_made": "#/$defs/AnswerMade",
             "answer_planned": "#/$defs/AnswerPlanned",
             "area_held": "#/$defs/AreaHeld",
+            "arrangement_set": "#/$defs/ArrangementSet",
             "ask_answered": "#/$defs/AskAnswered",
             "asset_created": "#/$defs/AssetCreated",
             "battle_decided": "#/$defs/BattleDecided",
@@ -17001,10 +19509,12 @@
             "battle_opened": "#/$defs/BattleOpened",
             "battle_round": "#/$defs/BattleRound",
             "briefing_delivered": "#/$defs/BriefingDelivered",
+            "budget_set": "#/$defs/BudgetSet",
             "campaign_created": "#/$defs/CampaignCreated",
             "capture_counted": "#/$defs/CaptureCounted",
             "card_amended": "#/$defs/CardAmended",
             "cards_declared": "#/$defs/CardsDeclared",
+            "censor_choice_cast": "#/$defs/CensorChoiceCast",
             "character_claimed": "#/$defs/CharacterClaimed",
             "character_listed": "#/$defs/CharacterListed",
             "character_released": "#/$defs/CharacterReleased",
@@ -17021,6 +19531,7 @@
             "cost_logged": "#/$defs/CostLogged",
             "counsel_held": "#/$defs/CounselHeld",
             "date_advanced": "#/$defs/DateAdvanced",
+            "delegation_set": "#/$defs/DelegationSet",
             "delta_applied": "#/$defs/DeltaApplied",
             "delta_proposed": "#/$defs/DeltaProposed",
             "delta_rejected": "#/$defs/DeltaRejected",
@@ -17057,12 +19568,14 @@
             "kinds_declared": "#/$defs/KindsDeclared",
             "ladders_declared": "#/$defs/LaddersDeclared",
             "laws_declared": "#/$defs/LawsDeclared",
+            "loan_set": "#/$defs/LoanSet",
             "locks_declared": "#/$defs/LocksDeclared",
             "losses_held": "#/$defs/LossesHeld",
             "mandate_issued": "#/$defs/MandateIssued",
             "mandate_settled": "#/$defs/MandateSettled",
             "map_declared": "#/$defs/MapDeclared",
             "matter_chosen": "#/$defs/MatterChosen",
+            "measure_enacted": "#/$defs/MeasureEnacted",
             "meter_created": "#/$defs/MeterCreated",
             "narration_written": "#/$defs/NarrationWritten",
             "news_reported": "#/$defs/NewsReported",
@@ -17087,10 +19600,16 @@
             "own_aim_set": "#/$defs/OwnAimSet",
             "piece_stepped": "#/$defs/PieceStepped",
             "play_style_set": "#/$defs/PlayStyleSet",
+            "political_act_filed": "#/$defs/PoliticalActFiled",
+            "political_round_closed": "#/$defs/PoliticalRoundClosed",
             "post_changed": "#/$defs/PostChanged",
             "post_move_ordered": "#/$defs/PostMoveOrdered",
             "post_move_settled": "#/$defs/PostMoveSettled",
+            "publication_set": "#/$defs/PublicationSet",
             "quantity_set": "#/$defs/QuantitySet",
+            "question_choice_cast": "#/$defs/QuestionChoiceCast",
+            "question_set": "#/$defs/QuestionSet",
+            "raising_set": "#/$defs/RaisingSet",
             "relationship_set": "#/$defs/RelationshipSet",
             "report_made": "#/$defs/ReportMade",
             "request_answered": "#/$defs/RequestAnswered",
@@ -17118,6 +19637,7 @@
             "vote_sealed": "#/$defs/VoteSealed",
             "wake_closed": "#/$defs/WakeClosed",
             "wake_committed": "#/$defs/WakeCommitted",
+            "wake_narrative_written": "#/$defs/WakeNarrativeWritten",
             "wake_opened": "#/$defs/WakeOpened",
             "war_declared": "#/$defs/WarDeclared",
             "war_ended": "#/$defs/WarEnded",
@@ -17358,6 +19878,45 @@
             "$ref": "#/$defs/IncidentChoiceFiled"
           },
           {
+            "$ref": "#/$defs/PoliticalActFiled"
+          },
+          {
+            "$ref": "#/$defs/PoliticalRoundClosed"
+          },
+          {
+            "$ref": "#/$defs/QuestionSet"
+          },
+          {
+            "$ref": "#/$defs/QuestionChoiceCast"
+          },
+          {
+            "$ref": "#/$defs/ArrangementSet"
+          },
+          {
+            "$ref": "#/$defs/BudgetSet"
+          },
+          {
+            "$ref": "#/$defs/RaisingSet"
+          },
+          {
+            "$ref": "#/$defs/LoanSet"
+          },
+          {
+            "$ref": "#/$defs/PublicationSet"
+          },
+          {
+            "$ref": "#/$defs/CensorChoiceCast"
+          },
+          {
+            "$ref": "#/$defs/DelegationSet"
+          },
+          {
+            "$ref": "#/$defs/WakeNarrativeWritten"
+          },
+          {
+            "$ref": "#/$defs/MeasureEnacted"
+          },
+          {
             "$ref": "#/$defs/MatterChosen"
           },
           {
@@ -17596,6 +20155,19 @@
         "title": "Act",
         "type": "string"
       },
+      "ActObject": {
+        "description": "The six kinds of thing a political act works on (``political_actions``).",
+        "enum": [
+          "question",
+          "post",
+          "person",
+          "holding",
+          "agreement",
+          "group"
+        ],
+        "title": "ActObject",
+        "type": "string"
+      },
       "ActOf": {
         "additionalProperties": false,
         "description": "``person`` did their historical act. Met when no human plays them (history\nfollows the record); else only when an order that human filed has got there.",
@@ -17654,6 +20226,411 @@
           "person"
         ],
         "title": "ActOf",
+        "type": "object"
+      },
+      "ActParams": {
+        "additionalProperties": false,
+        "description": "What a political act names besides its object; each verb reads only its own.",
+        "properties": {
+          "ask": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Purse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "choice": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Choice"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cost"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Day"
+          },
+          "delegation": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Delegation"
+          },
+          "effect": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "allocate": "#/$defs/Allocate",
+                    "appointment": "#/$defs/Appointment",
+                    "deal": "#/$defs/Deal",
+                    "disclosure": "#/$defs/Disclosure",
+                    "disposition": "#/$defs/ShiftDisposition",
+                    "engagement": "#/$defs/SetEngagement",
+                    "investigate": "#/$defs/Investigate",
+                    "measure": "#/$defs/ProposeMeasure",
+                    "move_force": "#/$defs/MoveForce",
+                    "statement": "#/$defs/MakeStatement"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/MoveForce"
+                  },
+                  {
+                    "$ref": "#/$defs/SetEngagement"
+                  },
+                  {
+                    "$ref": "#/$defs/Allocate"
+                  },
+                  {
+                    "$ref": "#/$defs/Appointment"
+                  },
+                  {
+                    "$ref": "#/$defs/ProposeMeasure"
+                  },
+                  {
+                    "$ref": "#/$defs/MakeStatement"
+                  },
+                  {
+                    "$ref": "#/$defs/Investigate"
+                  },
+                  {
+                    "$ref": "#/$defs/Deal"
+                  },
+                  {
+                    "$ref": "#/$defs/ShiftDisposition"
+                  },
+                  {
+                    "$ref": "#/$defs/Disclosure"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Effect"
+          },
+          "fields": {
+            "default": [],
+            "items": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "maxItems": 40,
+            "title": "Fields",
+            "type": "array"
+          },
+          "force": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Force"
+          },
+          "handover": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Handover"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Kind"
+          },
+          "loan": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Loan"
+          },
+          "person": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Person"
+          },
+          "piece_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Piece Id"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Place"
+          },
+          "raising": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Raising"
+          },
+          "service": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Service"
+          },
+          "shares": {
+            "additionalProperties": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "propertyNames": {
+              "maxLength": 60
+            },
+            "title": "Shares",
+            "type": "object"
+          },
+          "task": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Task"
+          },
+          "words": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Words",
+            "type": "string"
+          }
+        },
+        "title": "ActParams",
+        "type": "object"
+      },
+      "ActRequest": {
+        "additionalProperties": false,
+        "description": "A seat's political act as it files it: what it believes of its own holder, grant\nand round, so a request made on an old view is refused, and a key that makes a retry\nharmless.",
+        "properties": {
+          "grant": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Grant"
+          },
+          "holder": {
+            "title": "Holder",
+            "type": "string"
+          },
+          "key": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "object": {
+            "$ref": "#/$defs/ActObject"
+          },
+          "object_id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Object Id",
+            "type": "string"
+          },
+          "params": {
+            "$ref": "#/$defs/ActParams",
+            "default": {
+              "choice": null,
+              "cost": null,
+              "effect": null,
+              "person": null,
+              "words": ""
+            }
+          },
+          "round": {
+            "format": "date",
+            "title": "Round",
+            "type": "string"
+          },
+          "verb": {
+            "$ref": "#/$defs/ActVerb"
+          }
+        },
+        "required": [
+          "key",
+          "verb",
+          "object",
+          "object_id",
+          "holder",
+          "round"
+        ],
+        "title": "ActRequest",
+        "type": "object"
+      },
+      "ActVerb": {
+        "description": "Every verb of the political grammar; ``political_action.MATRIX`` says which kind\nof thing takes which.",
+        "enum": [
+          "raise",
+          "schedule",
+          "hold_back",
+          "amend",
+          "force_decision",
+          "decide",
+          "vote",
+          "appoint",
+          "dismiss",
+          "hand_over",
+          "take_back",
+          "ask",
+          "offer",
+          "press",
+          "threaten",
+          "allocate",
+          "order",
+          "publish",
+          "withhold",
+          "propose",
+          "sign",
+          "break",
+          "appeal",
+          "concede",
+          "suppress"
+        ],
+        "title": "ActVerb",
+        "type": "string"
+      },
+      "Acts": {
+        "additionalProperties": false,
+        "description": "The verbs a remit may take on one kind of thing.",
+        "properties": {
+          "object": {
+            "$ref": "#/$defs/ActObject"
+          },
+          "verbs": {
+            "items": {
+              "$ref": "#/$defs/ActVerb"
+            },
+            "minItems": 1,
+            "title": "Verbs",
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "object",
+          "verbs"
+        ],
+        "title": "Acts",
         "type": "object"
       },
       "Against": {
@@ -18995,6 +21972,115 @@
         "title": "Appointment",
         "type": "object"
       },
+      "Arrangement": {
+        "additionalProperties": false,
+        "description": "Which offices of ``nation`` hold each permission, how the consent offices decide,\nand the changes that may be put to them.",
+        "properties": {
+          "censor": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Censor",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "consent": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Consent",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "delegation": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Delegation",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "portfolio": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Portfolio",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "proposals": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/revisionist__core__realism__arrangement__Proposal"
+            },
+            "maxItems": 24,
+            "title": "Proposals",
+            "type": "array"
+          },
+          "version": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Version",
+            "type": "integer"
+          },
+          "way": {
+            "$ref": "#/$defs/QuestionWay"
+          }
+        },
+        "required": [
+          "nation",
+          "way",
+          "consent"
+        ],
+        "title": "Arrangement",
+        "type": "object"
+      },
+      "ArrangementDelta": {
+        "additionalProperties": false,
+        "description": "One permission given to some offices and taken from others.",
+        "properties": {
+          "give": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Give",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "permission": {
+            "$ref": "#/$defs/Permission"
+          },
+          "take": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Take",
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "permission"
+        ],
+        "title": "ArrangementDelta",
+        "type": "object"
+      },
       "Ask": {
         "additionalProperties": false,
         "description": "One part of an order before it is routed: what the seat wants, in short words,\nand the typed effect where the reader found one.",
@@ -19635,6 +22721,116 @@
         "title": "BodyField",
         "type": "object"
       },
+      "Bound": {
+        "additionalProperties": false,
+        "description": "A size's line: cost in output and manpower, and lead days.",
+        "properties": {
+          "lead_days": {
+            "minimum": 1,
+            "title": "Lead Days",
+            "type": "integer"
+          },
+          "manpower": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Manpower",
+            "type": "number"
+          },
+          "output": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Output",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lead_days"
+        ],
+        "title": "Bound",
+        "type": "object"
+      },
+      "Budget": {
+        "additionalProperties": false,
+        "description": "A nation's budget: the services and the month's split as they stand.",
+        "properties": {
+          "month": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Month"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "request_day": {
+            "maximum": 28,
+            "minimum": 2,
+            "title": "Request Day",
+            "type": "integer"
+          },
+          "services": {
+            "items": {
+              "$ref": "#/$defs/Service"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Services",
+            "type": "array"
+          },
+          "split": {
+            "additionalProperties": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "propertyNames": {
+              "maxLength": 60
+            },
+            "title": "Split",
+            "type": "object"
+          },
+          "split_day": {
+            "maximum": 28,
+            "minimum": 2,
+            "title": "Split Day",
+            "type": "integer"
+          },
+          "split_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split On"
+          },
+          "splitter": {
+            "title": "Splitter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nation",
+          "splitter",
+          "request_day",
+          "split_day",
+          "services"
+        ],
+        "title": "Budget",
+        "type": "object"
+      },
       "Call": {
         "additionalProperties": false,
         "description": "An attack that calls on a defence clause: war on ``against`` is due by ``due``.",
@@ -19738,6 +22934,43 @@
         "title": "Cause",
         "type": "string"
       },
+      "CensorChoice": {
+        "additionalProperties": false,
+        "description": "A censor's sealed choice on a waiting publication: ``release`` to let it pass.",
+        "properties": {
+          "cast": {
+            "format": "date",
+            "title": "Cast",
+            "type": "string"
+          },
+          "person": {
+            "title": "Person",
+            "type": "string"
+          },
+          "publication_id": {
+            "maxLength": 60,
+            "title": "Publication Id",
+            "type": "string"
+          },
+          "release": {
+            "title": "Release",
+            "type": "boolean"
+          },
+          "seat": {
+            "title": "Seat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "publication_id",
+          "seat",
+          "person",
+          "release",
+          "cast"
+        ],
+        "title": "CensorChoice",
+        "type": "object"
+      },
       "Change": {
         "additionalProperties": false,
         "description": "A change to a kind's figures: added to each, then held to the range.",
@@ -19759,6 +22992,21 @@
         },
         "title": "Change",
         "type": "object"
+      },
+      "Channel": {
+        "description": "A nation-wide channel a remit may open; each is closed to a seat whose remit does\nnot open it. The names are typed scope labels.",
+        "enum": [
+          "economy",
+          "groups",
+          "offers",
+          "agreements",
+          "figures",
+          "reports",
+          "aims",
+          "forces"
+        ],
+        "title": "Channel",
+        "type": "string"
       },
       "ChannelKind": {
         "description": "How words travel. Each trades speed against exposure (direction, channels table).",
@@ -20868,6 +24116,15 @@
         "title": "Decision",
         "type": "string"
       },
+      "Default": {
+        "description": "What a silent answerer's request comes to on its due day.",
+        "enum": [
+          "approve",
+          "refuse"
+        ],
+        "title": "Default",
+        "type": "string"
+      },
       "Defied": {
         "additionalProperties": false,
         "description": "A held order sent anyway: the held order, the order it landed as, its seat, the\nacts it does, and the day; the person who could have allowed it, the nation it is\ndone to when abroad, and the rule each force it sets a rule for held before. Sealed\nto the issuer's seat.",
@@ -20945,6 +24202,121 @@
           "on"
         ],
         "title": "Defied",
+        "type": "object"
+      },
+      "Delegation": {
+        "additionalProperties": false,
+        "description": "Part of a post holder's authority on one thing, lent to one person. Only ``told``,\n``revoked_on`` and ``closed`` move; the rest is as it was handed over.",
+        "properties": {
+          "closed": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Closed"
+          },
+          "delegation_id": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Delegation Id",
+            "type": "string"
+          },
+          "ends": {
+            "format": "date",
+            "title": "Ends",
+            "type": "string"
+          },
+          "grantee": {
+            "title": "Grantee",
+            "type": "string"
+          },
+          "grantor": {
+            "title": "Grantor",
+            "type": "string"
+          },
+          "grantor_post": {
+            "title": "Grantor Post",
+            "type": "string"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "object": {
+            "$ref": "#/$defs/ActObject"
+          },
+          "object_id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Object Id",
+            "type": "string"
+          },
+          "report": {
+            "default": false,
+            "title": "Report",
+            "type": "boolean"
+          },
+          "revoked_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Revoked On"
+          },
+          "starts": {
+            "format": "date",
+            "title": "Starts",
+            "type": "string"
+          },
+          "told": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Told"
+          },
+          "verbs": {
+            "items": {
+              "$ref": "#/$defs/ActVerb"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Verbs",
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "delegation_id",
+          "nation",
+          "grantor_post",
+          "grantor",
+          "grantee",
+          "object",
+          "object_id",
+          "verbs",
+          "starts",
+          "ends"
+        ],
+        "title": "Delegation",
         "type": "object"
       },
       "DevelopmentCategory": {
@@ -21206,6 +24578,13 @@
         "additionalProperties": false,
         "description": "The war economy's truth. A seat sees its own nation's part only.",
         "properties": {
+          "budgets": {
+            "additionalProperties": {
+              "$ref": "#/$defs/Budget"
+            },
+            "title": "Budgets",
+            "type": "object"
+          },
           "lines": {
             "additionalProperties": {
               "$ref": "#/$defs/TradeLine"
@@ -22005,6 +25384,27 @@
         "title": "Fidelity",
         "type": "string"
       },
+      "Floor": {
+        "additionalProperties": false,
+        "description": "What an active seat of ``rank`` is kept at, within its service's envelope.",
+        "properties": {
+          "floor": {
+            "$ref": "#/$defs/Purse"
+          },
+          "rank": {
+            "maximum": 5,
+            "minimum": 0,
+            "title": "Rank",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rank",
+          "floor"
+        ],
+        "title": "Floor",
+        "type": "object"
+      },
       "Forecast": {
         "additionalProperties": false,
         "description": "What the staff expected a picked suggestion to move and what they thought it\nrisked, kept with the order it filed (FCS). Private to the issuer, as the order is.\nNo rule reads it: an order files and lands the same with or without it.",
@@ -22246,6 +25646,50 @@
         "title": "GoalSource",
         "type": "string"
       },
+      "Grant": {
+        "additionalProperties": false,
+        "description": "Part of a remit lent to one person, to the end of ``until``. Not lent on.",
+        "properties": {
+          "acts": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Acts"
+            },
+            "title": "Acts",
+            "type": "array"
+          },
+          "channels": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Channel"
+            },
+            "title": "Channels",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "to": {
+            "title": "To",
+            "type": "string"
+          },
+          "until": {
+            "format": "date",
+            "title": "Until",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "to",
+          "until"
+        ],
+        "title": "Grant",
+        "type": "object"
+      },
       "Group": {
         "additionalProperties": false,
         "description": "A group at home as the world declares it. True: a view holds its own nation's.",
@@ -22384,6 +25828,50 @@
         "title": "Group",
         "type": "object"
       },
+      "GroupAct": {
+        "additionalProperties": false,
+        "description": "What one verb on one group does, by the world's table (GAC): the offices that may\ntake it, and the points it moves each of the nation's groups by, signed. The group\nacted on is among them; the others are what the act costs. Each move is bounded by\n``GROUP_DAY_CAP`` and support stays within 0 to 100.",
+        "properties": {
+          "group": {
+            "maxLength": 60,
+            "title": "Group",
+            "type": "string"
+          },
+          "moves": {
+            "additionalProperties": {
+              "maximum": 3,
+              "minimum": -3,
+              "type": "integer"
+            },
+            "minProperties": 1,
+            "propertyNames": {
+              "maxLength": 60
+            },
+            "title": "Moves",
+            "type": "object"
+          },
+          "posts": {
+            "items": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Posts",
+            "type": "array"
+          },
+          "verb": {
+            "$ref": "#/$defs/ActVerb"
+          }
+        },
+        "required": [
+          "group",
+          "verb",
+          "posts",
+          "moves"
+        ],
+        "title": "GroupAct",
+        "type": "object"
+      },
       "GroupNudge": {
         "additionalProperties": false,
         "description": "Writing that moves a nation's group at home by ``change`` points (FWG). Only the\nestimator returns it, or a theme the world lists: a seat never orders one. The issuer's\nown nation's group, or another nation's that the world marks as hearing abroad.",
@@ -22422,6 +25910,16 @@
         "additionalProperties": false,
         "description": "Groups' truth. A seat sees its own nation's part only.",
         "properties": {
+          "acts": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/$defs/GroupAct"
+              },
+              "type": "array"
+            },
+            "title": "Acts",
+            "type": "object"
+          },
           "classes": {
             "additionalProperties": {
               "$ref": "#/$defs/KindClass"
@@ -22480,7 +25978,7 @@
           "proposed": {
             "default": [],
             "items": {
-              "$ref": "#/$defs/Proposal"
+              "$ref": "#/$defs/revisionist__core__realism__groups__Proposal"
             },
             "title": "Proposed",
             "type": "array"
@@ -22528,6 +26026,49 @@
           }
         },
         "title": "Groups",
+        "type": "object"
+      },
+      "Handover": {
+        "additionalProperties": false,
+        "description": "``hand_over`` on a post: the part of its holder's authority lent, on one thing, and\nthe last day it authorizes (DLG).",
+        "properties": {
+          "object": {
+            "$ref": "#/$defs/ActObject"
+          },
+          "object_id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Object Id",
+            "type": "string"
+          },
+          "report": {
+            "default": false,
+            "title": "Report",
+            "type": "boolean"
+          },
+          "until": {
+            "format": "date",
+            "title": "Until",
+            "type": "string"
+          },
+          "verbs": {
+            "items": {
+              "$ref": "#/$defs/ActVerb"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Verbs",
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "object",
+          "object_id",
+          "verbs",
+          "until"
+        ],
+        "title": "Handover",
         "type": "object"
       },
       "Happening": {
@@ -23461,6 +27002,15 @@
         "title": "Leg",
         "type": "object"
       },
+      "LenderDefault": {
+        "description": "What a silent lender's request comes to on its due day.",
+        "enum": [
+          "lend",
+          "refuse"
+        ],
+        "title": "LenderDefault",
+        "type": "string"
+      },
       "Lethality": {
         "enum": [
           "soft",
@@ -23468,6 +27018,15 @@
           "brutal"
         ],
         "title": "Lethality",
+        "type": "string"
+      },
+      "Level": {
+        "enum": [
+          "government",
+          "chief",
+          "lower"
+        ],
+        "title": "Level",
         "type": "string"
       },
       "Lever": {
@@ -23610,6 +27169,103 @@
         "title": "Link",
         "type": "object"
       },
+      "Loan": {
+        "additionalProperties": false,
+        "description": "One loan as it stands. ``piece`` is set when the lender picks it; ``superior`` is\nthe post an appeal went to; ``charged`` says the appeal's standing cost was paid.",
+        "properties": {
+          "borrower": {
+            "title": "Borrower",
+            "type": "string"
+          },
+          "borrower_post": {
+            "title": "Borrower Post",
+            "type": "string"
+          },
+          "charged": {
+            "default": false,
+            "title": "Charged",
+            "type": "boolean"
+          },
+          "due": {
+            "format": "date",
+            "title": "Due",
+            "type": "string"
+          },
+          "ends": {
+            "format": "date",
+            "title": "Ends",
+            "type": "string"
+          },
+          "filed": {
+            "format": "date",
+            "title": "Filed",
+            "type": "string"
+          },
+          "force": {
+            "$ref": "#/$defs/revisionist__core__realism__kinds__Domain"
+          },
+          "lender_post": {
+            "title": "Lender Post",
+            "type": "string"
+          },
+          "loan_id": {
+            "maxLength": 60,
+            "title": "Loan Id",
+            "type": "string"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "piece_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Piece Id"
+          },
+          "status": {
+            "$ref": "#/$defs/revisionist__core__realism__force_loan__Status"
+          },
+          "superior": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Superior"
+          },
+          "task": {
+            "maxLength": 60,
+            "title": "Task",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loan_id",
+          "nation",
+          "borrower",
+          "borrower_post",
+          "lender_post",
+          "task",
+          "force",
+          "ends",
+          "status",
+          "filed",
+          "due"
+        ],
+        "title": "Loan",
+        "type": "object"
+      },
       "LockRow": {
         "additionalProperties": false,
         "description": "One row of the world's ``locks``: which order, under which condition, needs\nwhich decision, from whom.",
@@ -23635,7 +27291,7 @@
           "question": {
             "anyOf": [
               {
-                "$ref": "#/$defs/Question"
+                "$ref": "#/$defs/revisionist__core__realism__locks__Question"
               },
               {
                 "type": "null"
@@ -23986,6 +27642,89 @@
         "title": "MandateTemplate",
         "type": "object"
       },
+      "Measure": {
+        "additionalProperties": false,
+        "description": "One measure of a program and whether it has been enacted.",
+        "properties": {
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "outcome_condition": {
+            "discriminator": {
+              "mapping": {
+                "act_of": "#/$defs/ActOf",
+                "all_of": "#/$defs/AllOf",
+                "any_of": "#/$defs/AnyOf",
+                "commitment_in_force": "#/$defs/CommitmentInForce",
+                "controls_asset": "#/$defs/ControlsAsset",
+                "disposition_at": "#/$defs/DispositionAt",
+                "entity_is": "#/$defs/EntityIs",
+                "holds_office": "#/$defs/HoldsOffice",
+                "meter_at": "#/$defs/MeterAt",
+                "ordered": "#/$defs/Ordered",
+                "quantity_at": "#/$defs/QuantityAt"
+              },
+              "propertyName": "check"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/HoldsOffice"
+              },
+              {
+                "$ref": "#/$defs/ControlsAsset"
+              },
+              {
+                "$ref": "#/$defs/EntityIs"
+              },
+              {
+                "$ref": "#/$defs/MeterAt"
+              },
+              {
+                "$ref": "#/$defs/CommitmentInForce"
+              },
+              {
+                "$ref": "#/$defs/DispositionAt"
+              },
+              {
+                "$ref": "#/$defs/ActOf"
+              },
+              {
+                "$ref": "#/$defs/Ordered"
+              },
+              {
+                "$ref": "#/$defs/QuantityAt"
+              },
+              {
+                "$ref": "#/$defs/AllOf"
+              },
+              {
+                "$ref": "#/$defs/AnyOf"
+              }
+            ],
+            "title": "Outcome Condition"
+          },
+          "status": {
+            "$ref": "#/$defs/MeasureStatus",
+            "default": "pending"
+          }
+        },
+        "required": [
+          "key",
+          "outcome_condition"
+        ],
+        "title": "Measure",
+        "type": "object"
+      },
+      "MeasureStatus": {
+        "enum": [
+          "pending",
+          "enacted"
+        ],
+        "title": "MeasureStatus",
+        "type": "string"
+      },
       "Meter": {
         "additionalProperties": false,
         "properties": {
@@ -24161,6 +27900,76 @@
         ],
         "title": "MoveKind",
         "type": "string"
+      },
+      "NarrativeBlock": {
+        "additionalProperties": false,
+        "description": "One block of a wake's narrative (``wake_narrative``): the public news every seat\nreads, or one seat's private account written from its own projected view.\n\n``key`` names what the block was written from (game, wake, seat, prompt version and\nthe seat's projection), so a reload or a retried tick finds it and writes nothing new.\n``sources`` are the refs of the facts the text rests on, each one its reader may see.",
+        "properties": {
+          "channels": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "fallback": {
+            "default": false,
+            "title": "Fallback",
+            "type": "boolean"
+          },
+          "key": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "seat_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Seat Id"
+          },
+          "sources": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "text": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "version": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Version",
+            "type": "string"
+          },
+          "wake": {
+            "minimum": 0,
+            "title": "Wake",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "wake",
+          "key",
+          "text",
+          "version"
+        ],
+        "title": "NarrativeBlock",
+        "type": "object"
       },
       "NationVote": {
         "additionalProperties": false,
@@ -24745,6 +28554,16 @@
         "title": "PartRef",
         "type": "object"
       },
+      "Permission": {
+        "enum": [
+          "consent",
+          "delegation",
+          "censor",
+          "portfolio"
+        ],
+        "title": "Permission",
+        "type": "string"
+      },
       "Persona": {
         "additionalProperties": false,
         "description": "The player-designed face of their agent. Narrative only; no mechanics.",
@@ -24868,6 +28687,15 @@
           },
           "domain": {
             "$ref": "#/$defs/revisionist__core__realism__kinds__Domain"
+          },
+          "eligible_services": {
+            "default": [],
+            "items": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "title": "Eligible Services",
+            "type": "array"
           },
           "fuel_per_step": {
             "default": 0,
@@ -25050,6 +28878,40 @@
         "title": "Place",
         "type": "object"
       },
+      "Plan": {
+        "additionalProperties": false,
+        "description": "A nation's raising plan: its sizes, the days a request waits for its answer, and\nwhat a silent answer comes to. World-authored.",
+        "properties": {
+          "default": {
+            "$ref": "#/$defs/Default"
+          },
+          "largest": {
+            "$ref": "#/$defs/Bound"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "reply_days": {
+            "maximum": 60,
+            "minimum": 1,
+            "title": "Reply Days",
+            "type": "integer"
+          },
+          "small": {
+            "$ref": "#/$defs/Bound"
+          }
+        },
+        "required": [
+          "nation",
+          "small",
+          "largest",
+          "reply_days",
+          "default"
+        ],
+        "title": "Plan",
+        "type": "object"
+      },
       "Plausibility": {
         "enum": [
           "strict",
@@ -25067,6 +28929,31 @@
         ],
         "title": "PlayStyle",
         "type": "string"
+      },
+      "PoliticalAct": {
+        "additionalProperties": false,
+        "description": "A filed political act: sealed to its seat, resolved at its round in the order of\n``political_action.order_key``.",
+        "properties": {
+          "actor": {
+            "title": "Actor",
+            "type": "string"
+          },
+          "filed": {
+            "format": "date",
+            "title": "Filed",
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/$defs/ActRequest"
+          }
+        },
+        "required": [
+          "request",
+          "actor",
+          "filed"
+        ],
+        "title": "PoliticalAct",
+        "type": "object"
       },
       "Pools": {
         "additionalProperties": false,
@@ -25642,47 +29529,42 @@
         "title": "Production",
         "type": "object"
       },
-      "Proposal": {
+      "Program": {
         "additionalProperties": false,
-        "description": "One seat's writing proposing to move a group (rule 2). Engine only: it carries a\nhash of the text, never the text, and no filing time.",
+        "description": "A nation's public program: what it means to pass, in plain words and as measures.",
         "properties": {
-          "change": {
-            "title": "Change",
-            "type": "integer"
-          },
-          "group": {
+          "key": {
             "maxLength": 60,
-            "title": "Group",
+            "title": "Key",
             "type": "string"
           },
-          "on": {
-            "format": "date",
-            "title": "On",
+          "measures": {
+            "items": {
+              "$ref": "#/$defs/Measure"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Measures",
+            "type": "array"
+          },
+          "nation": {
+            "title": "Nation",
             "type": "string"
           },
-          "polity": {
-            "title": "Polity",
-            "type": "string"
-          },
-          "seat": {
-            "title": "Seat",
-            "type": "string"
-          },
-          "text_hash": {
-            "maxLength": 60,
-            "title": "Text Hash",
+          "public_summary": {
+            "maxLength": 280,
+            "minLength": 1,
+            "title": "Public Summary",
             "type": "string"
           }
         },
         "required": [
-          "seat",
-          "polity",
-          "group",
-          "change",
-          "text_hash",
-          "on"
+          "key",
+          "nation",
+          "public_summary",
+          "measures"
         ],
-        "title": "Proposal",
+        "title": "Program",
         "type": "object"
       },
       "ProposeMeasure": {
@@ -25715,6 +29597,86 @@
           "clauses"
         ],
         "title": "ProposeMeasure",
+        "type": "object"
+      },
+      "Publication": {
+        "additionalProperties": false,
+        "description": "A paper put out by a seat, as it now stands. ``source`` is engine only: no seat is\ntold it, and the printed page does not carry it.",
+        "properties": {
+          "censors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Censors",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "due": {
+            "format": "date",
+            "title": "Due",
+            "type": "string"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "page": {
+            "$ref": "#/$defs/DocumentView"
+          },
+          "publication_id": {
+            "maxLength": 60,
+            "title": "Publication Id",
+            "type": "string"
+          },
+          "publisher": {
+            "title": "Publisher",
+            "type": "string"
+          },
+          "round": {
+            "format": "date",
+            "title": "Round",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/$defs/revisionist__core__realism__publication__Status"
+          }
+        },
+        "required": [
+          "publication_id",
+          "nation",
+          "publisher",
+          "source",
+          "page",
+          "censors",
+          "status",
+          "round",
+          "due"
+        ],
+        "title": "Publication",
+        "type": "object"
+      },
+      "Purse": {
+        "additionalProperties": false,
+        "description": "Output and manpower: what a budget moves.",
+        "properties": {
+          "manpower": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Manpower",
+            "type": "number"
+          },
+          "output": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Output",
+            "type": "number"
+          }
+        },
+        "title": "Purse",
         "type": "object"
       },
       "Quantity": {
@@ -25823,19 +29785,6 @@
         "title": "QuantityAt",
         "type": "object"
       },
-      "Question": {
-        "description": "The kind of question a lock row puts (QKD) [proposed].",
-        "enum": [
-          "permission",
-          "war",
-          "peace",
-          "money",
-          "posts",
-          "office"
-        ],
-        "title": "Question",
-        "type": "string"
-      },
       "QuestionCause": {
         "description": "Why an office question opened (OFQ).",
         "enum": [
@@ -25847,6 +29796,195 @@
         ],
         "title": "QuestionCause",
         "type": "string"
+      },
+      "QuestionChoice": {
+        "additionalProperties": false,
+        "description": "A member's choice on a question, sealed to his seat. A later choice of his\nreplaces it; an amendment voids it.",
+        "properties": {
+          "cast": {
+            "format": "date",
+            "title": "Cast",
+            "type": "string"
+          },
+          "choice": {
+            "title": "Choice",
+            "type": "boolean"
+          },
+          "person": {
+            "title": "Person",
+            "type": "string"
+          },
+          "question": {
+            "maxLength": 60,
+            "title": "Question",
+            "type": "string"
+          },
+          "seat": {
+            "title": "Seat",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "question",
+          "person",
+          "seat",
+          "version",
+          "choice",
+          "cast"
+        ],
+        "title": "QuestionChoice",
+        "type": "object"
+      },
+      "QuestionStatus": {
+        "enum": [
+          "pending",
+          "open",
+          "decided"
+        ],
+        "title": "QuestionStatus",
+        "type": "string"
+      },
+      "QuestionWay": {
+        "description": "Who decides: one person (``decide``) or a council by majority (``vote``).",
+        "enum": [
+          "person",
+          "council"
+        ],
+        "title": "QuestionWay",
+        "type": "string"
+      },
+      "Raising": {
+        "additionalProperties": false,
+        "description": "One raising as it stands. ``office`` and ``purse`` say what paid for it: the\nallotment of ``office``, or with ``office`` None the service's envelope. ``post`` or\n``person`` says who commands the piece: the holder of ``post`` on the day it stands,\nelse ``person``.",
+        "properties": {
+          "commander": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Commander"
+          },
+          "due": {
+            "format": "date",
+            "title": "Due",
+            "type": "string"
+          },
+          "filed": {
+            "format": "date",
+            "title": "Filed",
+            "type": "string"
+          },
+          "kind": {
+            "maxLength": 60,
+            "title": "Kind",
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/$defs/Level"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "office": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Office"
+          },
+          "person": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Person"
+          },
+          "piece_id": {
+            "title": "Piece Id",
+            "type": "string"
+          },
+          "place": {
+            "title": "Place",
+            "type": "string"
+          },
+          "post": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Post"
+          },
+          "purse": {
+            "$ref": "#/$defs/Purse",
+            "default": {
+              "manpower": 0.0,
+              "output": 0.0
+            }
+          },
+          "raiser": {
+            "title": "Raiser",
+            "type": "string"
+          },
+          "raiser_post": {
+            "title": "Raiser Post",
+            "type": "string"
+          },
+          "raising_id": {
+            "maxLength": 60,
+            "title": "Raising Id",
+            "type": "string"
+          },
+          "service": {
+            "maxLength": 60,
+            "title": "Service",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/$defs/revisionist__core__realism__service_raising__Status"
+          }
+        },
+        "required": [
+          "raising_id",
+          "nation",
+          "service",
+          "kind",
+          "place",
+          "raiser",
+          "raiser_post",
+          "level",
+          "status",
+          "filed",
+          "due",
+          "piece_id"
+        ],
+        "title": "Raising",
+        "type": "object"
       },
       "Reach": {
         "additionalProperties": false,
@@ -26003,6 +30141,46 @@
           "scope"
         ],
         "title": "Relationship",
+        "type": "object"
+      },
+      "Remit": {
+        "additionalProperties": false,
+        "description": "What one office's holder reads and may do beyond what every seat has.",
+        "properties": {
+          "acts": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Acts"
+            },
+            "title": "Acts",
+            "type": "array"
+          },
+          "channels": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Channel"
+            },
+            "title": "Channels",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "grants": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Grant"
+            },
+            "title": "Grants",
+            "type": "array"
+          },
+          "post": {
+            "title": "Post",
+            "type": "string"
+          }
+        },
+        "required": [
+          "post"
+        ],
+        "title": "Remit",
         "type": "object"
       },
       "Removal": {
@@ -26260,6 +30438,32 @@
           "on"
         ],
         "title": "Restart",
+        "type": "object"
+      },
+      "Review": {
+        "additionalProperties": false,
+        "description": "A nation's review of publications: the days its censors have, and what their\nsilence comes to. World-authored.",
+        "properties": {
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "review_days": {
+            "maximum": 60,
+            "minimum": 1,
+            "title": "Review Days",
+            "type": "integer"
+          },
+          "silent": {
+            "$ref": "#/$defs/Silent"
+          }
+        },
+        "required": [
+          "nation",
+          "review_days",
+          "silent"
+        ],
+        "title": "Review",
         "type": "object"
       },
       "Risks": {
@@ -26681,7 +30885,23 @@
           "playable_rule",
           "kinds_in_battle",
           "weather",
-          "raising"
+          "raising",
+          "office_remits",
+          "political_actions",
+          "political_rounds",
+          "political_programs",
+          "arrangements",
+          "delegations",
+          "group_actions",
+          "publication",
+          "service_budgets",
+          "service_raising",
+          "force_loans",
+          "political_opposition",
+          "cabinet_command",
+          "cabinet_crisis",
+          "wake_narrative",
+          "season_carry"
         ],
         "title": "Rule",
         "type": "string"
@@ -27399,6 +31619,109 @@
         "title": "SeatStatus",
         "type": "string"
       },
+      "Service": {
+        "additionalProperties": false,
+        "description": "One service of a nation's budget, as it stands.",
+        "properties": {
+          "added": {
+            "$ref": "#/$defs/Purse",
+            "default": {
+              "manpower": 0.0,
+              "output": 0.0
+            }
+          },
+          "allotted": {
+            "additionalProperties": {
+              "$ref": "#/$defs/Purse"
+            },
+            "title": "Allotted",
+            "type": "object"
+          },
+          "asked": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Asked"
+          },
+          "envelope": {
+            "$ref": "#/$defs/Purse",
+            "default": {
+              "manpower": 0.0,
+              "output": 0.0
+            }
+          },
+          "floors": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Floor"
+            },
+            "title": "Floors",
+            "type": "array"
+          },
+          "held": {
+            "default": false,
+            "title": "Held",
+            "type": "boolean"
+          },
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "members": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Members",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "office": {
+            "title": "Office",
+            "type": "string"
+          },
+          "request": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Purse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "share": {
+            "maximum": 1,
+            "minimum": 0,
+            "title": "Share",
+            "type": "number"
+          },
+          "shortfall": {
+            "$ref": "#/$defs/Purse",
+            "default": {
+              "manpower": 0.0,
+              "output": 0.0
+            }
+          }
+        },
+        "required": [
+          "key",
+          "office",
+          "members",
+          "share"
+        ],
+        "title": "Service",
+        "type": "object"
+      },
       "SetEngagement": {
         "additionalProperties": false,
         "properties": {
@@ -27728,6 +32051,15 @@
         "title": "SightRef",
         "type": "object"
       },
+      "Silent": {
+        "description": "What a publication comes to when no censor chose by its due day.",
+        "enum": [
+          "release",
+          "lapse"
+        ],
+        "title": "Silent",
+        "type": "string"
+      },
       "Slow": {
         "additionalProperties": false,
         "description": "Days a weather adds to a step into an area of its region: for a step into the\nterrain named (every terrain when none), by a piece of a kind or domain named (every\npiece when none).",
@@ -27985,6 +32317,15 @@
         "title": "StepOutcome",
         "type": "object"
       },
+      "SuperiorDefault": {
+        "description": "What a silent superior's appeal comes to on its due day.",
+        "enum": [
+          "order",
+          "refuse"
+        ],
+        "title": "SuperiorDefault",
+        "type": "string"
+      },
       "SupportAt": {
         "additionalProperties": false,
         "description": "A group's support at home (GRP), 0 to 100, against a line.",
@@ -28068,6 +32409,50 @@
           "outcome"
         ],
         "title": "Tally",
+        "type": "object"
+      },
+      "Terms": {
+        "additionalProperties": false,
+        "description": "A nation's loan terms: the days each answer waits, the longest loan, the standing\nan appeal costs the borrower with the superior, and what silence comes to.\nWorld-authored; the values are [proposed] until Josh sets them.",
+        "properties": {
+          "lender_default": {
+            "$ref": "#/$defs/LenderDefault"
+          },
+          "longest_days": {
+            "maximum": 365,
+            "minimum": 1,
+            "title": "Longest Days",
+            "type": "integer"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "reply_days": {
+            "maximum": 60,
+            "minimum": 1,
+            "title": "Reply Days",
+            "type": "integer"
+          },
+          "standing_cost": {
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Standing Cost",
+            "type": "integer"
+          },
+          "superior_default": {
+            "$ref": "#/$defs/SuperiorDefault"
+          }
+        },
+        "required": [
+          "nation",
+          "reply_days",
+          "longest_days",
+          "standing_cost",
+          "lender_default",
+          "superior_default"
+        ],
+        "title": "Terms",
         "type": "object"
       },
       "Terrain": {
@@ -28957,6 +33342,76 @@
         "title": "ClauseKind",
         "type": "string"
       },
+      "revisionist__core__realism__arrangement__Proposal": {
+        "additionalProperties": false,
+        "description": "A declared change and where it stands. Only ``against`` (the version it was raised\nagainst) and ``settled`` move; the rest is the world's.",
+        "properties": {
+          "against": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Against"
+          },
+          "default": {
+            "title": "Default",
+            "type": "boolean"
+          },
+          "delta": {
+            "$ref": "#/$defs/ArrangementDelta"
+          },
+          "hold_days": {
+            "default": 0,
+            "maximum": 60,
+            "minimum": 0,
+            "title": "Hold Days",
+            "type": "integer"
+          },
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "notice_days": {
+            "maximum": 60,
+            "minimum": 1,
+            "title": "Notice Days",
+            "type": "integer"
+          },
+          "settled": {
+            "default": false,
+            "title": "Settled",
+            "type": "boolean"
+          },
+          "text": {
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 140,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "text",
+          "delta",
+          "notice_days",
+          "default"
+        ],
+        "title": "Proposal",
+        "type": "object"
+      },
       "revisionist__core__realism__card__Domain": {
         "additionalProperties": false,
         "description": "One field the office commands outright (spec \u00a78.1).",
@@ -29077,6 +33532,64 @@
         "title": "ClauseKind",
         "type": "string"
       },
+      "revisionist__core__realism__force_loan__Status": {
+        "enum": [
+          "asked",
+          "refused",
+          "appealed",
+          "ordered",
+          "lent",
+          "done",
+          "revoked",
+          "expired",
+          "closed"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "revisionist__core__realism__groups__Proposal": {
+        "additionalProperties": false,
+        "description": "One seat's writing proposing to move a group (rule 2). Engine only: it carries a\nhash of the text, never the text, and no filing time.",
+        "properties": {
+          "change": {
+            "title": "Change",
+            "type": "integer"
+          },
+          "group": {
+            "maxLength": 60,
+            "title": "Group",
+            "type": "string"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          },
+          "polity": {
+            "title": "Polity",
+            "type": "string"
+          },
+          "seat": {
+            "title": "Seat",
+            "type": "string"
+          },
+          "text_hash": {
+            "maxLength": 60,
+            "title": "Text Hash",
+            "type": "string"
+          }
+        },
+        "required": [
+          "seat",
+          "polity",
+          "group",
+          "change",
+          "text_hash",
+          "on"
+        ],
+        "title": "Proposal",
+        "type": "object"
+      },
       "revisionist__core__realism__kinds__Domain": {
         "description": "Where a piece moves: over land, over sea, through the air, or as an envoy, who\ngoes anywhere and fights nobody.",
         "enum": [
@@ -29107,6 +33620,178 @@
           "envoy"
         ],
         "title": "Picture",
+        "type": "string"
+      },
+      "revisionist__core__realism__locks__Question": {
+        "description": "The kind of question a lock row puts (QKD) [proposed].",
+        "enum": [
+          "permission",
+          "war",
+          "peace",
+          "money",
+          "posts",
+          "office"
+        ],
+        "title": "Question",
+        "type": "string"
+      },
+      "revisionist__core__realism__publication__Status": {
+        "enum": [
+          "pending",
+          "released",
+          "withheld",
+          "lapsed"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "revisionist__core__realism__question__Question": {
+        "additionalProperties": false,
+        "description": "One question and where it stands. Only the agenda moves: its status, motion text,\ndue day, hold and outcome. Its nation, members, way, notice, latest day and default\nare the world's and never change.",
+        "properties": {
+          "decided_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decided On"
+          },
+          "deciders": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Deciders",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "default": {
+            "title": "Default",
+            "type": "boolean"
+          },
+          "due": {
+            "format": "date",
+            "title": "Due",
+            "type": "string"
+          },
+          "held": {
+            "default": false,
+            "title": "Held",
+            "type": "boolean"
+          },
+          "hold_until": {
+            "format": "date",
+            "title": "Hold Until",
+            "type": "string"
+          },
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "managers": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Managers",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "notice_days": {
+            "maximum": 60,
+            "minimum": 1,
+            "title": "Notice Days",
+            "type": "integer"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Outcome"
+          },
+          "raised_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Raised On"
+          },
+          "status": {
+            "$ref": "#/$defs/QuestionStatus",
+            "default": "open"
+          },
+          "text": {
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 140,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Version",
+            "type": "integer"
+          },
+          "way": {
+            "$ref": "#/$defs/QuestionWay"
+          }
+        },
+        "required": [
+          "key",
+          "nation",
+          "title",
+          "text",
+          "managers",
+          "deciders",
+          "way",
+          "notice_days",
+          "due",
+          "hold_until",
+          "default"
+        ],
+        "title": "Question",
+        "type": "object"
+      },
+      "revisionist__core__realism__service_raising__Status": {
+        "enum": [
+          "asked",
+          "under_way",
+          "done",
+          "refused",
+          "cancelled"
+        ],
+        "title": "Status",
         "type": "string"
       }
     },
@@ -29155,6 +33840,13 @@
         "title": "Answers",
         "type": "object"
       },
+      "arrangements": {
+        "additionalProperties": {
+          "$ref": "#/$defs/Arrangement"
+        },
+        "title": "Arrangements",
+        "type": "object"
+      },
       "asked": {
         "additionalProperties": {
           "$ref": "#/$defs/Asked"
@@ -29192,6 +33884,13 @@
           "$ref": "#/$defs/SeatCard"
         },
         "title": "Cards",
+        "type": "object"
+      },
+      "censor_choices": {
+        "additionalProperties": {
+          "$ref": "#/$defs/CensorChoice"
+        },
+        "title": "Censor Choices",
         "type": "object"
       },
       "chosen": {
@@ -29233,6 +33932,13 @@
           "$ref": "#/$defs/Defied"
         },
         "title": "Defied",
+        "type": "object"
+      },
+      "delegations": {
+        "additionalProperties": {
+          "$ref": "#/$defs/Delegation"
+        },
+        "title": "Delegations",
         "type": "object"
       },
       "divergence": {
@@ -29285,6 +33991,13 @@
           "$ref": "#/$defs/Feed"
         },
         "title": "Feeds",
+        "type": "object"
+      },
+      "force_loans": {
+        "additionalProperties": {
+          "$ref": "#/$defs/Loan"
+        },
+        "title": "Force Loans",
         "type": "object"
       },
       "fought": {
@@ -29406,6 +34119,13 @@
         "title": "Laws",
         "type": "array"
       },
+      "loan_terms": {
+        "additionalProperties": {
+          "$ref": "#/$defs/Terms"
+        },
+        "title": "Loan Terms",
+        "type": "object"
+      },
       "locks": {
         "default": [],
         "items": {
@@ -29437,6 +34157,13 @@
           "$ref": "#/$defs/Meter"
         },
         "title": "Meters",
+        "type": "object"
+      },
+      "narratives": {
+        "additionalProperties": {
+          "$ref": "#/$defs/NarrativeBlock"
+        },
+        "title": "Narratives",
         "type": "object"
       },
       "news": {
@@ -29539,6 +34266,26 @@
         "title": "Pipelines",
         "type": "object"
       },
+      "political_acts": {
+        "additionalProperties": {
+          "$ref": "#/$defs/PoliticalAct"
+        },
+        "title": "Political Acts",
+        "type": "object"
+      },
+      "political_round": {
+        "anyOf": [
+          {
+            "format": "date",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Political Round"
+      },
       "post_moves": {
         "additionalProperties": {
           "$ref": "#/$defs/PostMove"
@@ -29553,6 +34300,27 @@
         "title": "Posts",
         "type": "object"
       },
+      "programs": {
+        "additionalProperties": {
+          "$ref": "#/$defs/Program"
+        },
+        "title": "Programs",
+        "type": "object"
+      },
+      "publication_reviews": {
+        "additionalProperties": {
+          "$ref": "#/$defs/Review"
+        },
+        "title": "Publication Reviews",
+        "type": "object"
+      },
+      "publications": {
+        "additionalProperties": {
+          "$ref": "#/$defs/Publication"
+        },
+        "title": "Publications",
+        "type": "object"
+      },
       "quantities": {
         "additionalProperties": {
           "$ref": "#/$defs/Quantity"
@@ -29560,11 +34328,39 @@
         "title": "Quantities",
         "type": "object"
       },
+      "question_choices": {
+        "additionalProperties": {
+          "$ref": "#/$defs/QuestionChoice"
+        },
+        "title": "Question Choices",
+        "type": "object"
+      },
+      "questions": {
+        "additionalProperties": {
+          "$ref": "#/$defs/revisionist__core__realism__question__Question"
+        },
+        "title": "Questions",
+        "type": "object"
+      },
+      "raising_plans": {
+        "additionalProperties": {
+          "$ref": "#/$defs/Plan"
+        },
+        "title": "Raising Plans",
+        "type": "object"
+      },
       "relationships": {
         "additionalProperties": {
           "$ref": "#/$defs/Relationship"
         },
         "title": "Relationships",
+        "type": "object"
+      },
+      "remits": {
+        "additionalProperties": {
+          "$ref": "#/$defs/Remit"
+        },
+        "title": "Remits",
         "type": "object"
       },
       "replaced": {
@@ -29625,6 +34421,13 @@
           "$ref": "#/$defs/Seat"
         },
         "title": "Seats",
+        "type": "object"
+      },
+      "service_raisings": {
+        "additionalProperties": {
+          "$ref": "#/$defs/Raising"
+        },
+        "title": "Service Raisings",
         "type": "object"
       },
       "settings": {
@@ -29795,6 +34598,38 @@
         ],
         "title": "ActOf",
         "type": "object"
+      },
+      "ActVerb": {
+        "description": "Every verb of the political grammar; ``political_action.MATRIX`` says which kind\nof thing takes which.",
+        "enum": [
+          "raise",
+          "schedule",
+          "hold_back",
+          "amend",
+          "force_decision",
+          "decide",
+          "vote",
+          "appoint",
+          "dismiss",
+          "hand_over",
+          "take_back",
+          "ask",
+          "offer",
+          "press",
+          "threaten",
+          "allocate",
+          "order",
+          "publish",
+          "withhold",
+          "propose",
+          "sign",
+          "break",
+          "appeal",
+          "concede",
+          "suppress"
+        ],
+        "title": "ActVerb",
+        "type": "string"
       },
       "Against": {
         "additionalProperties": false,
@@ -31174,6 +36009,88 @@
           "label"
         ],
         "title": "BodyField",
+        "type": "object"
+      },
+      "Budget": {
+        "additionalProperties": false,
+        "description": "A nation's budget: the services and the month's split as they stand.",
+        "properties": {
+          "month": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Month"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "request_day": {
+            "maximum": 28,
+            "minimum": 2,
+            "title": "Request Day",
+            "type": "integer"
+          },
+          "services": {
+            "items": {
+              "$ref": "#/$defs/Service"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Services",
+            "type": "array"
+          },
+          "split": {
+            "additionalProperties": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "propertyNames": {
+              "maxLength": 60
+            },
+            "title": "Split",
+            "type": "object"
+          },
+          "split_day": {
+            "maximum": 28,
+            "minimum": 2,
+            "title": "Split Day",
+            "type": "integer"
+          },
+          "split_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split On"
+          },
+          "splitter": {
+            "title": "Splitter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nation",
+          "splitter",
+          "request_day",
+          "split_day",
+          "services"
+        ],
+        "title": "Budget",
         "type": "object"
       },
       "Call": {
@@ -32705,6 +37622,13 @@
         "additionalProperties": false,
         "description": "The war economy's truth. A seat sees its own nation's part only.",
         "properties": {
+          "budgets": {
+            "additionalProperties": {
+              "$ref": "#/$defs/Budget"
+            },
+            "title": "Budgets",
+            "type": "object"
+          },
           "lines": {
             "additionalProperties": {
               "$ref": "#/$defs/TradeLine"
@@ -33156,6 +38080,27 @@
         "title": "Fidelity",
         "type": "string"
       },
+      "Floor": {
+        "additionalProperties": false,
+        "description": "What an active seat of ``rank`` is kept at, within its service's envelope.",
+        "properties": {
+          "floor": {
+            "$ref": "#/$defs/Purse"
+          },
+          "rank": {
+            "maximum": 5,
+            "minimum": 0,
+            "title": "Rank",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rank",
+          "floor"
+        ],
+        "title": "Floor",
+        "type": "object"
+      },
       "Forecast": {
         "additionalProperties": false,
         "description": "What the staff expected a picked suggestion to move and what they thought it\nrisked, kept with the order it filed (FCS). Private to the issuer, as the order is.\nNo rule reads it: an order files and lands the same with or without it.",
@@ -33535,10 +38480,64 @@
         "title": "Group",
         "type": "object"
       },
+      "GroupAct": {
+        "additionalProperties": false,
+        "description": "What one verb on one group does, by the world's table (GAC): the offices that may\ntake it, and the points it moves each of the nation's groups by, signed. The group\nacted on is among them; the others are what the act costs. Each move is bounded by\n``GROUP_DAY_CAP`` and support stays within 0 to 100.",
+        "properties": {
+          "group": {
+            "maxLength": 60,
+            "title": "Group",
+            "type": "string"
+          },
+          "moves": {
+            "additionalProperties": {
+              "maximum": 3,
+              "minimum": -3,
+              "type": "integer"
+            },
+            "minProperties": 1,
+            "propertyNames": {
+              "maxLength": 60
+            },
+            "title": "Moves",
+            "type": "object"
+          },
+          "posts": {
+            "items": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Posts",
+            "type": "array"
+          },
+          "verb": {
+            "$ref": "#/$defs/ActVerb"
+          }
+        },
+        "required": [
+          "group",
+          "verb",
+          "posts",
+          "moves"
+        ],
+        "title": "GroupAct",
+        "type": "object"
+      },
       "Groups": {
         "additionalProperties": false,
         "description": "Groups' truth. A seat sees its own nation's part only.",
         "properties": {
+          "acts": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/$defs/GroupAct"
+              },
+              "type": "array"
+            },
+            "title": "Acts",
+            "type": "object"
+          },
           "classes": {
             "additionalProperties": {
               "$ref": "#/$defs/KindClass"
@@ -34982,6 +39981,76 @@
         "title": "MoveKind",
         "type": "string"
       },
+      "NarrativeBlock": {
+        "additionalProperties": false,
+        "description": "One block of a wake's narrative (``wake_narrative``): the public news every seat\nreads, or one seat's private account written from its own projected view.\n\n``key`` names what the block was written from (game, wake, seat, prompt version and\nthe seat's projection), so a reload or a retried tick finds it and writes nothing new.\n``sources`` are the refs of the facts the text rests on, each one its reader may see.",
+        "properties": {
+          "channels": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "fallback": {
+            "default": false,
+            "title": "Fallback",
+            "type": "boolean"
+          },
+          "key": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "seat_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Seat Id"
+          },
+          "sources": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "text": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "version": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Version",
+            "type": "string"
+          },
+          "wake": {
+            "minimum": 0,
+            "title": "Wake",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "wake",
+          "key",
+          "text",
+          "version"
+        ],
+        "title": "NarrativeBlock",
+        "type": "object"
+      },
       "NationVote": {
         "additionalProperties": false,
         "description": "One invited nation's counted vote at the tally.",
@@ -35741,6 +40810,15 @@
           "domain": {
             "$ref": "#/$defs/revisionist__core__realism__kinds__Domain"
           },
+          "eligible_services": {
+            "default": [],
+            "items": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "title": "Eligible Services",
+            "type": "array"
+          },
           "fuel_per_step": {
             "default": 0,
             "minimum": 0,
@@ -36370,6 +41448,26 @@
           "clauses"
         ],
         "title": "ProposeMeasure",
+        "type": "object"
+      },
+      "Purse": {
+        "additionalProperties": false,
+        "description": "Output and manpower: what a budget moves.",
+        "properties": {
+          "manpower": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Manpower",
+            "type": "number"
+          },
+          "output": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Output",
+            "type": "number"
+          }
+        },
+        "title": "Purse",
         "type": "object"
       },
       "Quantity": {
@@ -37362,6 +42460,109 @@
         ],
         "title": "SeatStatus",
         "type": "string"
+      },
+      "Service": {
+        "additionalProperties": false,
+        "description": "One service of a nation's budget, as it stands.",
+        "properties": {
+          "added": {
+            "$ref": "#/$defs/Purse",
+            "default": {
+              "manpower": 0.0,
+              "output": 0.0
+            }
+          },
+          "allotted": {
+            "additionalProperties": {
+              "$ref": "#/$defs/Purse"
+            },
+            "title": "Allotted",
+            "type": "object"
+          },
+          "asked": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Asked"
+          },
+          "envelope": {
+            "$ref": "#/$defs/Purse",
+            "default": {
+              "manpower": 0.0,
+              "output": 0.0
+            }
+          },
+          "floors": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Floor"
+            },
+            "title": "Floors",
+            "type": "array"
+          },
+          "held": {
+            "default": false,
+            "title": "Held",
+            "type": "boolean"
+          },
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "members": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Members",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "office": {
+            "title": "Office",
+            "type": "string"
+          },
+          "request": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Purse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "share": {
+            "maximum": 1,
+            "minimum": 0,
+            "title": "Share",
+            "type": "number"
+          },
+          "shortfall": {
+            "$ref": "#/$defs/Purse",
+            "default": {
+              "manpower": 0.0,
+              "output": 0.0
+            }
+          }
+        },
+        "required": [
+          "key",
+          "office",
+          "members",
+          "share"
+        ],
+        "title": "Service",
+        "type": "object"
       },
       "SetEngagement": {
         "additionalProperties": false,
@@ -38917,6 +44118,14 @@
         },
         "title": "Meters",
         "type": "object"
+      },
+      "narratives": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/NarrativeBlock"
+        },
+        "title": "Narratives",
+        "type": "array"
       },
       "offers": {
         "default": [],

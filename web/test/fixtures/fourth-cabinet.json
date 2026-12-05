@@ -1,0 +1,6995 @@
+{
+ "Ilse Varg": {
+  "agreements": null,
+  "battles": [],
+  "cabinet": {
+   "arrangements": {
+    "available": false,
+    "items": []
+   },
+   "delegations": {
+    "available": true,
+    "items": [
+     {
+      "actions": [],
+      "due": "1900-04-09",
+      "id": "B5PC5RB5Y0W554TQSQDDNKV74V",
+      "label": "groups",
+      "status": "lent"
+     }
+    ]
+   },
+   "groups": {
+    "available": true,
+    "items": [
+     {
+      "actions": [],
+      "due": null,
+      "id": "P23STCBTMFZJXSMN161NBV01JS",
+      "label": "The Smiths' Guild",
+      "status": "guild"
+     },
+     {
+      "actions": [],
+      "due": null,
+      "id": "A34DX1PQYRPSXVXPK2TW8TXFHF",
+      "label": "The Greens",
+      "status": "party"
+     },
+     {
+      "actions": [],
+      "due": null,
+      "id": "DE3H8132Z4GT59DJXDD889GZ03",
+      "label": "The Greys",
+      "status": "party"
+     },
+     {
+      "actions": [],
+      "due": null,
+      "id": "8NG8NVPRMNJD0JZJ4RHF58Q7PX",
+      "label": "The Norra Public",
+      "status": "public"
+     }
+    ]
+   },
+   "programs": {
+    "available": false,
+    "items": []
+   },
+   "publications": {
+    "available": false,
+    "items": []
+   },
+   "questions": {
+    "available": true,
+    "items": [
+     {
+      "actions": [
+       "amend",
+       "force_decision",
+       "hold_back",
+       "schedule",
+       "vote"
+      ],
+      "due": "1900-04-06",
+      "id": "MSF21VDDDQ6FJX3495QSY416ND",
+      "label": "The army bill",
+      "status": "open"
+     }
+    ]
+   }
+  },
+  "capitals": [
+   {
+    "nation": {
+     "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+     "name": "Norra",
+     "relation": "own"
+    },
+    "place": null,
+    "questions": []
+   },
+   {
+    "nation": {
+     "key": "TZHP5CPZR27M6255484EX48TQ6",
+     "name": "Sudland",
+     "relation": "enemy"
+    },
+    "place": null,
+    "questions": []
+   }
+  ],
+  "clock": {
+   "days_collapsed": 0,
+   "next_wake_at": null,
+   "next_world_date": "1900-04-16",
+   "waiting_on": "Ilse Varg expects to hear that you have , due",
+   "world_date": "1900-04-02"
+  },
+  "conferences": null,
+  "desk": {
+   "aims": [],
+   "constraints": [],
+   "horizon_days": 14,
+   "inner_circle": [
+    {
+     "channel": "telephone",
+     "channels": [
+      "telephone",
+      "letter"
+     ],
+     "person": "Kara Lind",
+     "title": "General of the Norra Levy"
+    }
+   ],
+   "levers": [
+    {
+     "intel": null,
+     "label": "Move levy",
+     "name": "move_levy",
+     "params": [
+      {
+       "areas": {},
+       "choices": [
+        {
+         "label": "Norra levy",
+         "value": "norra_levy"
+        }
+       ],
+       "hi": null,
+       "kind": "enum",
+       "label": "Force",
+       "lo": null,
+       "name": "force",
+       "places": []
+      },
+      {
+       "areas": {
+        "norra_levy": {}
+       },
+       "choices": [
+        {
+         "label": "Norra hills",
+         "value": "norra_hills"
+        },
+        {
+         "label": "Sudland coast",
+         "value": "sudland_coast"
+        },
+        {
+         "label": "Isle",
+         "value": "isle"
+        }
+       ],
+       "hi": null,
+       "kind": "enum",
+       "label": "To",
+       "lo": null,
+       "name": "to",
+       "places": []
+      }
+     ],
+     "pipeline": "NEYS07G5CJAMS4F2T9M9HGJBVQ",
+     "rule": "movement",
+     "summary": ""
+    },
+    {
+     "intel": null,
+     "label": "Declare the levy's march",
+     "name": "send_levy",
+     "params": [
+      {
+       "areas": {},
+       "choices": [
+        {
+         "label": "Norra levy",
+         "value": "norra_levy"
+        }
+       ],
+       "hi": null,
+       "kind": "enum",
+       "label": "Force",
+       "lo": null,
+       "name": "force",
+       "places": []
+      },
+      {
+       "areas": {
+        "norra_levy": {}
+       },
+       "choices": [
+        {
+         "label": "Norra hills",
+         "value": "norra_hills"
+        },
+        {
+         "label": "Sudland coast",
+         "value": "sudland_coast"
+        },
+        {
+         "label": "Isle",
+         "value": "isle"
+        }
+       ],
+       "hi": null,
+       "kind": "enum",
+       "label": "To",
+       "lo": null,
+       "name": "to",
+       "places": []
+      }
+     ],
+     "pipeline": "DQ3NG0HJNB3HQTX10G65A2V8MC",
+     "rule": "movement",
+     "summary": ""
+    }
+   ],
+   "office": "Chancellor of Norra",
+   "personal": [],
+   "powers": [
+    "summon the assembly"
+   ],
+   "principals": []
+  },
+  "documents": {
+   "documents": [],
+   "flagged": 0,
+   "unread": 0
+  },
+  "economy": {
+   "day": "1900-04-02",
+   "figures": [
+    {
+     "figure": 100.0,
+     "nation": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     }
+    },
+    {
+     "figure": 1.2,
+     "nation": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     }
+    }
+   ],
+   "heat": {
+    "entries": [
+     {
+      "as_of": null,
+      "territory_key": "isle",
+      "value": null
+     },
+     {
+      "as_of": "1900-04-02",
+      "territory_key": "norra_hills",
+      "value": 0.0
+     },
+     {
+      "as_of": "1900-04-02",
+      "territory_key": "norra_plain",
+      "value": 10.0
+     },
+     {
+      "as_of": null,
+      "territory_key": "sudland_coast",
+      "value": null
+     }
+    ],
+    "scale": [
+     0.0,
+     1.0,
+     5.0,
+     10.0,
+     20.0
+    ]
+   },
+   "own": {
+    "fuel_months": null,
+    "income": [
+     {
+      "amount": 10.0,
+      "key": "grain",
+      "name": "Grain",
+      "role": "output",
+      "unit": "tons"
+     },
+     {
+      "amount": 0.0,
+      "key": "iron",
+      "name": "Iron",
+      "role": "output",
+      "unit": "tons"
+     },
+     {
+      "amount": 2000.0,
+      "key": "levies",
+      "name": "Levies",
+      "role": "manpower",
+      "unit": "men"
+     },
+     {
+      "amount": 0.0,
+      "key": "pitch",
+      "name": "Pitch",
+      "role": "fuel",
+      "unit": "barrels"
+     }
+    ],
+    "nation": {
+     "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+     "name": "Norra",
+     "relation": "own"
+    },
+    "pools": {
+     "manpower": 0,
+     "output": 0
+    },
+    "territories": [
+     {
+      "area": "norra_hills",
+      "factors": {
+       "fuel": 1.0,
+       "manpower": 1.0,
+       "output": 1.0,
+       "prestige": 1.0,
+       "supply": 1.0
+      },
+      "name": "The Norra Hills",
+      "yields": {}
+     },
+     {
+      "area": "norra_plain",
+      "factors": {
+       "fuel": 1.0,
+       "manpower": 1.0,
+       "output": 1.0,
+       "prestige": 1.0,
+       "supply": 1.0
+      },
+      "name": "The Norra Plain",
+      "yields": {
+       "grain": 10.0,
+       "levies": 2000.0
+      }
+     }
+    ]
+   }
+  },
+  "home": {
+   "chambers": [
+    {
+     "blocs": [
+      {
+       "group": "greens",
+       "name": "The Greens",
+       "seats": 60,
+       "support": 60
+      },
+      {
+       "group": "greys",
+       "name": "The Greys",
+       "seats": 40,
+       "support": 30
+      }
+     ],
+     "key": "assembly",
+     "measures": []
+    }
+   ],
+   "day": "1900-04-02",
+   "footing": [],
+   "groups": [
+    {
+     "feeds": {
+      "manpower": 1.0,
+      "output": 1.0
+     },
+     "key": "smiths",
+     "kind": "guild",
+     "last_moved": null,
+     "name": "The Smiths' Guild",
+     "since": [],
+     "support": 50
+    },
+    {
+     "feeds": {
+      "standing": 1.0,
+      "votes": 1.0
+     },
+     "key": "greens",
+     "kind": "party",
+     "last_moved": null,
+     "name": "The Greens",
+     "since": [],
+     "support": 60
+    },
+    {
+     "feeds": {
+      "votes": 1.0
+     },
+     "key": "greys",
+     "kind": "party",
+     "last_moved": null,
+     "name": "The Greys",
+     "since": [],
+     "support": 30
+    },
+    {
+     "feeds": {
+      "opinion": 1.0,
+      "standing": 3.0
+     },
+     "key": "public",
+     "kind": "public",
+     "last_moved": null,
+     "name": "The Norra Public",
+     "since": [],
+     "support": 40
+    }
+   ],
+   "moved": [],
+   "nation": {
+    "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+    "name": "Norra",
+    "relation": "own"
+   },
+   "office": [],
+   "places": [],
+   "results": [],
+   "standing": 45.0,
+   "standings": [
+    {
+     "band": "steady",
+     "nation": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     }
+    },
+    {
+     "band": null,
+     "nation": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     }
+    }
+   ],
+   "themes": [],
+   "turning": []
+  },
+  "map": {
+   "areas": [
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     },
+     "key": "norra_hills",
+     "kind": "land",
+     "name": "The Norra Hills",
+     "neighbours": [
+      "norra_plain",
+      "sudland_coast"
+     ],
+     "region": "north",
+     "taken_from": null,
+     "terrain": "hills",
+     "threatened_from": null,
+     "yields": {}
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     },
+     "key": "norra_plain",
+     "kind": "land",
+     "name": "The Norra Plain",
+     "neighbours": [
+      "isle",
+      "norra_hills",
+      "open_sea",
+      "the_gulf"
+     ],
+     "region": "north",
+     "taken_from": null,
+     "terrain": "plain",
+     "threatened_from": null,
+     "yields": {
+      "grain": 10.0,
+      "levies": 2000.0
+     }
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     },
+     "key": "sudland_coast",
+     "kind": "land",
+     "name": "The Sudland Coast",
+     "neighbours": [
+      "norra_hills",
+      "the_gulf"
+     ],
+     "region": "south",
+     "taken_from": null,
+     "terrain": "plain",
+     "threatened_from": null,
+     "yields": {
+      "grain": 6.0,
+      "iron": 2.0
+     }
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     },
+     "key": "isle",
+     "kind": "land",
+     "name": "The Isle",
+     "neighbours": [
+      "norra_plain",
+      "open_sea"
+     ],
+     "region": "waters",
+     "taken_from": null,
+     "terrain": "hills",
+     "threatened_from": null,
+     "yields": {}
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": null,
+     "key": "the_gulf",
+     "kind": "sea",
+     "name": "The Gulf",
+     "neighbours": [
+      "norra_plain",
+      "open_sea",
+      "sudland_coast"
+     ],
+     "region": "waters",
+     "taken_from": null,
+     "terrain": "shallows",
+     "threatened_from": null,
+     "yields": {}
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": null,
+     "key": "open_sea",
+     "kind": "sea",
+     "name": "The Open Sea",
+     "neighbours": [
+      "isle",
+      "norra_plain",
+      "the_gulf"
+     ],
+     "region": "waters",
+     "taken_from": null,
+     "terrain": "deep",
+     "threatened_from": null,
+     "yields": {}
+    }
+   ],
+   "box": [
+    0.0,
+    0.0,
+    300.0,
+    200.0
+   ],
+   "capitals": [],
+   "coords": "flat",
+   "file": {
+    "name": "toy.map.json",
+    "sha256": "d715b3f0b0adaca47272e775572a851220a09d0a22b47c8fe1c5e707f712421a"
+   },
+   "marks": [
+    {
+     "area": null,
+     "certainty": "known",
+     "document": "",
+     "key": "m35dfd73080046750681e78fb6ca37f7f",
+     "kind": "piece",
+     "name": "The Norra Levy",
+     "piece": {
+      "area": {
+       "key": "norra_plain",
+       "name": "The Norra Plain",
+       "place": null
+      },
+      "domain": "land",
+      "key": "m35dfd73080046750681e78fb6ca37f7f",
+      "kind": "Levy",
+      "moves": [
+       {
+        "area": {
+         "key": "isle",
+         "name": "The Isle",
+         "place": null
+        },
+        "days": 7,
+        "lift": null,
+        "path": [
+         {
+          "key": "isle",
+          "name": "The Isle",
+          "place": null
+         }
+        ],
+        "reach": null,
+        "step_days": [
+         7
+        ]
+       },
+       {
+        "area": {
+         "key": "norra_hills",
+         "name": "The Norra Hills",
+         "place": null
+        },
+        "days": 7,
+        "lift": null,
+        "path": [
+         {
+          "key": "norra_hills",
+          "name": "The Norra Hills",
+          "place": null
+         }
+        ],
+        "reach": null,
+        "step_days": [
+         7
+        ]
+       },
+       {
+        "area": {
+         "key": "sudland_coast",
+         "name": "The Sudland Coast",
+         "place": null
+        },
+        "days": 12,
+        "lift": null,
+        "path": [
+         {
+          "key": "norra_hills",
+          "name": "The Norra Hills",
+          "place": null
+         },
+         {
+          "key": "sudland_coast",
+          "name": "The Sudland Coast",
+          "place": null
+         }
+        ],
+        "reach": null,
+        "step_days": [
+         7,
+         5
+        ]
+       }
+      ],
+      "posture": null,
+      "strength": 0,
+      "under_way": null,
+      "waiting": null
+     },
+     "places": [],
+     "reported": "1900-04-02",
+     "side": "own",
+     "side_name": "Norra",
+     "source": "",
+     "strength": null
+    }
+   ],
+   "orders": [],
+   "places": [
+    {
+     "lat": 150.0,
+     "lon": 150.0,
+     "name": "Norrhavn",
+     "theatre": null
+    },
+    {
+     "lat": 40.0,
+     "lon": 60.0,
+     "name": "Sudby",
+     "theatre": null
+    },
+    {
+     "lat": 150.0,
+     "lon": 50.0,
+     "name": "The Gulf Roads",
+     "theatre": null
+    }
+   ],
+   "regions": [
+    {
+     "key": "mainland",
+     "name": "The Mainland",
+     "parent": null
+    },
+    {
+     "key": "north",
+     "name": "The North",
+     "parent": "mainland"
+    },
+    {
+     "key": "south",
+     "name": "The South",
+     "parent": "mainland"
+    },
+    {
+     "key": "waters",
+     "name": "The Waters",
+     "parent": null
+    }
+   ]
+  },
+  "nation_keys": {},
+  "orders": {
+   "orders": []
+  },
+  "people": {
+   "opponents": [],
+   "others": [
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Olav Holm",
+     "office": "Colonel of the Norra Levy",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "Y5D5G5C5MA8SR02RHPJFM4E0PR",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Pia Holm",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "5WPSBC97SNSY68WSFJZQ33SP1Z",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Rolf Lind",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "WC2473V26J5R5RQ476NJSBFNRG",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": true,
+     "bloc": "Sudland",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Tomas Brand",
+     "office": "Premier of Sudland",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "B6FFJQQ5BVW0SQ60SNFFRP2YZH",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Ulf Sand",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "GRY9Q9X3VNCK4DPAH7RJXRGB87",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Vera Dahl",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "3S3GVPVSVVTG6NT1XHYGNCRCY3",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Wim Berg",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "2A4XDA14WYZ8BZT2ZFC2GWFK6R",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    }
+   ],
+   "yours": [
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": {
+      "channel": "telephone",
+      "days": 0
+     },
+     "competence": {
+      "as_of": null,
+      "confidence": null,
+      "step": 3,
+      "word": "Capable"
+     },
+     "holds": [],
+     "holds_to": [],
+     "last_answer": null,
+     "load": 0,
+     "loyalty": {
+      "as_of": null,
+      "confidence": null,
+      "step": 3,
+      "word": "Steady"
+     },
+     "name": "Kara Lind",
+     "office": "General of the Norra Levy",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "TN2VJ56WQ72EMSPNQ2HCG11T3Y",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "standing": {
+      "as_of": null,
+      "confidence": null,
+      "step": 1,
+      "word": "Minor"
+     },
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null,
+     "wants": []
+    }
+   ]
+  },
+  "posts": {
+   "ladder": [
+    {
+     "free": true,
+     "id": "7V6PFCE97ZAT809TPPCND9GKKQ",
+     "name": "Councillor of State"
+    }
+   ],
+   "moved_by": [],
+   "moves": [
+    {
+     "down": "Kara Lind",
+     "move": "relieve",
+     "name": "Kara Lind",
+     "office": "General of the Norra Levy",
+     "person": "TN2VJ56WQ72EMSPNQ2HCG11T3Y",
+     "post": "H8BHTTFAAQCD5EKR2B7DE52PPC",
+     "question": true,
+     "rung": null
+    },
+    {
+     "down": "Kara Lind",
+     "move": "appoint",
+     "name": "Wim Berg",
+     "office": "General of the Norra Levy",
+     "person": "2A4XDA14WYZ8BZT2ZFC2GWFK6R",
+     "post": "H8BHTTFAAQCD5EKR2B7DE52PPC",
+     "question": true,
+     "rung": null
+    },
+    {
+     "down": "Kara Lind",
+     "move": "appoint",
+     "name": "Vera Dahl",
+     "office": "General of the Norra Levy",
+     "person": "3S3GVPVSVVTG6NT1XHYGNCRCY3",
+     "post": "H8BHTTFAAQCD5EKR2B7DE52PPC",
+     "question": true,
+     "rung": null
+    },
+    {
+     "down": "Kara Lind",
+     "move": "appoint",
+     "name": "Pia Holm",
+     "office": "General of the Norra Levy",
+     "person": "5WPSBC97SNSY68WSFJZQ33SP1Z",
+     "post": "H8BHTTFAAQCD5EKR2B7DE52PPC",
+     "question": true,
+     "rung": null
+    },
+    {
+     "down": "Kara Lind",
+     "move": "appoint",
+     "name": "Ulf Sand",
+     "office": "General of the Norra Levy",
+     "person": "GRY9Q9X3VNCK4DPAH7RJXRGB87",
+     "post": "H8BHTTFAAQCD5EKR2B7DE52PPC",
+     "question": true,
+     "rung": null
+    },
+    {
+     "down": "Kara Lind",
+     "move": "appoint",
+     "name": "Rolf Lind",
+     "office": "General of the Norra Levy",
+     "person": "WC2473V26J5R5RQ476NJSBFNRG",
+     "post": "H8BHTTFAAQCD5EKR2B7DE52PPC",
+     "question": true,
+     "rung": null
+    },
+    {
+     "down": "Kara Lind",
+     "move": "appoint",
+     "name": "Olav Holm",
+     "office": "General of the Norra Levy",
+     "person": "Y5D5G5C5MA8SR02RHPJFM4E0PR",
+     "post": "H8BHTTFAAQCD5EKR2B7DE52PPC",
+     "question": true,
+     "rung": null
+    }
+   ],
+   "pending": [],
+   "post": {
+    "id": "6ZZAW30J8E73NME3Q18933MX88",
+    "name": "Chancellor of Norra"
+   }
+  },
+  "situation": {
+   "figures": []
+  },
+  "threats": [],
+  "wars": [
+   {
+    "a": {
+     "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+     "name": "Norra"
+    },
+    "b": {
+     "key": "TZHP5CPZR27M6255484EX48TQ6",
+     "name": "Sudland"
+    },
+    "since": "1900-03-01"
+   }
+  ],
+  "world": [],
+  "world_key": null
+ },
+ "Kara Lind": {
+  "agreements": null,
+  "battles": [],
+  "cabinet": {
+   "arrangements": {
+    "available": false,
+    "items": []
+   },
+   "delegations": {
+    "available": true,
+    "items": [
+     {
+      "actions": [],
+      "due": "1900-04-09",
+      "id": "FKJN3YKRBZQR70DZ4AA11ASWQP",
+      "label": "groups",
+      "status": "held"
+     }
+    ]
+   },
+   "groups": {
+    "available": true,
+    "items": [
+     {
+      "actions": [],
+      "due": null,
+      "id": "QQNW4GN3BKJCTZK8Z3VXMH29PZ",
+      "label": "The Smiths' Guild",
+      "status": "guild"
+     },
+     {
+      "actions": [],
+      "due": null,
+      "id": "ED0N7ET2CRF84E6GE0BN6S640B",
+      "label": "The Greens",
+      "status": "party"
+     },
+     {
+      "actions": [],
+      "due": null,
+      "id": "EFHRMVWZXTWMV1H9SVMREGAWK1",
+      "label": "The Greys",
+      "status": "party"
+     },
+     {
+      "actions": [],
+      "due": null,
+      "id": "ASKG0NXH8GXQ1G8E4XV8SJ3F7Y",
+      "label": "The Norra Public",
+      "status": "public"
+     }
+    ]
+   },
+   "programs": {
+    "available": false,
+    "items": []
+   },
+   "publications": {
+    "available": false,
+    "items": []
+   },
+   "questions": {
+    "available": true,
+    "items": [
+     {
+      "actions": [],
+      "due": "1900-04-06",
+      "id": "C28PTWBGETVXVANAR3FDSNVGP6",
+      "label": "The army bill",
+      "status": "open"
+     }
+    ]
+   }
+  },
+  "capitals": [
+   {
+    "nation": {
+     "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+     "name": "Norra",
+     "relation": "own"
+    },
+    "place": null,
+    "questions": []
+   },
+   {
+    "nation": {
+     "key": "TZHP5CPZR27M6255484EX48TQ6",
+     "name": "Sudland",
+     "relation": "enemy"
+    },
+    "place": null,
+    "questions": []
+   }
+  ],
+  "clock": {
+   "days_collapsed": 0,
+   "next_wake_at": null,
+   "next_world_date": "1900-04-16",
+   "waiting_on": "Ilse Varg expects to hear that you have , due",
+   "world_date": "1900-04-02"
+  },
+  "conferences": null,
+  "desk": {
+   "aims": [],
+   "constraints": [],
+   "horizon_days": 14,
+   "inner_circle": [
+    {
+     "channel": "letter",
+     "channels": [
+      "letter"
+     ],
+     "person": "Ilse Varg",
+     "title": "Chancellor of Norra"
+    }
+   ],
+   "levers": [
+    {
+     "intel": null,
+     "label": "March",
+     "name": "march",
+     "params": [
+      {
+       "areas": {},
+       "choices": [
+        {
+         "label": "Norra levy",
+         "value": "norra_levy"
+        }
+       ],
+       "hi": null,
+       "kind": "enum",
+       "label": "Force",
+       "lo": null,
+       "name": "force",
+       "places": []
+      },
+      {
+       "areas": {
+        "norra_levy": {}
+       },
+       "choices": [
+        {
+         "label": "Norra hills",
+         "value": "norra_hills"
+        },
+        {
+         "label": "Sudland coast",
+         "value": "sudland_coast"
+        },
+        {
+         "label": "Isle",
+         "value": "isle"
+        }
+       ],
+       "hi": null,
+       "kind": "enum",
+       "label": "To",
+       "lo": null,
+       "name": "to",
+       "places": []
+      }
+     ],
+     "pipeline": "NEYS07G5CJAMS4F2T9M9HGJBVQ",
+     "rule": "movement",
+     "summary": ""
+    }
+   ],
+   "office": "General of the Norra Levy",
+   "personal": [],
+   "powers": [],
+   "principals": [
+    "Ilse Varg"
+   ]
+  },
+  "documents": {
+   "documents": [],
+   "flagged": 0,
+   "unread": 0
+  },
+  "economy": {
+   "day": "1900-04-02",
+   "figures": [
+    {
+     "figure": 100.0,
+     "nation": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     }
+    },
+    {
+     "figure": 1.2,
+     "nation": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     }
+    }
+   ],
+   "heat": {
+    "entries": [
+     {
+      "as_of": null,
+      "territory_key": "isle",
+      "value": null
+     },
+     {
+      "as_of": null,
+      "territory_key": "norra_hills",
+      "value": null
+     },
+     {
+      "as_of": null,
+      "territory_key": "norra_plain",
+      "value": null
+     },
+     {
+      "as_of": null,
+      "territory_key": "sudland_coast",
+      "value": null
+     }
+    ],
+    "scale": [
+     0.0,
+     1.0,
+     5.0,
+     10.0,
+     20.0
+    ]
+   },
+   "own": {
+    "fuel_months": null,
+    "income": [],
+    "nation": {
+     "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+     "name": "Norra",
+     "relation": "own"
+    },
+    "pools": {},
+    "territories": []
+   }
+  },
+  "home": {
+   "chambers": [
+    {
+     "blocs": [
+      {
+       "group": "greens",
+       "name": "The Greens",
+       "seats": 60,
+       "support": 60
+      },
+      {
+       "group": "greys",
+       "name": "The Greys",
+       "seats": 40,
+       "support": 30
+      }
+     ],
+     "key": "assembly",
+     "measures": []
+    }
+   ],
+   "day": "1900-04-02",
+   "footing": [
+    {
+     "days": 0,
+     "groups": [
+      "The Greens"
+     ],
+     "line": 30,
+     "office": "General of the Norra Levy",
+     "question": null,
+     "support": 60.0
+    }
+   ],
+   "groups": [
+    {
+     "feeds": {
+      "manpower": 1.0,
+      "output": 1.0
+     },
+     "key": "smiths",
+     "kind": "guild",
+     "last_moved": null,
+     "name": "The Smiths' Guild",
+     "since": [],
+     "support": 50
+    },
+    {
+     "feeds": {
+      "standing": 1.0,
+      "votes": 1.0
+     },
+     "key": "greens",
+     "kind": "party",
+     "last_moved": null,
+     "name": "The Greens",
+     "since": [],
+     "support": 60
+    },
+    {
+     "feeds": {
+      "votes": 1.0
+     },
+     "key": "greys",
+     "kind": "party",
+     "last_moved": null,
+     "name": "The Greys",
+     "since": [],
+     "support": 30
+    },
+    {
+     "feeds": {
+      "opinion": 1.0,
+      "standing": 3.0
+     },
+     "key": "public",
+     "kind": "public",
+     "last_moved": null,
+     "name": "The Norra Public",
+     "since": [],
+     "support": 40
+    }
+   ],
+   "moved": [],
+   "nation": {
+    "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+    "name": "Norra",
+    "relation": "own"
+   },
+   "office": [],
+   "places": [],
+   "results": [],
+   "standing": 45.0,
+   "standings": [
+    {
+     "band": "steady",
+     "nation": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     }
+    },
+    {
+     "band": null,
+     "nation": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     }
+    }
+   ],
+   "themes": [],
+   "turning": []
+  },
+  "map": {
+   "areas": [
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     },
+     "key": "norra_hills",
+     "kind": "land",
+     "name": "The Norra Hills",
+     "neighbours": [
+      "norra_plain",
+      "sudland_coast"
+     ],
+     "region": "north",
+     "taken_from": null,
+     "terrain": "hills",
+     "threatened_from": null,
+     "yields": {}
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     },
+     "key": "norra_plain",
+     "kind": "land",
+     "name": "The Norra Plain",
+     "neighbours": [
+      "isle",
+      "norra_hills",
+      "open_sea",
+      "the_gulf"
+     ],
+     "region": "north",
+     "taken_from": null,
+     "terrain": "plain",
+     "threatened_from": null,
+     "yields": {
+      "grain": 10.0,
+      "levies": 2000.0
+     }
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     },
+     "key": "sudland_coast",
+     "kind": "land",
+     "name": "The Sudland Coast",
+     "neighbours": [
+      "norra_hills",
+      "the_gulf"
+     ],
+     "region": "south",
+     "taken_from": null,
+     "terrain": "plain",
+     "threatened_from": null,
+     "yields": {
+      "grain": 6.0,
+      "iron": 2.0
+     }
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     },
+     "key": "isle",
+     "kind": "land",
+     "name": "The Isle",
+     "neighbours": [
+      "norra_plain",
+      "open_sea"
+     ],
+     "region": "waters",
+     "taken_from": null,
+     "terrain": "hills",
+     "threatened_from": null,
+     "yields": {}
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": null,
+     "key": "the_gulf",
+     "kind": "sea",
+     "name": "The Gulf",
+     "neighbours": [
+      "norra_plain",
+      "open_sea",
+      "sudland_coast"
+     ],
+     "region": "waters",
+     "taken_from": null,
+     "terrain": "shallows",
+     "threatened_from": null,
+     "yields": {}
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": null,
+     "key": "open_sea",
+     "kind": "sea",
+     "name": "The Open Sea",
+     "neighbours": [
+      "isle",
+      "norra_plain",
+      "the_gulf"
+     ],
+     "region": "waters",
+     "taken_from": null,
+     "terrain": "deep",
+     "threatened_from": null,
+     "yields": {}
+    }
+   ],
+   "box": [
+    0.0,
+    0.0,
+    300.0,
+    200.0
+   ],
+   "capitals": [],
+   "coords": "flat",
+   "file": {
+    "name": "toy.map.json",
+    "sha256": "d715b3f0b0adaca47272e775572a851220a09d0a22b47c8fe1c5e707f712421a"
+   },
+   "marks": [
+    {
+     "area": null,
+     "certainty": "known",
+     "document": "",
+     "key": "m35dfd73080046750681e78fb6ca37f7f",
+     "kind": "piece",
+     "name": "The Norra Levy",
+     "piece": {
+      "area": {
+       "key": "norra_plain",
+       "name": "The Norra Plain",
+       "place": null
+      },
+      "domain": "land",
+      "key": "m35dfd73080046750681e78fb6ca37f7f",
+      "kind": "Levy",
+      "moves": [
+       {
+        "area": {
+         "key": "isle",
+         "name": "The Isle",
+         "place": null
+        },
+        "days": 7,
+        "lift": null,
+        "path": [
+         {
+          "key": "isle",
+          "name": "The Isle",
+          "place": null
+         }
+        ],
+        "reach": null,
+        "step_days": [
+         7
+        ]
+       },
+       {
+        "area": {
+         "key": "norra_hills",
+         "name": "The Norra Hills",
+         "place": null
+        },
+        "days": 7,
+        "lift": null,
+        "path": [
+         {
+          "key": "norra_hills",
+          "name": "The Norra Hills",
+          "place": null
+         }
+        ],
+        "reach": null,
+        "step_days": [
+         7
+        ]
+       },
+       {
+        "area": {
+         "key": "sudland_coast",
+         "name": "The Sudland Coast",
+         "place": null
+        },
+        "days": 12,
+        "lift": null,
+        "path": [
+         {
+          "key": "norra_hills",
+          "name": "The Norra Hills",
+          "place": null
+         },
+         {
+          "key": "sudland_coast",
+          "name": "The Sudland Coast",
+          "place": null
+         }
+        ],
+        "reach": null,
+        "step_days": [
+         7,
+         5
+        ]
+       }
+      ],
+      "posture": null,
+      "strength": 0,
+      "under_way": null,
+      "waiting": null
+     },
+     "places": [],
+     "reported": "1900-04-02",
+     "side": "own",
+     "side_name": "Norra",
+     "source": "",
+     "strength": null
+    }
+   ],
+   "orders": [],
+   "places": [
+    {
+     "lat": 150.0,
+     "lon": 150.0,
+     "name": "Norrhavn",
+     "theatre": null
+    },
+    {
+     "lat": 40.0,
+     "lon": 60.0,
+     "name": "Sudby",
+     "theatre": null
+    },
+    {
+     "lat": 150.0,
+     "lon": 50.0,
+     "name": "The Gulf Roads",
+     "theatre": null
+    }
+   ],
+   "regions": [
+    {
+     "key": "mainland",
+     "name": "The Mainland",
+     "parent": null
+    },
+    {
+     "key": "north",
+     "name": "The North",
+     "parent": "mainland"
+    },
+    {
+     "key": "south",
+     "name": "The South",
+     "parent": "mainland"
+    },
+    {
+     "key": "waters",
+     "name": "The Waters",
+     "parent": null
+    }
+   ]
+  },
+  "nation_keys": {},
+  "orders": {
+   "orders": []
+  },
+  "people": {
+   "opponents": [],
+   "others": [
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Olav Holm",
+     "office": "Colonel of the Norra Levy",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "Y5D5G5C5MA8SR02RHPJFM4E0PR",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Pia Holm",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "5WPSBC97SNSY68WSFJZQ33SP1Z",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Rolf Lind",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "WC2473V26J5R5RQ476NJSBFNRG",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": true,
+     "bloc": "Sudland",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Tomas Brand",
+     "office": "Premier of Sudland",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "B6FFJQQ5BVW0SQ60SNFFRP2YZH",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Ulf Sand",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "GRY9Q9X3VNCK4DPAH7RJXRGB87",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Vera Dahl",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "3S3GVPVSVVTG6NT1XHYGNCRCY3",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Wim Berg",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "2A4XDA14WYZ8BZT2ZFC2GWFK6R",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    }
+   ],
+   "yours": [
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": {
+      "channel": "letter",
+      "days": 2
+     },
+     "competence": {
+      "as_of": null,
+      "confidence": null,
+      "step": 3,
+      "word": "Capable"
+     },
+     "holds": [],
+     "holds_to": [],
+     "last_answer": null,
+     "load": 0,
+     "loyalty": {
+      "as_of": null,
+      "confidence": null,
+      "step": 3,
+      "word": "Steady"
+     },
+     "name": "Ilse Varg",
+     "office": "Chancellor of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "8FKRNYADH66AMNMPDQ2X4SXNKS",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "standing": {
+      "as_of": null,
+      "confidence": null,
+      "step": 1,
+      "word": "Minor"
+     },
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null,
+     "wants": []
+    }
+   ]
+  },
+  "posts": {
+   "ladder": [],
+   "moved_by": [
+    "Chancellor of Norra"
+   ],
+   "moves": [],
+   "pending": [],
+   "post": {
+    "id": "H8BHTTFAAQCD5EKR2B7DE52PPC",
+    "name": "General of the Norra Levy"
+   }
+  },
+  "situation": {
+   "figures": []
+  },
+  "threats": [],
+  "wars": [
+   {
+    "a": {
+     "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+     "name": "Norra"
+    },
+    "b": {
+     "key": "TZHP5CPZR27M6255484EX48TQ6",
+     "name": "Sudland"
+    },
+    "since": "1900-03-01"
+   }
+  ],
+  "world": [],
+  "world_key": null
+ },
+ "Pia Holm": {
+  "agreements": null,
+  "battles": [],
+  "cabinet": {
+   "arrangements": {
+    "available": false,
+    "items": []
+   },
+   "delegations": {
+    "available": true,
+    "items": []
+   },
+   "groups": {
+    "available": true,
+    "items": [
+     {
+      "actions": [],
+      "due": null,
+      "id": "396GD42KAN2A17TWVK4KFF6QJR",
+      "label": "The Smiths' Guild",
+      "status": "guild"
+     },
+     {
+      "actions": [],
+      "due": null,
+      "id": "1V4625HBN18K11ACZASTAK8JH8",
+      "label": "The Greens",
+      "status": "party"
+     },
+     {
+      "actions": [],
+      "due": null,
+      "id": "44SNXT08R12PB8XSG7573TY8AZ",
+      "label": "The Greys",
+      "status": "party"
+     },
+     {
+      "actions": [],
+      "due": null,
+      "id": "GEVSTN2D6WN72BRXXG5W8WC9DR",
+      "label": "The Norra Public",
+      "status": "public"
+     }
+    ]
+   },
+   "programs": {
+    "available": false,
+    "items": []
+   },
+   "publications": {
+    "available": false,
+    "items": []
+   },
+   "questions": {
+    "available": true,
+    "items": [
+     {
+      "actions": [],
+      "due": "1900-04-06",
+      "id": "PM8MDKHA1AB1CDZ0V868VAN80X",
+      "label": "The army bill",
+      "status": "open"
+     }
+    ]
+   }
+  },
+  "capitals": [
+   {
+    "nation": {
+     "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+     "name": "Norra",
+     "relation": "own"
+    },
+    "place": null,
+    "questions": []
+   },
+   {
+    "nation": {
+     "key": "TZHP5CPZR27M6255484EX48TQ6",
+     "name": "Sudland",
+     "relation": "enemy"
+    },
+    "place": null,
+    "questions": []
+   }
+  ],
+  "clock": {
+   "days_collapsed": 0,
+   "next_wake_at": null,
+   "next_world_date": "1900-04-16",
+   "waiting_on": "Ilse Varg expects to hear that you have , due",
+   "world_date": "1900-04-02"
+  },
+  "conferences": null,
+  "desk": {
+   "aims": [],
+   "constraints": [],
+   "horizon_days": 14,
+   "inner_circle": [
+    {
+     "channel": "letter",
+     "channels": [
+      "letter"
+     ],
+     "person": "Ilse Varg",
+     "title": "Chancellor of Norra"
+    }
+   ],
+   "levers": [],
+   "office": "Citizen of Norra",
+   "personal": [],
+   "powers": [],
+   "principals": [
+    "Ilse Varg"
+   ]
+  },
+  "documents": {
+   "documents": [],
+   "flagged": 0,
+   "unread": 0
+  },
+  "economy": {
+   "day": "1900-04-02",
+   "figures": [
+    {
+     "figure": 100.0,
+     "nation": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     }
+    },
+    {
+     "figure": 1.2,
+     "nation": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     }
+    }
+   ],
+   "heat": {
+    "entries": [
+     {
+      "as_of": null,
+      "territory_key": "isle",
+      "value": null
+     },
+     {
+      "as_of": null,
+      "territory_key": "norra_hills",
+      "value": null
+     },
+     {
+      "as_of": null,
+      "territory_key": "norra_plain",
+      "value": null
+     },
+     {
+      "as_of": null,
+      "territory_key": "sudland_coast",
+      "value": null
+     }
+    ],
+    "scale": [
+     0.0,
+     1.0,
+     5.0,
+     10.0,
+     20.0
+    ]
+   },
+   "own": {
+    "fuel_months": null,
+    "income": [],
+    "nation": {
+     "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+     "name": "Norra",
+     "relation": "own"
+    },
+    "pools": {},
+    "territories": []
+   }
+  },
+  "home": {
+   "chambers": [
+    {
+     "blocs": [
+      {
+       "group": "greens",
+       "name": "The Greens",
+       "seats": 60,
+       "support": 60
+      },
+      {
+       "group": "greys",
+       "name": "The Greys",
+       "seats": 40,
+       "support": 30
+      }
+     ],
+     "key": "assembly",
+     "measures": []
+    }
+   ],
+   "day": "1900-04-02",
+   "footing": [],
+   "groups": [
+    {
+     "feeds": {
+      "manpower": 1.0,
+      "output": 1.0
+     },
+     "key": "smiths",
+     "kind": "guild",
+     "last_moved": null,
+     "name": "The Smiths' Guild",
+     "since": [],
+     "support": 50
+    },
+    {
+     "feeds": {
+      "standing": 1.0,
+      "votes": 1.0
+     },
+     "key": "greens",
+     "kind": "party",
+     "last_moved": null,
+     "name": "The Greens",
+     "since": [],
+     "support": 60
+    },
+    {
+     "feeds": {
+      "votes": 1.0
+     },
+     "key": "greys",
+     "kind": "party",
+     "last_moved": null,
+     "name": "The Greys",
+     "since": [],
+     "support": 30
+    },
+    {
+     "feeds": {
+      "opinion": 1.0,
+      "standing": 3.0
+     },
+     "key": "public",
+     "kind": "public",
+     "last_moved": null,
+     "name": "The Norra Public",
+     "since": [],
+     "support": 40
+    }
+   ],
+   "moved": [],
+   "nation": {
+    "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+    "name": "Norra",
+    "relation": "own"
+   },
+   "office": [],
+   "places": [],
+   "results": [],
+   "standing": 45.0,
+   "standings": [
+    {
+     "band": "steady",
+     "nation": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     }
+    },
+    {
+     "band": null,
+     "nation": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     }
+    }
+   ],
+   "themes": [],
+   "turning": []
+  },
+  "map": {
+   "areas": [
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     },
+     "key": "norra_hills",
+     "kind": "land",
+     "name": "The Norra Hills",
+     "neighbours": [
+      "norra_plain",
+      "sudland_coast"
+     ],
+     "region": "north",
+     "taken_from": null,
+     "terrain": "hills",
+     "threatened_from": null,
+     "yields": {}
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     },
+     "key": "norra_plain",
+     "kind": "land",
+     "name": "The Norra Plain",
+     "neighbours": [
+      "isle",
+      "norra_hills",
+      "open_sea",
+      "the_gulf"
+     ],
+     "region": "north",
+     "taken_from": null,
+     "terrain": "plain",
+     "threatened_from": null,
+     "yields": {
+      "grain": 10.0,
+      "levies": 2000.0
+     }
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     },
+     "key": "sudland_coast",
+     "kind": "land",
+     "name": "The Sudland Coast",
+     "neighbours": [
+      "norra_hills",
+      "the_gulf"
+     ],
+     "region": "south",
+     "taken_from": null,
+     "terrain": "plain",
+     "threatened_from": null,
+     "yields": {
+      "grain": 6.0,
+      "iron": 2.0
+     }
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     },
+     "key": "isle",
+     "kind": "land",
+     "name": "The Isle",
+     "neighbours": [
+      "norra_plain",
+      "open_sea"
+     ],
+     "region": "waters",
+     "taken_from": null,
+     "terrain": "hills",
+     "threatened_from": null,
+     "yields": {}
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": null,
+     "key": "the_gulf",
+     "kind": "sea",
+     "name": "The Gulf",
+     "neighbours": [
+      "norra_plain",
+      "open_sea",
+      "sudland_coast"
+     ],
+     "region": "waters",
+     "taken_from": null,
+     "terrain": "shallows",
+     "threatened_from": null,
+     "yields": {}
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": null,
+     "key": "open_sea",
+     "kind": "sea",
+     "name": "The Open Sea",
+     "neighbours": [
+      "isle",
+      "norra_plain",
+      "the_gulf"
+     ],
+     "region": "waters",
+     "taken_from": null,
+     "terrain": "deep",
+     "threatened_from": null,
+     "yields": {}
+    }
+   ],
+   "box": [
+    0.0,
+    0.0,
+    300.0,
+    200.0
+   ],
+   "capitals": [],
+   "coords": "flat",
+   "file": {
+    "name": "toy.map.json",
+    "sha256": "d715b3f0b0adaca47272e775572a851220a09d0a22b47c8fe1c5e707f712421a"
+   },
+   "marks": [],
+   "orders": [],
+   "places": [
+    {
+     "lat": 150.0,
+     "lon": 150.0,
+     "name": "Norrhavn",
+     "theatre": null
+    },
+    {
+     "lat": 40.0,
+     "lon": 60.0,
+     "name": "Sudby",
+     "theatre": null
+    },
+    {
+     "lat": 150.0,
+     "lon": 50.0,
+     "name": "The Gulf Roads",
+     "theatre": null
+    }
+   ],
+   "regions": [
+    {
+     "key": "mainland",
+     "name": "The Mainland",
+     "parent": null
+    },
+    {
+     "key": "north",
+     "name": "The North",
+     "parent": "mainland"
+    },
+    {
+     "key": "south",
+     "name": "The South",
+     "parent": "mainland"
+    },
+    {
+     "key": "waters",
+     "name": "The Waters",
+     "parent": null
+    }
+   ]
+  },
+  "nation_keys": {},
+  "orders": {
+   "orders": []
+  },
+  "people": {
+   "opponents": [],
+   "others": [
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Kara Lind",
+     "office": "General of the Norra Levy",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "TN2VJ56WQ72EMSPNQ2HCG11T3Y",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Olav Holm",
+     "office": "Colonel of the Norra Levy",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "Y5D5G5C5MA8SR02RHPJFM4E0PR",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Rolf Lind",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "WC2473V26J5R5RQ476NJSBFNRG",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": true,
+     "bloc": "Sudland",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Tomas Brand",
+     "office": "Premier of Sudland",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "B6FFJQQ5BVW0SQ60SNFFRP2YZH",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Ulf Sand",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "GRY9Q9X3VNCK4DPAH7RJXRGB87",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Vera Dahl",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "3S3GVPVSVVTG6NT1XHYGNCRCY3",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Wim Berg",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "2A4XDA14WYZ8BZT2ZFC2GWFK6R",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    }
+   ],
+   "yours": [
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": {
+      "channel": "letter",
+      "days": 2
+     },
+     "competence": {
+      "as_of": null,
+      "confidence": null,
+      "step": 3,
+      "word": "Capable"
+     },
+     "holds": [],
+     "holds_to": [],
+     "last_answer": null,
+     "load": 0,
+     "loyalty": {
+      "as_of": null,
+      "confidence": null,
+      "step": 3,
+      "word": "Steady"
+     },
+     "name": "Ilse Varg",
+     "office": "Chancellor of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "8FKRNYADH66AMNMPDQ2X4SXNKS",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "standing": {
+      "as_of": null,
+      "confidence": null,
+      "step": 1,
+      "word": "Minor"
+     },
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null,
+     "wants": []
+    }
+   ]
+  },
+  "posts": {
+   "ladder": [],
+   "moved_by": [],
+   "moves": [],
+   "pending": [],
+   "post": {
+    "id": "AD63M5Q09TM2FQDX6T885VMW4E",
+    "name": "Pia Holm"
+   }
+  },
+  "situation": {
+   "figures": []
+  },
+  "threats": [],
+  "wars": [
+   {
+    "a": {
+     "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+     "name": "Norra"
+    },
+    "b": {
+     "key": "TZHP5CPZR27M6255484EX48TQ6",
+     "name": "Sudland"
+    },
+    "since": "1900-03-01"
+   }
+  ],
+  "world": [],
+  "world_key": null
+ },
+ "Rolf Lind": {
+  "agreements": null,
+  "battles": [],
+  "cabinet": {
+   "arrangements": {
+    "available": false,
+    "items": []
+   },
+   "delegations": {
+    "available": true,
+    "items": []
+   },
+   "groups": {
+    "available": false,
+    "items": []
+   },
+   "programs": {
+    "available": false,
+    "items": []
+   },
+   "publications": {
+    "available": false,
+    "items": []
+   },
+   "questions": {
+    "available": true,
+    "items": [
+     {
+      "actions": [],
+      "due": "1900-04-06",
+      "id": "6JQC11WEA8KGDPY8F7YAA1YC64",
+      "label": "The army bill",
+      "status": "open"
+     }
+    ]
+   }
+  },
+  "capitals": [
+   {
+    "nation": {
+     "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+     "name": "Norra",
+     "relation": "own"
+    },
+    "place": null,
+    "questions": []
+   },
+   {
+    "nation": {
+     "key": "TZHP5CPZR27M6255484EX48TQ6",
+     "name": "Sudland",
+     "relation": "enemy"
+    },
+    "place": null,
+    "questions": []
+   }
+  ],
+  "clock": {
+   "days_collapsed": 0,
+   "next_wake_at": null,
+   "next_world_date": "1900-04-16",
+   "waiting_on": "Ilse Varg expects to hear that you have , due",
+   "world_date": "1900-04-02"
+  },
+  "conferences": null,
+  "desk": {
+   "aims": [],
+   "constraints": [],
+   "horizon_days": 14,
+   "inner_circle": [
+    {
+     "channel": "letter",
+     "channels": [
+      "letter"
+     ],
+     "person": "Ilse Varg",
+     "title": "Chancellor of Norra"
+    }
+   ],
+   "levers": [],
+   "office": "Citizen of Norra",
+   "personal": [],
+   "powers": [],
+   "principals": [
+    "Ilse Varg"
+   ]
+  },
+  "documents": {
+   "documents": [],
+   "flagged": 0,
+   "unread": 0
+  },
+  "economy": {
+   "day": "1900-04-02",
+   "figures": [
+    {
+     "figure": 100.0,
+     "nation": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     }
+    },
+    {
+     "figure": 1.2,
+     "nation": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     }
+    }
+   ],
+   "heat": {
+    "entries": [
+     {
+      "as_of": null,
+      "territory_key": "isle",
+      "value": null
+     },
+     {
+      "as_of": null,
+      "territory_key": "norra_hills",
+      "value": null
+     },
+     {
+      "as_of": null,
+      "territory_key": "norra_plain",
+      "value": null
+     },
+     {
+      "as_of": null,
+      "territory_key": "sudland_coast",
+      "value": null
+     }
+    ],
+    "scale": [
+     0.0,
+     1.0,
+     5.0,
+     10.0,
+     20.0
+    ]
+   },
+   "own": {
+    "fuel_months": null,
+    "income": [],
+    "nation": {
+     "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+     "name": "Norra",
+     "relation": "own"
+    },
+    "pools": {},
+    "territories": []
+   }
+  },
+  "home": {
+   "chambers": [],
+   "day": "1900-04-02",
+   "groups": [],
+   "moved": [],
+   "nation": {
+    "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+    "name": "Norra",
+    "relation": "own"
+   },
+   "places": [],
+   "standing": null,
+   "standings": [
+    {
+     "band": "steady",
+     "nation": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     }
+    },
+    {
+     "band": null,
+     "nation": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     }
+    }
+   ],
+   "themes": []
+  },
+  "map": {
+   "areas": [
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     },
+     "key": "norra_hills",
+     "kind": "land",
+     "name": "The Norra Hills",
+     "neighbours": [
+      "norra_plain",
+      "sudland_coast"
+     ],
+     "region": "north",
+     "taken_from": null,
+     "terrain": "hills",
+     "threatened_from": null,
+     "yields": {}
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     },
+     "key": "norra_plain",
+     "kind": "land",
+     "name": "The Norra Plain",
+     "neighbours": [
+      "isle",
+      "norra_hills",
+      "open_sea",
+      "the_gulf"
+     ],
+     "region": "north",
+     "taken_from": null,
+     "terrain": "plain",
+     "threatened_from": null,
+     "yields": {
+      "grain": 10.0,
+      "levies": 2000.0
+     }
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     },
+     "key": "sudland_coast",
+     "kind": "land",
+     "name": "The Sudland Coast",
+     "neighbours": [
+      "norra_hills",
+      "the_gulf"
+     ],
+     "region": "south",
+     "taken_from": null,
+     "terrain": "plain",
+     "threatened_from": null,
+     "yields": {
+      "grain": 6.0,
+      "iron": 2.0
+     }
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     },
+     "key": "isle",
+     "kind": "land",
+     "name": "The Isle",
+     "neighbours": [
+      "norra_plain",
+      "open_sea"
+     ],
+     "region": "waters",
+     "taken_from": null,
+     "terrain": "hills",
+     "threatened_from": null,
+     "yields": {}
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": null,
+     "key": "the_gulf",
+     "kind": "sea",
+     "name": "The Gulf",
+     "neighbours": [
+      "norra_plain",
+      "open_sea",
+      "sudland_coast"
+     ],
+     "region": "waters",
+     "taken_from": null,
+     "terrain": "shallows",
+     "threatened_from": null,
+     "yields": {}
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": null,
+     "key": "open_sea",
+     "kind": "sea",
+     "name": "The Open Sea",
+     "neighbours": [
+      "isle",
+      "norra_plain",
+      "the_gulf"
+     ],
+     "region": "waters",
+     "taken_from": null,
+     "terrain": "deep",
+     "threatened_from": null,
+     "yields": {}
+    }
+   ],
+   "box": [
+    0.0,
+    0.0,
+    300.0,
+    200.0
+   ],
+   "capitals": [],
+   "coords": "flat",
+   "file": {
+    "name": "toy.map.json",
+    "sha256": "d715b3f0b0adaca47272e775572a851220a09d0a22b47c8fe1c5e707f712421a"
+   },
+   "marks": [],
+   "orders": [],
+   "places": [
+    {
+     "lat": 150.0,
+     "lon": 150.0,
+     "name": "Norrhavn",
+     "theatre": null
+    },
+    {
+     "lat": 40.0,
+     "lon": 60.0,
+     "name": "Sudby",
+     "theatre": null
+    },
+    {
+     "lat": 150.0,
+     "lon": 50.0,
+     "name": "The Gulf Roads",
+     "theatre": null
+    }
+   ],
+   "regions": [
+    {
+     "key": "mainland",
+     "name": "The Mainland",
+     "parent": null
+    },
+    {
+     "key": "north",
+     "name": "The North",
+     "parent": "mainland"
+    },
+    {
+     "key": "south",
+     "name": "The South",
+     "parent": "mainland"
+    },
+    {
+     "key": "waters",
+     "name": "The Waters",
+     "parent": null
+    }
+   ]
+  },
+  "nation_keys": {},
+  "orders": {
+   "orders": []
+  },
+  "people": {
+   "opponents": [],
+   "others": [
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Kara Lind",
+     "office": "General of the Norra Levy",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "TN2VJ56WQ72EMSPNQ2HCG11T3Y",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Olav Holm",
+     "office": "Colonel of the Norra Levy",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "Y5D5G5C5MA8SR02RHPJFM4E0PR",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Pia Holm",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "5WPSBC97SNSY68WSFJZQ33SP1Z",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": true,
+     "bloc": "Sudland",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Tomas Brand",
+     "office": "Premier of Sudland",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "B6FFJQQ5BVW0SQ60SNFFRP2YZH",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Ulf Sand",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "GRY9Q9X3VNCK4DPAH7RJXRGB87",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Vera Dahl",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "3S3GVPVSVVTG6NT1XHYGNCRCY3",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Wim Berg",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "2A4XDA14WYZ8BZT2ZFC2GWFK6R",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    }
+   ],
+   "yours": [
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": {
+      "channel": "letter",
+      "days": 2
+     },
+     "competence": {
+      "as_of": null,
+      "confidence": null,
+      "step": 3,
+      "word": "Capable"
+     },
+     "holds": [],
+     "holds_to": [],
+     "last_answer": null,
+     "load": 0,
+     "loyalty": {
+      "as_of": null,
+      "confidence": null,
+      "step": 3,
+      "word": "Steady"
+     },
+     "name": "Ilse Varg",
+     "office": "Chancellor of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "8FKRNYADH66AMNMPDQ2X4SXNKS",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "standing": {
+      "as_of": null,
+      "confidence": null,
+      "step": 1,
+      "word": "Minor"
+     },
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null,
+     "wants": []
+    }
+   ]
+  },
+  "posts": {
+   "ladder": [],
+   "moved_by": [],
+   "moves": [],
+   "pending": [],
+   "post": {
+    "id": "4HNWXSZV7S70T6E4Y23MW214RC",
+    "name": "Rolf Lind"
+   }
+  },
+  "situation": {
+   "figures": []
+  },
+  "threats": [],
+  "wars": [
+   {
+    "a": {
+     "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+     "name": "Norra"
+    },
+    "b": {
+     "key": "TZHP5CPZR27M6255484EX48TQ6",
+     "name": "Sudland"
+    },
+    "since": "1900-03-01"
+   }
+  ],
+  "world": [],
+  "world_key": null
+ },
+ "Tomas Brand": {
+  "agreements": null,
+  "battles": [],
+  "cabinet": {
+   "arrangements": {
+    "available": false,
+    "items": []
+   },
+   "delegations": {
+    "available": true,
+    "items": []
+   },
+   "groups": {
+    "available": false,
+    "items": []
+   },
+   "programs": {
+    "available": false,
+    "items": []
+   },
+   "publications": {
+    "available": false,
+    "items": []
+   },
+   "questions": {
+    "available": true,
+    "items": []
+   }
+  },
+  "capitals": [
+   {
+    "nation": {
+     "key": "TZHP5CPZR27M6255484EX48TQ6",
+     "name": "Sudland",
+     "relation": "own"
+    },
+    "place": null,
+    "questions": []
+   },
+   {
+    "nation": {
+     "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+     "name": "Norra",
+     "relation": "enemy"
+    },
+    "place": null,
+    "questions": []
+   }
+  ],
+  "clock": {
+   "days_collapsed": 0,
+   "next_wake_at": null,
+   "next_world_date": "1900-04-16",
+   "waiting_on": "Ilse Varg expects to hear that you have , due",
+   "world_date": "1900-04-02"
+  },
+  "conferences": null,
+  "desk": {
+   "aims": [],
+   "constraints": [],
+   "horizon_days": 14,
+   "inner_circle": [],
+   "levers": [],
+   "office": "Premier of Sudland",
+   "personal": [],
+   "powers": [],
+   "principals": []
+  },
+  "documents": {
+   "documents": [],
+   "flagged": 0,
+   "unread": 0
+  },
+  "economy": {
+   "day": "1900-04-02",
+   "figures": [
+    {
+     "figure": 100.0,
+     "nation": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "enemy"
+     }
+    },
+    {
+     "figure": 1.2,
+     "nation": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "own"
+     }
+    }
+   ],
+   "heat": {
+    "entries": [
+     {
+      "as_of": null,
+      "territory_key": "isle",
+      "value": null
+     },
+     {
+      "as_of": null,
+      "territory_key": "norra_hills",
+      "value": null
+     },
+     {
+      "as_of": null,
+      "territory_key": "norra_plain",
+      "value": null
+     },
+     {
+      "as_of": null,
+      "territory_key": "sudland_coast",
+      "value": null
+     }
+    ],
+    "scale": [
+     0.0,
+     1.0,
+     5.0,
+     10.0,
+     20.0
+    ]
+   },
+   "own": {
+    "fuel_months": null,
+    "income": [],
+    "nation": {
+     "key": "TZHP5CPZR27M6255484EX48TQ6",
+     "name": "Sudland",
+     "relation": "own"
+    },
+    "pools": {},
+    "territories": []
+   }
+  },
+  "home": {
+   "chambers": [],
+   "day": "1900-04-02",
+   "groups": [],
+   "moved": [],
+   "nation": {
+    "key": "TZHP5CPZR27M6255484EX48TQ6",
+    "name": "Sudland",
+    "relation": "own"
+   },
+   "places": [],
+   "standing": null,
+   "standings": [
+    {
+     "band": "steady",
+     "nation": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "enemy"
+     }
+    },
+    {
+     "band": null,
+     "nation": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "own"
+     }
+    }
+   ],
+   "themes": []
+  },
+  "map": {
+   "areas": [
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "enemy"
+     },
+     "key": "norra_hills",
+     "kind": "land",
+     "name": "The Norra Hills",
+     "neighbours": [
+      "norra_plain",
+      "sudland_coast"
+     ],
+     "region": "north",
+     "taken_from": null,
+     "terrain": "hills",
+     "threatened_from": null,
+     "yields": {}
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "enemy"
+     },
+     "key": "norra_plain",
+     "kind": "land",
+     "name": "The Norra Plain",
+     "neighbours": [
+      "isle",
+      "norra_hills",
+      "open_sea",
+      "the_gulf"
+     ],
+     "region": "north",
+     "taken_from": null,
+     "terrain": "plain",
+     "threatened_from": null,
+     "yields": {
+      "grain": 10.0,
+      "levies": 2000.0
+     }
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "own"
+     },
+     "key": "sudland_coast",
+     "kind": "land",
+     "name": "The Sudland Coast",
+     "neighbours": [
+      "norra_hills",
+      "the_gulf"
+     ],
+     "region": "south",
+     "taken_from": null,
+     "terrain": "plain",
+     "threatened_from": null,
+     "yields": {
+      "grain": 6.0,
+      "iron": 2.0
+     }
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "own"
+     },
+     "key": "isle",
+     "kind": "land",
+     "name": "The Isle",
+     "neighbours": [
+      "norra_plain",
+      "open_sea"
+     ],
+     "region": "waters",
+     "taken_from": null,
+     "terrain": "hills",
+     "threatened_from": null,
+     "yields": {}
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": null,
+     "key": "the_gulf",
+     "kind": "sea",
+     "name": "The Gulf",
+     "neighbours": [
+      "norra_plain",
+      "open_sea",
+      "sudland_coast"
+     ],
+     "region": "waters",
+     "taken_from": null,
+     "terrain": "shallows",
+     "threatened_from": null,
+     "yields": {}
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": null,
+     "key": "open_sea",
+     "kind": "sea",
+     "name": "The Open Sea",
+     "neighbours": [
+      "isle",
+      "norra_plain",
+      "the_gulf"
+     ],
+     "region": "waters",
+     "taken_from": null,
+     "terrain": "deep",
+     "threatened_from": null,
+     "yields": {}
+    }
+   ],
+   "box": [
+    0.0,
+    0.0,
+    300.0,
+    200.0
+   ],
+   "capitals": [],
+   "coords": "flat",
+   "file": {
+    "name": "toy.map.json",
+    "sha256": "d715b3f0b0adaca47272e775572a851220a09d0a22b47c8fe1c5e707f712421a"
+   },
+   "marks": [],
+   "orders": [],
+   "places": [
+    {
+     "lat": 150.0,
+     "lon": 150.0,
+     "name": "Norrhavn",
+     "theatre": null
+    },
+    {
+     "lat": 40.0,
+     "lon": 60.0,
+     "name": "Sudby",
+     "theatre": null
+    },
+    {
+     "lat": 150.0,
+     "lon": 50.0,
+     "name": "The Gulf Roads",
+     "theatre": null
+    }
+   ],
+   "regions": [
+    {
+     "key": "mainland",
+     "name": "The Mainland",
+     "parent": null
+    },
+    {
+     "key": "north",
+     "name": "The North",
+     "parent": "mainland"
+    },
+    {
+     "key": "south",
+     "name": "The South",
+     "parent": "mainland"
+    },
+    {
+     "key": "waters",
+     "name": "The Waters",
+     "parent": null
+    }
+   ]
+  },
+  "nation_keys": {},
+  "orders": {
+   "orders": []
+  },
+  "people": {
+   "opponents": [],
+   "others": [
+    {
+     "at_war": true,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Ilse Varg",
+     "office": "Chancellor of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "8FKRNYADH66AMNMPDQ2X4SXNKS",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": true,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Kara Lind",
+     "office": "General of the Norra Levy",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "TN2VJ56WQ72EMSPNQ2HCG11T3Y",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": true,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Olav Holm",
+     "office": "Colonel of the Norra Levy",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "Y5D5G5C5MA8SR02RHPJFM4E0PR",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": true,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Pia Holm",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "5WPSBC97SNSY68WSFJZQ33SP1Z",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": true,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Rolf Lind",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "WC2473V26J5R5RQ476NJSBFNRG",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": true,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Ulf Sand",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "GRY9Q9X3VNCK4DPAH7RJXRGB87",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": true,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Vera Dahl",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "3S3GVPVSVVTG6NT1XHYGNCRCY3",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": true,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Wim Berg",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "2A4XDA14WYZ8BZT2ZFC2GWFK6R",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    }
+   ],
+   "yours": []
+  },
+  "posts": {
+   "ladder": [],
+   "moved_by": [],
+   "moves": [],
+   "pending": [],
+   "post": null,
+   "room": {
+    "aims": [],
+    "inner_circle": [],
+    "letters": [],
+    "through": []
+   }
+  },
+  "situation": {
+   "figures": []
+  },
+  "threats": [],
+  "wars": [
+   {
+    "a": {
+     "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+     "name": "Norra"
+    },
+    "b": {
+     "key": "TZHP5CPZR27M6255484EX48TQ6",
+     "name": "Sudland"
+    },
+    "since": "1900-03-01"
+   }
+  ],
+  "world": [],
+  "world_key": null
+ },
+ "Ulf Sand": {
+  "agreements": null,
+  "battles": [],
+  "cabinet": {
+   "arrangements": {
+    "available": false,
+    "items": []
+   },
+   "delegations": {
+    "available": true,
+    "items": []
+   },
+   "groups": {
+    "available": false,
+    "items": []
+   },
+   "programs": {
+    "available": false,
+    "items": []
+   },
+   "publications": {
+    "available": false,
+    "items": []
+   },
+   "questions": {
+    "available": true,
+    "items": [
+     {
+      "actions": [],
+      "due": "1900-04-06",
+      "id": "H76455T109MJ3F1ESNSEQDK5E1",
+      "label": "The army bill",
+      "status": "open"
+     }
+    ]
+   }
+  },
+  "capitals": [
+   {
+    "nation": {
+     "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+     "name": "Norra",
+     "relation": "own"
+    },
+    "place": null,
+    "questions": []
+   },
+   {
+    "nation": {
+     "key": "TZHP5CPZR27M6255484EX48TQ6",
+     "name": "Sudland",
+     "relation": "enemy"
+    },
+    "place": null,
+    "questions": []
+   }
+  ],
+  "clock": {
+   "days_collapsed": 0,
+   "next_wake_at": null,
+   "next_world_date": "1900-04-16",
+   "waiting_on": "Ilse Varg expects to hear that you have , due",
+   "world_date": "1900-04-02"
+  },
+  "conferences": null,
+  "desk": {
+   "aims": [],
+   "constraints": [],
+   "horizon_days": 14,
+   "inner_circle": [
+    {
+     "channel": "letter",
+     "channels": [
+      "letter"
+     ],
+     "person": "Ilse Varg",
+     "title": "Chancellor of Norra"
+    }
+   ],
+   "levers": [],
+   "office": "Citizen of Norra",
+   "personal": [],
+   "powers": [],
+   "principals": [
+    "Ilse Varg"
+   ]
+  },
+  "documents": {
+   "documents": [],
+   "flagged": 0,
+   "unread": 0
+  },
+  "economy": {
+   "day": "1900-04-02",
+   "figures": [
+    {
+     "figure": 100.0,
+     "nation": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     }
+    },
+    {
+     "figure": 1.2,
+     "nation": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     }
+    }
+   ],
+   "heat": {
+    "entries": [
+     {
+      "as_of": null,
+      "territory_key": "isle",
+      "value": null
+     },
+     {
+      "as_of": null,
+      "territory_key": "norra_hills",
+      "value": null
+     },
+     {
+      "as_of": null,
+      "territory_key": "norra_plain",
+      "value": null
+     },
+     {
+      "as_of": null,
+      "territory_key": "sudland_coast",
+      "value": null
+     }
+    ],
+    "scale": [
+     0.0,
+     1.0,
+     5.0,
+     10.0,
+     20.0
+    ]
+   },
+   "own": {
+    "fuel_months": null,
+    "income": [],
+    "nation": {
+     "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+     "name": "Norra",
+     "relation": "own"
+    },
+    "pools": {},
+    "territories": []
+   }
+  },
+  "home": {
+   "chambers": [],
+   "day": "1900-04-02",
+   "groups": [],
+   "moved": [],
+   "nation": {
+    "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+    "name": "Norra",
+    "relation": "own"
+   },
+   "places": [],
+   "standing": null,
+   "standings": [
+    {
+     "band": "steady",
+     "nation": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     }
+    },
+    {
+     "band": null,
+     "nation": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     }
+    }
+   ],
+   "themes": []
+  },
+  "map": {
+   "areas": [
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     },
+     "key": "norra_hills",
+     "kind": "land",
+     "name": "The Norra Hills",
+     "neighbours": [
+      "norra_plain",
+      "sudland_coast"
+     ],
+     "region": "north",
+     "taken_from": null,
+     "terrain": "hills",
+     "threatened_from": null,
+     "yields": {}
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     },
+     "key": "norra_plain",
+     "kind": "land",
+     "name": "The Norra Plain",
+     "neighbours": [
+      "isle",
+      "norra_hills",
+      "open_sea",
+      "the_gulf"
+     ],
+     "region": "north",
+     "taken_from": null,
+     "terrain": "plain",
+     "threatened_from": null,
+     "yields": {
+      "grain": 10.0,
+      "levies": 2000.0
+     }
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     },
+     "key": "sudland_coast",
+     "kind": "land",
+     "name": "The Sudland Coast",
+     "neighbours": [
+      "norra_hills",
+      "the_gulf"
+     ],
+     "region": "south",
+     "taken_from": null,
+     "terrain": "plain",
+     "threatened_from": null,
+     "yields": {
+      "grain": 6.0,
+      "iron": 2.0
+     }
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     },
+     "key": "isle",
+     "kind": "land",
+     "name": "The Isle",
+     "neighbours": [
+      "norra_plain",
+      "open_sea"
+     ],
+     "region": "waters",
+     "taken_from": null,
+     "terrain": "hills",
+     "threatened_from": null,
+     "yields": {}
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": null,
+     "key": "the_gulf",
+     "kind": "sea",
+     "name": "The Gulf",
+     "neighbours": [
+      "norra_plain",
+      "open_sea",
+      "sudland_coast"
+     ],
+     "region": "waters",
+     "taken_from": null,
+     "terrain": "shallows",
+     "threatened_from": null,
+     "yields": {}
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": null,
+     "key": "open_sea",
+     "kind": "sea",
+     "name": "The Open Sea",
+     "neighbours": [
+      "isle",
+      "norra_plain",
+      "the_gulf"
+     ],
+     "region": "waters",
+     "taken_from": null,
+     "terrain": "deep",
+     "threatened_from": null,
+     "yields": {}
+    }
+   ],
+   "box": [
+    0.0,
+    0.0,
+    300.0,
+    200.0
+   ],
+   "capitals": [],
+   "coords": "flat",
+   "file": {
+    "name": "toy.map.json",
+    "sha256": "d715b3f0b0adaca47272e775572a851220a09d0a22b47c8fe1c5e707f712421a"
+   },
+   "marks": [],
+   "orders": [],
+   "places": [
+    {
+     "lat": 150.0,
+     "lon": 150.0,
+     "name": "Norrhavn",
+     "theatre": null
+    },
+    {
+     "lat": 40.0,
+     "lon": 60.0,
+     "name": "Sudby",
+     "theatre": null
+    },
+    {
+     "lat": 150.0,
+     "lon": 50.0,
+     "name": "The Gulf Roads",
+     "theatre": null
+    }
+   ],
+   "regions": [
+    {
+     "key": "mainland",
+     "name": "The Mainland",
+     "parent": null
+    },
+    {
+     "key": "north",
+     "name": "The North",
+     "parent": "mainland"
+    },
+    {
+     "key": "south",
+     "name": "The South",
+     "parent": "mainland"
+    },
+    {
+     "key": "waters",
+     "name": "The Waters",
+     "parent": null
+    }
+   ]
+  },
+  "nation_keys": {},
+  "orders": {
+   "orders": []
+  },
+  "people": {
+   "opponents": [],
+   "others": [
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Kara Lind",
+     "office": "General of the Norra Levy",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "TN2VJ56WQ72EMSPNQ2HCG11T3Y",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Olav Holm",
+     "office": "Colonel of the Norra Levy",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "Y5D5G5C5MA8SR02RHPJFM4E0PR",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Pia Holm",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "5WPSBC97SNSY68WSFJZQ33SP1Z",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Rolf Lind",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "WC2473V26J5R5RQ476NJSBFNRG",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": true,
+     "bloc": "Sudland",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Tomas Brand",
+     "office": "Premier of Sudland",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "B6FFJQQ5BVW0SQ60SNFFRP2YZH",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Vera Dahl",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "3S3GVPVSVVTG6NT1XHYGNCRCY3",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Wim Berg",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "2A4XDA14WYZ8BZT2ZFC2GWFK6R",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    }
+   ],
+   "yours": [
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": {
+      "channel": "letter",
+      "days": 2
+     },
+     "competence": {
+      "as_of": null,
+      "confidence": null,
+      "step": 3,
+      "word": "Capable"
+     },
+     "holds": [],
+     "holds_to": [],
+     "last_answer": null,
+     "load": 0,
+     "loyalty": {
+      "as_of": null,
+      "confidence": null,
+      "step": 3,
+      "word": "Steady"
+     },
+     "name": "Ilse Varg",
+     "office": "Chancellor of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "8FKRNYADH66AMNMPDQ2X4SXNKS",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "standing": {
+      "as_of": null,
+      "confidence": null,
+      "step": 1,
+      "word": "Minor"
+     },
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null,
+     "wants": []
+    }
+   ]
+  },
+  "posts": {
+   "ladder": [],
+   "moved_by": [],
+   "moves": [],
+   "pending": [],
+   "post": null,
+   "room": {
+    "aims": [],
+    "inner_circle": [
+     "Ilse Varg"
+    ],
+    "letters": [],
+    "through": [
+     {
+      "authority": [
+       "the_levy_by_order",
+       "appointments"
+      ],
+      "name": "Ilse Varg",
+      "person": "8FKRNYADH66AMNMPDQ2X4SXNKS"
+     }
+    ]
+   }
+  },
+  "situation": {
+   "figures": []
+  },
+  "threats": [],
+  "wars": [
+   {
+    "a": {
+     "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+     "name": "Norra"
+    },
+    "b": {
+     "key": "TZHP5CPZR27M6255484EX48TQ6",
+     "name": "Sudland"
+    },
+    "since": "1900-03-01"
+   }
+  ],
+  "world": [],
+  "world_key": null
+ },
+ "Vera Dahl": {
+  "agreements": null,
+  "battles": [],
+  "cabinet": {
+   "arrangements": {
+    "available": false,
+    "items": []
+   },
+   "delegations": {
+    "available": true,
+    "items": []
+   },
+   "groups": {
+    "available": false,
+    "items": []
+   },
+   "programs": {
+    "available": false,
+    "items": []
+   },
+   "publications": {
+    "available": false,
+    "items": []
+   },
+   "questions": {
+    "available": true,
+    "items": [
+     {
+      "actions": [],
+      "due": "1900-04-06",
+      "id": "7W4SVPAB6ANEZKRZQ93Z1WW7Y0",
+      "label": "The army bill",
+      "status": "open"
+     }
+    ]
+   }
+  },
+  "capitals": [
+   {
+    "nation": {
+     "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+     "name": "Norra",
+     "relation": "own"
+    },
+    "place": null,
+    "questions": []
+   },
+   {
+    "nation": {
+     "key": "TZHP5CPZR27M6255484EX48TQ6",
+     "name": "Sudland",
+     "relation": "enemy"
+    },
+    "place": null,
+    "questions": []
+   }
+  ],
+  "clock": {
+   "days_collapsed": 0,
+   "next_wake_at": null,
+   "next_world_date": "1900-04-16",
+   "waiting_on": "Ilse Varg expects to hear that you have , due",
+   "world_date": "1900-04-02"
+  },
+  "conferences": null,
+  "desk": {
+   "aims": [],
+   "constraints": [],
+   "horizon_days": 14,
+   "inner_circle": [
+    {
+     "channel": "letter",
+     "channels": [
+      "letter"
+     ],
+     "person": "Ilse Varg",
+     "title": "Chancellor of Norra"
+    }
+   ],
+   "levers": [],
+   "office": "Citizen of Norra",
+   "personal": [],
+   "powers": [],
+   "principals": [
+    "Ilse Varg"
+   ]
+  },
+  "documents": {
+   "documents": [],
+   "flagged": 0,
+   "unread": 0
+  },
+  "economy": {
+   "day": "1900-04-02",
+   "figures": [
+    {
+     "figure": 100.0,
+     "nation": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     }
+    },
+    {
+     "figure": 1.2,
+     "nation": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     }
+    }
+   ],
+   "heat": {
+    "entries": [
+     {
+      "as_of": null,
+      "territory_key": "isle",
+      "value": null
+     },
+     {
+      "as_of": null,
+      "territory_key": "norra_hills",
+      "value": null
+     },
+     {
+      "as_of": null,
+      "territory_key": "norra_plain",
+      "value": null
+     },
+     {
+      "as_of": null,
+      "territory_key": "sudland_coast",
+      "value": null
+     }
+    ],
+    "scale": [
+     0.0,
+     1.0,
+     5.0,
+     10.0,
+     20.0
+    ]
+   },
+   "own": {
+    "fuel_months": null,
+    "income": [],
+    "nation": {
+     "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+     "name": "Norra",
+     "relation": "own"
+    },
+    "pools": {},
+    "territories": []
+   }
+  },
+  "home": {
+   "chambers": [],
+   "day": "1900-04-02",
+   "groups": [],
+   "moved": [],
+   "nation": {
+    "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+    "name": "Norra",
+    "relation": "own"
+   },
+   "places": [],
+   "standing": null,
+   "standings": [
+    {
+     "band": "steady",
+     "nation": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     }
+    },
+    {
+     "band": null,
+     "nation": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     }
+    }
+   ],
+   "themes": []
+  },
+  "map": {
+   "areas": [
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     },
+     "key": "norra_hills",
+     "kind": "land",
+     "name": "The Norra Hills",
+     "neighbours": [
+      "norra_plain",
+      "sudland_coast"
+     ],
+     "region": "north",
+     "taken_from": null,
+     "terrain": "hills",
+     "threatened_from": null,
+     "yields": {}
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     },
+     "key": "norra_plain",
+     "kind": "land",
+     "name": "The Norra Plain",
+     "neighbours": [
+      "isle",
+      "norra_hills",
+      "open_sea",
+      "the_gulf"
+     ],
+     "region": "north",
+     "taken_from": null,
+     "terrain": "plain",
+     "threatened_from": null,
+     "yields": {
+      "grain": 10.0,
+      "levies": 2000.0
+     }
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     },
+     "key": "sudland_coast",
+     "kind": "land",
+     "name": "The Sudland Coast",
+     "neighbours": [
+      "norra_hills",
+      "the_gulf"
+     ],
+     "region": "south",
+     "taken_from": null,
+     "terrain": "plain",
+     "threatened_from": null,
+     "yields": {
+      "grain": 6.0,
+      "iron": 2.0
+     }
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     },
+     "key": "isle",
+     "kind": "land",
+     "name": "The Isle",
+     "neighbours": [
+      "norra_plain",
+      "open_sea"
+     ],
+     "region": "waters",
+     "taken_from": null,
+     "terrain": "hills",
+     "threatened_from": null,
+     "yields": {}
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": null,
+     "key": "the_gulf",
+     "kind": "sea",
+     "name": "The Gulf",
+     "neighbours": [
+      "norra_plain",
+      "open_sea",
+      "sudland_coast"
+     ],
+     "region": "waters",
+     "taken_from": null,
+     "terrain": "shallows",
+     "threatened_from": null,
+     "yields": {}
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": null,
+     "key": "open_sea",
+     "kind": "sea",
+     "name": "The Open Sea",
+     "neighbours": [
+      "isle",
+      "norra_plain",
+      "the_gulf"
+     ],
+     "region": "waters",
+     "taken_from": null,
+     "terrain": "deep",
+     "threatened_from": null,
+     "yields": {}
+    }
+   ],
+   "box": [
+    0.0,
+    0.0,
+    300.0,
+    200.0
+   ],
+   "capitals": [],
+   "coords": "flat",
+   "file": {
+    "name": "toy.map.json",
+    "sha256": "d715b3f0b0adaca47272e775572a851220a09d0a22b47c8fe1c5e707f712421a"
+   },
+   "marks": [],
+   "orders": [],
+   "places": [
+    {
+     "lat": 150.0,
+     "lon": 150.0,
+     "name": "Norrhavn",
+     "theatre": null
+    },
+    {
+     "lat": 40.0,
+     "lon": 60.0,
+     "name": "Sudby",
+     "theatre": null
+    },
+    {
+     "lat": 150.0,
+     "lon": 50.0,
+     "name": "The Gulf Roads",
+     "theatre": null
+    }
+   ],
+   "regions": [
+    {
+     "key": "mainland",
+     "name": "The Mainland",
+     "parent": null
+    },
+    {
+     "key": "north",
+     "name": "The North",
+     "parent": "mainland"
+    },
+    {
+     "key": "south",
+     "name": "The South",
+     "parent": "mainland"
+    },
+    {
+     "key": "waters",
+     "name": "The Waters",
+     "parent": null
+    }
+   ]
+  },
+  "nation_keys": {},
+  "orders": {
+   "orders": []
+  },
+  "people": {
+   "opponents": [],
+   "others": [
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Kara Lind",
+     "office": "General of the Norra Levy",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "TN2VJ56WQ72EMSPNQ2HCG11T3Y",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Olav Holm",
+     "office": "Colonel of the Norra Levy",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "Y5D5G5C5MA8SR02RHPJFM4E0PR",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Pia Holm",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "5WPSBC97SNSY68WSFJZQ33SP1Z",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Rolf Lind",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "WC2473V26J5R5RQ476NJSBFNRG",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": true,
+     "bloc": "Sudland",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Tomas Brand",
+     "office": "Premier of Sudland",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "B6FFJQQ5BVW0SQ60SNFFRP2YZH",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Ulf Sand",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "GRY9Q9X3VNCK4DPAH7RJXRGB87",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Wim Berg",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "2A4XDA14WYZ8BZT2ZFC2GWFK6R",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    }
+   ],
+   "yours": [
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": {
+      "channel": "letter",
+      "days": 2
+     },
+     "competence": {
+      "as_of": null,
+      "confidence": null,
+      "step": 3,
+      "word": "Capable"
+     },
+     "holds": [],
+     "holds_to": [],
+     "last_answer": null,
+     "load": 0,
+     "loyalty": {
+      "as_of": null,
+      "confidence": null,
+      "step": 3,
+      "word": "Steady"
+     },
+     "name": "Ilse Varg",
+     "office": "Chancellor of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "8FKRNYADH66AMNMPDQ2X4SXNKS",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "standing": {
+      "as_of": null,
+      "confidence": null,
+      "step": 1,
+      "word": "Minor"
+     },
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null,
+     "wants": []
+    }
+   ]
+  },
+  "posts": {
+   "ladder": [],
+   "moved_by": [],
+   "moves": [],
+   "pending": [],
+   "post": {
+    "id": "T11XRS8T86P3QV7PFXN1B95JCB",
+    "name": "Vera Dahl"
+   }
+  },
+  "situation": {
+   "figures": []
+  },
+  "threats": [],
+  "wars": [
+   {
+    "a": {
+     "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+     "name": "Norra"
+    },
+    "b": {
+     "key": "TZHP5CPZR27M6255484EX48TQ6",
+     "name": "Sudland"
+    },
+    "since": "1900-03-01"
+   }
+  ],
+  "world": [],
+  "world_key": null
+ },
+ "Wim Berg": {
+  "agreements": null,
+  "battles": [],
+  "cabinet": {
+   "arrangements": {
+    "available": false,
+    "items": []
+   },
+   "delegations": {
+    "available": true,
+    "items": []
+   },
+   "groups": {
+    "available": false,
+    "items": []
+   },
+   "programs": {
+    "available": false,
+    "items": []
+   },
+   "publications": {
+    "available": false,
+    "items": []
+   },
+   "questions": {
+    "available": true,
+    "items": [
+     {
+      "actions": [],
+      "due": "1900-04-06",
+      "id": "M8K43P9VG55SJG5M0PKJQW6T8M",
+      "label": "The army bill",
+      "status": "open"
+     }
+    ]
+   }
+  },
+  "capitals": [
+   {
+    "nation": {
+     "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+     "name": "Norra",
+     "relation": "own"
+    },
+    "place": null,
+    "questions": []
+   },
+   {
+    "nation": {
+     "key": "TZHP5CPZR27M6255484EX48TQ6",
+     "name": "Sudland",
+     "relation": "enemy"
+    },
+    "place": null,
+    "questions": []
+   }
+  ],
+  "clock": {
+   "days_collapsed": 0,
+   "next_wake_at": null,
+   "next_world_date": "1900-04-16",
+   "waiting_on": "Ilse Varg expects to hear that you have , due",
+   "world_date": "1900-04-02"
+  },
+  "conferences": null,
+  "desk": {
+   "aims": [],
+   "constraints": [],
+   "horizon_days": 14,
+   "inner_circle": [
+    {
+     "channel": "letter",
+     "channels": [
+      "letter"
+     ],
+     "person": "Ilse Varg",
+     "title": "Chancellor of Norra"
+    }
+   ],
+   "levers": [],
+   "office": "Citizen of Norra",
+   "personal": [],
+   "powers": [],
+   "principals": [
+    "Ilse Varg"
+   ]
+  },
+  "documents": {
+   "documents": [],
+   "flagged": 0,
+   "unread": 0
+  },
+  "economy": {
+   "day": "1900-04-02",
+   "figures": [
+    {
+     "figure": 100.0,
+     "nation": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     }
+    },
+    {
+     "figure": 1.2,
+     "nation": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     }
+    }
+   ],
+   "heat": {
+    "entries": [
+     {
+      "as_of": null,
+      "territory_key": "isle",
+      "value": null
+     },
+     {
+      "as_of": null,
+      "territory_key": "norra_hills",
+      "value": null
+     },
+     {
+      "as_of": null,
+      "territory_key": "norra_plain",
+      "value": null
+     },
+     {
+      "as_of": null,
+      "territory_key": "sudland_coast",
+      "value": null
+     }
+    ],
+    "scale": [
+     0.0,
+     1.0,
+     5.0,
+     10.0,
+     20.0
+    ]
+   },
+   "own": {
+    "fuel_months": null,
+    "income": [],
+    "nation": {
+     "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+     "name": "Norra",
+     "relation": "own"
+    },
+    "pools": {},
+    "territories": []
+   }
+  },
+  "home": {
+   "chambers": [],
+   "day": "1900-04-02",
+   "groups": [],
+   "moved": [],
+   "nation": {
+    "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+    "name": "Norra",
+    "relation": "own"
+   },
+   "places": [],
+   "standing": null,
+   "standings": [
+    {
+     "band": "steady",
+     "nation": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     }
+    },
+    {
+     "band": null,
+     "nation": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     }
+    }
+   ],
+   "themes": []
+  },
+  "map": {
+   "areas": [
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     },
+     "key": "norra_hills",
+     "kind": "land",
+     "name": "The Norra Hills",
+     "neighbours": [
+      "norra_plain",
+      "sudland_coast"
+     ],
+     "region": "north",
+     "taken_from": null,
+     "terrain": "hills",
+     "threatened_from": null,
+     "yields": {}
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+      "name": "Norra",
+      "relation": "own"
+     },
+     "key": "norra_plain",
+     "kind": "land",
+     "name": "The Norra Plain",
+     "neighbours": [
+      "isle",
+      "norra_hills",
+      "open_sea",
+      "the_gulf"
+     ],
+     "region": "north",
+     "taken_from": null,
+     "terrain": "plain",
+     "threatened_from": null,
+     "yields": {
+      "grain": 10.0,
+      "levies": 2000.0
+     }
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     },
+     "key": "sudland_coast",
+     "kind": "land",
+     "name": "The Sudland Coast",
+     "neighbours": [
+      "norra_hills",
+      "the_gulf"
+     ],
+     "region": "south",
+     "taken_from": null,
+     "terrain": "plain",
+     "threatened_from": null,
+     "yields": {
+      "grain": 6.0,
+      "iron": 2.0
+     }
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": {
+      "key": "TZHP5CPZR27M6255484EX48TQ6",
+      "name": "Sudland",
+      "relation": "enemy"
+     },
+     "key": "isle",
+     "kind": "land",
+     "name": "The Isle",
+     "neighbours": [
+      "norra_plain",
+      "open_sea"
+     ],
+     "region": "waters",
+     "taken_from": null,
+     "terrain": "hills",
+     "threatened_from": null,
+     "yields": {}
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": null,
+     "key": "the_gulf",
+     "kind": "sea",
+     "name": "The Gulf",
+     "neighbours": [
+      "norra_plain",
+      "open_sea",
+      "sudland_coast"
+     ],
+     "region": "waters",
+     "taken_from": null,
+     "terrain": "shallows",
+     "threatened_from": null,
+     "yields": {}
+    },
+    {
+     "falling": null,
+     "held_since": null,
+     "holder": null,
+     "key": "open_sea",
+     "kind": "sea",
+     "name": "The Open Sea",
+     "neighbours": [
+      "isle",
+      "norra_plain",
+      "the_gulf"
+     ],
+     "region": "waters",
+     "taken_from": null,
+     "terrain": "deep",
+     "threatened_from": null,
+     "yields": {}
+    }
+   ],
+   "box": [
+    0.0,
+    0.0,
+    300.0,
+    200.0
+   ],
+   "capitals": [],
+   "coords": "flat",
+   "file": {
+    "name": "toy.map.json",
+    "sha256": "d715b3f0b0adaca47272e775572a851220a09d0a22b47c8fe1c5e707f712421a"
+   },
+   "marks": [],
+   "orders": [],
+   "places": [
+    {
+     "lat": 150.0,
+     "lon": 150.0,
+     "name": "Norrhavn",
+     "theatre": null
+    },
+    {
+     "lat": 40.0,
+     "lon": 60.0,
+     "name": "Sudby",
+     "theatre": null
+    },
+    {
+     "lat": 150.0,
+     "lon": 50.0,
+     "name": "The Gulf Roads",
+     "theatre": null
+    }
+   ],
+   "regions": [
+    {
+     "key": "mainland",
+     "name": "The Mainland",
+     "parent": null
+    },
+    {
+     "key": "north",
+     "name": "The North",
+     "parent": "mainland"
+    },
+    {
+     "key": "south",
+     "name": "The South",
+     "parent": "mainland"
+    },
+    {
+     "key": "waters",
+     "name": "The Waters",
+     "parent": null
+    }
+   ]
+  },
+  "nation_keys": {},
+  "orders": {
+   "orders": []
+  },
+  "people": {
+   "opponents": [],
+   "others": [
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Kara Lind",
+     "office": "General of the Norra Levy",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "TN2VJ56WQ72EMSPNQ2HCG11T3Y",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Olav Holm",
+     "office": "Colonel of the Norra Levy",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "Y5D5G5C5MA8SR02RHPJFM4E0PR",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Pia Holm",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "5WPSBC97SNSY68WSFJZQ33SP1Z",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Rolf Lind",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "WC2473V26J5R5RQ476NJSBFNRG",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": true,
+     "bloc": "Sudland",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Tomas Brand",
+     "office": "Premier of Sudland",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "B6FFJQQ5BVW0SQ60SNFFRP2YZH",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Ulf Sand",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "GRY9Q9X3VNCK4DPAH7RJXRGB87",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    },
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": null,
+     "holds": [],
+     "last_answer": null,
+     "load": 0,
+     "name": "Vera Dahl",
+     "office": "Citizen of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "3S3GVPVSVVTG6NT1XHYGNCRCY3",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null
+    }
+   ],
+   "yours": [
+    {
+     "at_war": false,
+     "bloc": "Norra",
+     "channel": {
+      "channel": "letter",
+      "days": 2
+     },
+     "competence": {
+      "as_of": null,
+      "confidence": null,
+      "step": 3,
+      "word": "Capable"
+     },
+     "holds": [],
+     "holds_to": [],
+     "last_answer": null,
+     "load": 0,
+     "loyalty": {
+      "as_of": null,
+      "confidence": null,
+      "step": 3,
+      "word": "Steady"
+     },
+     "name": "Ilse Varg",
+     "office": "Chancellor of Norra",
+     "over": [],
+     "pace": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "person": "8FKRNYADH66AMNMPDQ2X4SXNKS",
+     "portrait": null,
+     "power": null,
+     "regard": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Unknown"
+     },
+     "reliability": {
+      "as_of": null,
+      "confidence": null,
+      "step": null,
+      "word": "Untested"
+     },
+     "stance": null,
+     "standing": {
+      "as_of": null,
+      "confidence": null,
+      "step": 1,
+      "word": "Minor"
+     },
+     "tally": {
+      "amended": 0,
+      "held": 0,
+      "hurried": 0,
+      "leaked": 0,
+      "passed": 0,
+      "refused": 0
+     },
+     "trend": null,
+     "wants": []
+    }
+   ]
+  },
+  "posts": {
+   "ladder": [],
+   "moved_by": [],
+   "moves": [],
+   "pending": [],
+   "post": {
+    "id": "6C7DPJ9NT7SGBQJ0C476MBQH4K",
+    "name": "Wim Berg"
+   }
+  },
+  "situation": {
+   "figures": []
+  },
+  "threats": [],
+  "wars": [
+   {
+    "a": {
+     "key": "6G3FWX2XAZN1W0GBGGRVZ8P0HJ",
+     "name": "Norra"
+    },
+    "b": {
+     "key": "TZHP5CPZR27M6255484EX48TQ6",
+     "name": "Sudland"
+    },
+    "since": "1900-03-01"
+   }
+  ],
+  "world": [],
+  "world_key": null
+ }
+}

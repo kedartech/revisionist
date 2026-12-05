@@ -48,7 +48,7 @@ const motion = await import('../js/motion.js');
 const { api } = await import('../js/api.js');
 const { battleSheet } = await import('../js/views/realism-battle.js');
 const { timelineStrip } = await import('../js/views/realism-timeline.js');
-const { realismRoom } = await import('../js/views/realism-room.js');
+const { NOTICE_MS, realismRoom } = await import('../js/views/realism-room.js');
 const { setRoomLayout } = await import('../js/views/realism-sheets.js');
 const { forgetShapes } = await import('../js/views/realism-theatre.js');
 const { setFlagIndex } = await import('../js/flags.js');
@@ -161,6 +161,7 @@ test('the board lane\'s motions take their times from the module, and the map\'s
   assert.equal(mapMotion.COURSE_DRAW_MS, ms('map-course'));
   assert.equal(mapMotion.FILL_MS, ms('map-fill'));
   assert.match(read('js/map/gestures.js'), new RegExp(`FRICTION_MS = ${ms('map-glide')};`));
+  assert.equal(NOTICE_MS, ms('notice-out'));
 });
 
 // --- rule 5: a motion that does not go through the module fails --------------------------

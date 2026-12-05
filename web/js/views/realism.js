@@ -256,12 +256,24 @@ export function paceHeader(clock) {
 
 let formSeq = 0;
 
+/** The one choice of an enum that offers only it and no places to pick from, else null. */
+function soleChoice(p) {
+  return p.kind === 'enum' && p.choices.length === 1 && !p.places?.length ? p.choices[0] : null;
+}
+
 /** A form built from lever params; `entities` are the names offered for entity params. */
 export function leverForm(lever, onSubmit, entities = []) {
   const id = `rl-form-${formSeq++}`;
   const fields = lever.params.map((p, i) => {
     const fid = `${id}-${i}`;
     let input;
+    const sole = soleChoice(p);
+    if (sole) {
+      input = h('div', { class: 'rl-fixed-box' },
+        h('span', { class: 'rl-fixed', id: `${fid}-fixed` }, sole.label),
+        h('input', { id: fid, name: p.name, type: 'hidden', value: sole.value }));
+      return h('div', { class: 'rl-field' }, h('span', { class: 'rl-field-label', id: `${fid}-label` }, p.label), input);
+    }
     if (p.kind === 'int') {
       input = h('input', { id: fid, name: p.name, type: 'number', step: 1, min: p.lo, max: p.hi, required: true });
     } else if (p.kind === 'enum' || p.kind === 'entity') {

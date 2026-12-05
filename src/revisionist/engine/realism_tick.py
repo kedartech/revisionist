@@ -52,6 +52,7 @@ from revisionist.core.realism import (
     answering,
     apply,
     battle,
+    cabinet_command,
     conference,
     contests,
     defiance,
@@ -501,6 +502,8 @@ def _scope_of(state: State, payload: ev.Payload) -> Scope:
         return delegation.scope(state, payload.delegation)
     if isinstance(payload, ev.CensorChoiceCast):  # PWH: sealed to the censor's seat
         return publication.choice_scope(payload.choice)
+    if isinstance(payload, ev.CabinetAimSet | ev.CabinetTaskSet):  # CMR: engine only
+        return cabinet_command.scope(state)
     if isinstance(payload, ev.DocumentIssued):
         return payload.document.scope
     if isinstance(payload, ev.RelationshipSet):
@@ -840,6 +843,9 @@ def _walk(em: Emitter, events: Sequence[Event], before: date, until: date) -> li
         out.extend(docs)
         add(mandates.settle_due(state, day))
         add(mandates.issue_due(state, day))
+        for task in cabinet_command.due(state, day):  # CMR: a due task, in fixed order
+            add(cabinet_command.resolve(state, task, day))
+        add(cabinet_command.walk(state, day))  # CMR: each new aim's task, sealed
         planned = answering.plan(state, day, since=before, between=between)
         add(planned)
         while made := answering.make(state, day):

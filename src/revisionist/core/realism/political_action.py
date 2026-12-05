@@ -39,6 +39,7 @@ from revisionist.core.ids import AssetId, EntityId, OrderId, SeatId, derived_id
 from revisionist.core.ontology import EntityKind, EntityStatus
 from revisionist.core.realism import (
     arrangement,
+    cabinet_command,
     delegation,
     force_loan,
     group_action,
@@ -365,10 +366,13 @@ def _holding(state: State, seat: SeatId, request: ActRequest, day: date) -> list
     service's request or the month's split (BGT); ``order`` on a nation's budget with
     ``service_raising`` on, a raising by a service or its answer (RAI); ``order`` on an
     office of a budget's chain with ``force_loans`` on, a force loan or a step on one
-    (LON)."""
+    (LON); and with ``cabinet_command`` on and a measure named, a cabinet aim for a force
+    (CMR)."""
     if request.verb is V.ALLOCATE and EntityId(request.object_id) in state.economy.budgets:
         return service_budget.act(state, _holder(state, seat), request, day)
     if request.verb is V.ORDER and EntityId(request.object_id) in state.economy.budgets:
+        if request.params.measure is not None:
+            return cabinet_command.act(state, seat, request, day)
         return service_raising.act(state, seat, request, day)
     if request.verb is V.ORDER and force_loan.handles(state, request):
         return force_loan.act(state, seat, request, day)

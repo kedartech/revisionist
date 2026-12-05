@@ -30,7 +30,7 @@ from revisionist.core import events as ev
 from revisionist.core.goals import Ordered
 from revisionist.core.ids import EntityId, MandateId, OrderId, SeatId, derived_id
 from revisionist.core.ontology import regard_held
-from revisionist.core.realism import actors, laws, locks, opponents
+from revisionist.core.realism import actors, cabinet_command, laws, locks, opponents
 from revisionist.core.realism.agenda import (
     MANDATE_CAP,
     Ask,
@@ -158,7 +158,7 @@ def plan(
     out: list[ev.Payload] = []
     for figure in answerers(state):
         seat = actors.seat_of(state, figure)
-        if seat is None:
+        if seat is None or cabinet_command.tasked(state, figure):
             continue
         held = state.answers.get(figure, {})
         for answer in state.cards[figure].answers:

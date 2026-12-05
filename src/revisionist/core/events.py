@@ -88,6 +88,8 @@ from revisionist.core.realism.agreement import Agreement, AgreementOffer, Clause
 from revisionist.core.realism.answer import Answer
 from revisionist.core.realism.arrangement import Arrangement
 from revisionist.core.realism.battle import Battle, Decision, Ending
+from revisionist.core.realism.cabinet_command import Aim as CabinetAim
+from revisionist.core.realism.cabinet_command import Task as CabinetTask
 from revisionist.core.realism.card import (
     Address,
     ChannelKind,
@@ -971,6 +973,23 @@ class WakeNarrativeWritten(Model):
 
     kind: Literal["wake_narrative_written"] = "wake_narrative_written"
     block: NarrativeBlock
+
+
+class CabinetAimSet(Model):
+    """A cabinet aim for one force as it now stands (CMR): set by its service's secretary
+    or by the President over him. Engine only: a seat learns of it from its papers."""
+
+    kind: Literal["cabinet_aim_set"] = "cabinet_aim_set"
+    aim: CabinetAim
+    on: date
+
+
+class CabinetTaskSet(Model):
+    """An aim's task for an unplayed commander as it now stands (CMR): set sealed for
+    its due round, then ordered, refused or lapsed. Engine only. Never fed."""
+
+    kind: Literal["cabinet_task_set"] = "cabinet_task_set"
+    task: CabinetTask
 
 
 class ArrangementSet(Model):
@@ -1906,6 +1925,8 @@ Payload = Annotated[
     | CensorChoiceCast
     | DelegationSet
     | WakeNarrativeWritten
+    | CabinetAimSet
+    | CabinetTaskSet
     | MeasureEnacted
     | MatterChosen
     | OfferMade
@@ -2044,6 +2065,8 @@ MUTATING_KINDS: frozenset[str] = frozenset(
         "censor_choice_cast",
         "delegation_set",
         "wake_narrative_written",
+        "cabinet_aim_set",
+        "cabinet_task_set",
         "measure_enacted",
         "matter_chosen",
         "offer_made",

@@ -822,6 +822,8 @@ class ActParams(Model):
     """``hand_over`` on a post: what is lent to ``person`` (DLG)."""
     delegation: str | None = Field(default=None, max_length=60)
     """``take_back`` on a post: the delegation revoked (DLG)."""
+    measure: Label | None = None
+    """``order`` on a nation's budget: the program measure a cabinet aim serves (CMR)."""
     late_fields: ClassVar[frozenset[str]] = frozenset(
         {
             "day",
@@ -838,6 +840,7 @@ class ActParams(Model):
             "task",
             "force",
             "piece_id",
+            "measure",
         }
     )
 

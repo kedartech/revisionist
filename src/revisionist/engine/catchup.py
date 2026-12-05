@@ -191,6 +191,10 @@ NEVER: frozenset[str] = frozenset(
         "delegation_set",
         # A wake's narrative is read from the view; a seat's own account is sealed to it.
         "wake_narrative_written",
+        # A cabinet aim and its tasks are engine only; a seat learns of them from the
+        # dated papers its chain is sent (CMR).
+        "cabinet_aim_set",
+        "cabinet_task_set",
         # A holder's choice at a step on another seat's order is theirs until the
         # step's held due day takes it (SHS).
         "step_chosen",

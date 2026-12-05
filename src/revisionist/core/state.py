@@ -62,6 +62,8 @@ from revisionist.core.realism.agreement import Agreements
 from revisionist.core.realism.answer import AnswerLog
 from revisionist.core.realism.arrangement import Arrangement
 from revisionist.core.realism.battle import Battle
+from revisionist.core.realism.cabinet_command import Aim as CabinetAim
+from revisionist.core.realism.cabinet_command import Task as CabinetTask
 from revisionist.core.realism.card import CardFace, Desk, Post, SeatCard, Topic
 from revisionist.core.realism.conference import Conferences
 from revisionist.core.realism.defiance import Act, Defied, Incident, Verdict
@@ -566,6 +568,12 @@ class State(_World):
     narratives: dict[str, NarrativeBlock] = Field(default_factory=dict, exclude_if=lambda v: not v)
     """With ``wake_narrative`` on, each written block by its key (``wake_narrative_written``).
     The news is public; a seat's own account is told to that seat alone."""
+    cabinet_aims: dict[str, CabinetAim] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    """With ``cabinet_command`` on, each force's cabinet aim by its id (``cabinet_aim_set``,
+    CMR). Engine only."""
+    cabinet_tasks: dict[str, CabinetTask] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    """With ``cabinet_command`` on, each aim's latest task by the aim's id
+    (``cabinet_task_set``, CMR). Engine only."""
     political_round: date | None = Field(default=None, exclude_if=lambda v: v is None)
     """With ``political_rounds`` on, the last round closed (``political_round_closed``,
     QDY): no act is filed for it or any round before it. None until the first day walked."""

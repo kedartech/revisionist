@@ -57,6 +57,7 @@ from revisionist.core.ontology import (
 from revisionist.core.realism import (
     agreement,
     arrangement,
+    cabinet_command,
     conference,
     defiance,
     delegation,
@@ -80,6 +81,7 @@ from revisionist.core.realism.agenda import MANDATE_CAP, MandateStatus, PlayStyl
 from revisionist.core.realism.answer import AnswerLog
 from revisionist.core.realism.arrangement import Arrangement
 from revisionist.core.realism.battle import Battle
+from revisionist.core.realism.cabinet_command import Status as CabinetStatus
 from revisionist.core.realism.card import Domain, Post, PostPart, SeatCard, post_part, with_part
 from revisionist.core.realism.document import Document
 from revisionist.core.realism.effect import (
@@ -964,6 +966,41 @@ def _declared_review(state: State, reviews: Mapping[EntityId, Review], r: Review
     _need(state.entities, r.nation, "entity")
 
 
+def _cabinet_aim_set(state: State, p: ev.CabinetAimSet) -> State:
+    """A cabinet aim set (CMR): for a force of a nation with a budget, by one of its
+    services, under one of the nation's program measures."""
+    if not cabinet_command.on(state):
+        raise FoldError("cabinet_aim_set needs the cabinet_command rule")
+    a = p.aim
+    b = state.economy.budgets.get(a.nation)
+    if b is None or b.service(a.service) is None:
+        raise FoldError(f"cabinet aim {a.aim_id}: no such service of {a.nation}")
+    program = state.programs.get(a.program)
+    if program is None or program.nation != a.nation or program.measure(a.measure) is None:
+        raise FoldError(f"cabinet aim {a.aim_id}: no measure {a.measure} of {a.nation}")
+    if a.force not in state.features:
+        raise FoldError(f"cabinet aim {a.aim_id}: no force {a.force}")
+    aims = _put(state.cabinet_aims, a.aim_id, a)
+    return state.model_copy(update={"cabinet_aims": aims})
+
+
+def _cabinet_task_set(state: State, p: ev.CabinetTaskSet) -> State:
+    """An aim's task moved (CMR): of an aim that stands, for a person with a card; a task
+    no longer pending does not move again."""
+    if not cabinet_command.on(state):
+        raise FoldError("cabinet_task_set needs the cabinet_command rule")
+    t = p.task
+    if t.aim_id not in state.cabinet_aims:
+        raise FoldError(f"cabinet task {t.task_id}: no aim {t.aim_id}")
+    if t.commander not in state.cards:
+        raise FoldError(f"cabinet task {t.task_id}: {t.commander} has no card")
+    was = state.cabinet_tasks.get(t.aim_id)
+    if was is not None and was.task_id == t.task_id and was.status is not CabinetStatus.PENDING:
+        raise FoldError(f"cabinet task {t.task_id}: already {was.status}")
+    tasks = _put(state.cabinet_tasks, t.aim_id, t)
+    return state.model_copy(update={"cabinet_tasks": tasks})
+
+
 def _card_post(state: State, cards: Mapping[EntityId, SeatCard], c: SeatCard) -> None:
     """A card's post is an office its person holds, no other card's, with ``posts`` on."""
     if Rule.POSTS not in state.rules:
@@ -1792,6 +1829,8 @@ def _mutate(state: State, event: Event) -> State:
             | ev.CensorChoiceCast()
             | ev.DelegationSet()
             | ev.WakeNarrativeWritten()
+            | ev.CabinetAimSet()
+            | ev.CabinetTaskSet()
             | ev.MeasureEnacted()
             | ev.MatterChosen()
             | ev.OfferMade()
@@ -2337,6 +2376,10 @@ def _realism(state: State, p: ev.Payload) -> State:
             return _censor_choice_cast(state, p)
         case ev.DelegationSet():
             return _delegation_set(state, p)
+        case ev.CabinetAimSet():
+            return _cabinet_aim_set(state, p)
+        case ev.CabinetTaskSet():
+            return _cabinet_task_set(state, p)
         case ev.MeasureEnacted():
             return _measure_enacted(state, p)
         case ev.MatterChosen():

@@ -268,6 +268,19 @@
             "default": null,
             "title": "Loan"
           },
+          "measure": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Measure"
+          },
           "person": {
             "anyOf": [
               {
@@ -1094,6 +1107,87 @@
           "draws_on"
         ],
         "title": "AidFinding",
+        "type": "object"
+      },
+      "Aim": {
+        "additionalProperties": false,
+        "description": "A cabinet aim for one force, as it stands: engine only, told by its tasks' papers.",
+        "properties": {
+          "aim_id": {
+            "maxLength": 60,
+            "title": "Aim Id",
+            "type": "string"
+          },
+          "by": {
+            "title": "By",
+            "type": "string"
+          },
+          "by_post": {
+            "title": "By Post",
+            "type": "string"
+          },
+          "effect": {
+            "$ref": "#/$defs/MoveForce"
+          },
+          "force": {
+            "title": "Force",
+            "type": "string"
+          },
+          "measure": {
+            "maxLength": 60,
+            "title": "Measure",
+            "type": "string"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "overrule": {
+            "title": "Overrule",
+            "type": "boolean"
+          },
+          "program": {
+            "maxLength": 60,
+            "title": "Program",
+            "type": "string"
+          },
+          "service": {
+            "maxLength": 60,
+            "title": "Service",
+            "type": "string"
+          },
+          "set_on": {
+            "format": "date",
+            "title": "Set On",
+            "type": "string"
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "To"
+          }
+        },
+        "required": [
+          "aim_id",
+          "nation",
+          "service",
+          "force",
+          "effect",
+          "program",
+          "measure",
+          "by",
+          "by_post",
+          "overrule",
+          "set_on"
+        ],
+        "title": "Aim",
         "type": "object"
       },
       "AimBlank": {
@@ -3433,6 +3527,52 @@
           "on"
         ],
         "title": "BudgetSet",
+        "type": "object"
+      },
+      "CabinetAimSet": {
+        "additionalProperties": false,
+        "description": "A cabinet aim for one force as it now stands (CMR): set by its service's secretary\nor by the President over him. Engine only: a seat learns of it from its papers.",
+        "properties": {
+          "aim": {
+            "$ref": "#/$defs/Aim"
+          },
+          "kind": {
+            "const": "cabinet_aim_set",
+            "default": "cabinet_aim_set",
+            "title": "Kind",
+            "type": "string"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "aim",
+          "on"
+        ],
+        "title": "CabinetAimSet",
+        "type": "object"
+      },
+      "CabinetTaskSet": {
+        "additionalProperties": false,
+        "description": "An aim's task for an unplayed commander as it now stands (CMR): set sealed for\nits due round, then ordered, refused or lapsed. Engine only. Never fed.",
+        "properties": {
+          "kind": {
+            "const": "cabinet_task_set",
+            "default": "cabinet_task_set",
+            "title": "Kind",
+            "type": "string"
+          },
+          "task": {
+            "$ref": "#/$defs/Task"
+          }
+        },
+        "required": [
+          "task"
+        ],
+        "title": "CabinetTaskSet",
         "type": "object"
       },
       "Call": {
@@ -14594,6 +14734,14 @@
         "title": "Reach",
         "type": "object"
       },
+      "Reason": {
+        "enum": [
+          "the force is not under my command",
+          "there is no way to the objective"
+        ],
+        "title": "Reason",
+        "type": "string"
+      },
       "RegardAt": {
         "additionalProperties": false,
         "description": "How ``a`` and ``b`` regard each other (a relationship's disposition, -5 to 5)\nagainst a line; 0 when they have no relationship yet.",
@@ -17719,6 +17867,59 @@
         "title": "Tally",
         "type": "object"
       },
+      "Task": {
+        "additionalProperties": false,
+        "description": "One aim's task for one unplayed commander: a sealed, dated intent.",
+        "properties": {
+          "aim_id": {
+            "maxLength": 60,
+            "title": "Aim Id",
+            "type": "string"
+          },
+          "commander": {
+            "title": "Commander",
+            "type": "string"
+          },
+          "due": {
+            "format": "date",
+            "title": "Due",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Reason"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "seat": {
+            "title": "Seat",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/$defs/revisionist__core__realism__cabinet_command__Status",
+            "default": "pending"
+          },
+          "task_id": {
+            "maxLength": 60,
+            "title": "Task Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "aim_id",
+          "commander",
+          "seat",
+          "due"
+        ],
+        "title": "Task",
+        "type": "object"
+      },
       "Terms": {
         "additionalProperties": false,
         "description": "A nation's loan terms: the days each answer waits, the longest loan, the standing\nan appeal costs the borrower with the superior, and what silence comes to.\nWorld-authored; the values are [proposed] until Josh sets them.",
@@ -19128,6 +19329,16 @@
         "title": "Proposal",
         "type": "object"
       },
+      "revisionist__core__realism__cabinet_command__Status": {
+        "enum": [
+          "pending",
+          "ordered",
+          "refused",
+          "lapsed"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
       "revisionist__core__realism__card__Domain": {
         "additionalProperties": false,
         "description": "One field the office commands outright (spec \u00a78.1).",
@@ -19588,6 +19799,8 @@
             "battle_round": "#/$defs/BattleRound",
             "briefing_delivered": "#/$defs/BriefingDelivered",
             "budget_set": "#/$defs/BudgetSet",
+            "cabinet_aim_set": "#/$defs/CabinetAimSet",
+            "cabinet_task_set": "#/$defs/CabinetTaskSet",
             "campaign_created": "#/$defs/CampaignCreated",
             "capture_counted": "#/$defs/CaptureCounted",
             "card_amended": "#/$defs/CardAmended",
@@ -19990,6 +20203,12 @@
           },
           {
             "$ref": "#/$defs/WakeNarrativeWritten"
+          },
+          {
+            "$ref": "#/$defs/CabinetAimSet"
+          },
+          {
+            "$ref": "#/$defs/CabinetTaskSet"
           },
           {
             "$ref": "#/$defs/MeasureEnacted"
@@ -20490,6 +20709,19 @@
             ],
             "default": null,
             "title": "Loan"
+          },
+          "measure": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Measure"
           },
           "person": {
             "anyOf": [
@@ -21175,6 +21407,87 @@
           "draws_on"
         ],
         "title": "AidFinding",
+        "type": "object"
+      },
+      "Aim": {
+        "additionalProperties": false,
+        "description": "A cabinet aim for one force, as it stands: engine only, told by its tasks' papers.",
+        "properties": {
+          "aim_id": {
+            "maxLength": 60,
+            "title": "Aim Id",
+            "type": "string"
+          },
+          "by": {
+            "title": "By",
+            "type": "string"
+          },
+          "by_post": {
+            "title": "By Post",
+            "type": "string"
+          },
+          "effect": {
+            "$ref": "#/$defs/MoveForce"
+          },
+          "force": {
+            "title": "Force",
+            "type": "string"
+          },
+          "measure": {
+            "maxLength": 60,
+            "title": "Measure",
+            "type": "string"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "overrule": {
+            "title": "Overrule",
+            "type": "boolean"
+          },
+          "program": {
+            "maxLength": 60,
+            "title": "Program",
+            "type": "string"
+          },
+          "service": {
+            "maxLength": 60,
+            "title": "Service",
+            "type": "string"
+          },
+          "set_on": {
+            "format": "date",
+            "title": "Set On",
+            "type": "string"
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "To"
+          }
+        },
+        "required": [
+          "aim_id",
+          "nation",
+          "service",
+          "force",
+          "effect",
+          "program",
+          "measure",
+          "by",
+          "by_post",
+          "overrule",
+          "set_on"
+        ],
+        "title": "Aim",
         "type": "object"
       },
       "AimBlank": {
@@ -30159,6 +30472,14 @@
         "title": "Reach",
         "type": "object"
       },
+      "Reason": {
+        "enum": [
+          "the force is not under my command",
+          "there is no way to the objective"
+        ],
+        "title": "Reason",
+        "type": "string"
+      },
       "RegardAt": {
         "additionalProperties": false,
         "description": "How ``a`` and ``b`` regard each other (a relationship's disposition, -5 to 5)\nagainst a line; 0 when they have no relationship yet.",
@@ -32567,6 +32888,59 @@
         "title": "Tally",
         "type": "object"
       },
+      "Task": {
+        "additionalProperties": false,
+        "description": "One aim's task for one unplayed commander: a sealed, dated intent.",
+        "properties": {
+          "aim_id": {
+            "maxLength": 60,
+            "title": "Aim Id",
+            "type": "string"
+          },
+          "commander": {
+            "title": "Commander",
+            "type": "string"
+          },
+          "due": {
+            "format": "date",
+            "title": "Due",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Reason"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "seat": {
+            "title": "Seat",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/$defs/revisionist__core__realism__cabinet_command__Status",
+            "default": "pending"
+          },
+          "task_id": {
+            "maxLength": 60,
+            "title": "Task Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "aim_id",
+          "commander",
+          "seat",
+          "due"
+        ],
+        "title": "Task",
+        "type": "object"
+      },
       "Terms": {
         "additionalProperties": false,
         "description": "A nation's loan terms: the days each answer waits, the longest loan, the standing\nan appeal costs the borrower with the superior, and what silence comes to.\nWorld-authored; the values are [proposed] until Josh sets them.",
@@ -33568,6 +33942,16 @@
         "title": "Proposal",
         "type": "object"
       },
+      "revisionist__core__realism__cabinet_command__Status": {
+        "enum": [
+          "pending",
+          "ordered",
+          "refused",
+          "lapsed"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
       "revisionist__core__realism__card__Domain": {
         "additionalProperties": false,
         "description": "One field the office commands outright (spec \u00a78.1).",
@@ -34022,6 +34406,20 @@
           "$ref": "#/$defs/Battle"
         },
         "title": "Battles",
+        "type": "object"
+      },
+      "cabinet_aims": {
+        "additionalProperties": {
+          "$ref": "#/$defs/Aim"
+        },
+        "title": "Cabinet Aims",
+        "type": "object"
+      },
+      "cabinet_tasks": {
+        "additionalProperties": {
+          "$ref": "#/$defs/Task"
+        },
+        "title": "Cabinet Tasks",
         "type": "object"
       },
       "campaign_id": {

@@ -8600,6 +8600,50 @@
         "title": "Group",
         "type": "object"
       },
+      "GroupAct": {
+        "additionalProperties": false,
+        "description": "What one verb on one group does, by the world's table (GAC): the offices that may\ntake it, and the points it moves each of the nation's groups by, signed. The group\nacted on is among them; the others are what the act costs. Each move is bounded by\n``GROUP_DAY_CAP`` and support stays within 0 to 100.",
+        "properties": {
+          "group": {
+            "maxLength": 60,
+            "title": "Group",
+            "type": "string"
+          },
+          "moves": {
+            "additionalProperties": {
+              "maximum": 3,
+              "minimum": -3,
+              "type": "integer"
+            },
+            "minProperties": 1,
+            "propertyNames": {
+              "maxLength": 60
+            },
+            "title": "Moves",
+            "type": "object"
+          },
+          "posts": {
+            "items": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Posts",
+            "type": "array"
+          },
+          "verb": {
+            "$ref": "#/$defs/ActVerb"
+          }
+        },
+        "required": [
+          "group",
+          "verb",
+          "posts",
+          "moves"
+        ],
+        "title": "GroupAct",
+        "type": "object"
+      },
       "GroupMoved": {
         "additionalProperties": false,
         "description": "A nation's group's support moved (GRP): to ``support``, by ``change`` after the\nclamp to 0 to 100, for ``cause``, on world day ``on``. ``used``: the writing points\nthe day's batch spent toward the week cap (absolute, never restored); 0 for any other\ncause. Sealed to the nation's seats: true support.",
@@ -11369,6 +11413,14 @@
         "additionalProperties": false,
         "description": "One nation's groups at home, in the world file's order, and its themes.",
         "properties": {
+          "acts": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GroupAct"
+            },
+            "title": "Acts",
+            "type": "array"
+          },
           "groups": {
             "items": {
               "$ref": "#/$defs/Group"
@@ -19148,7 +19200,10 @@
           "losses_halved",
           "place_lost",
           "place_abandoned",
-          "place_retaken"
+          "place_retaken",
+          "appealed",
+          "conceded",
+          "suppressed"
         ],
         "title": "Cause",
         "type": "string"
@@ -25773,6 +25828,50 @@
         "title": "Group",
         "type": "object"
       },
+      "GroupAct": {
+        "additionalProperties": false,
+        "description": "What one verb on one group does, by the world's table (GAC): the offices that may\ntake it, and the points it moves each of the nation's groups by, signed. The group\nacted on is among them; the others are what the act costs. Each move is bounded by\n``GROUP_DAY_CAP`` and support stays within 0 to 100.",
+        "properties": {
+          "group": {
+            "maxLength": 60,
+            "title": "Group",
+            "type": "string"
+          },
+          "moves": {
+            "additionalProperties": {
+              "maximum": 3,
+              "minimum": -3,
+              "type": "integer"
+            },
+            "minProperties": 1,
+            "propertyNames": {
+              "maxLength": 60
+            },
+            "title": "Moves",
+            "type": "object"
+          },
+          "posts": {
+            "items": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Posts",
+            "type": "array"
+          },
+          "verb": {
+            "$ref": "#/$defs/ActVerb"
+          }
+        },
+        "required": [
+          "group",
+          "verb",
+          "posts",
+          "moves"
+        ],
+        "title": "GroupAct",
+        "type": "object"
+      },
       "GroupNudge": {
         "additionalProperties": false,
         "description": "Writing that moves a nation's group at home by ``change`` points (FWG). Only the\nestimator returns it, or a theme the world lists: a seat never orders one. The issuer's\nown nation's group, or another nation's that the world marks as hearing abroad.",
@@ -25811,6 +25910,16 @@
         "additionalProperties": false,
         "description": "Groups' truth. A seat sees its own nation's part only.",
         "properties": {
+          "acts": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/$defs/GroupAct"
+              },
+              "type": "array"
+            },
+            "title": "Acts",
+            "type": "object"
+          },
           "classes": {
             "additionalProperties": {
               "$ref": "#/$defs/KindClass"
@@ -34490,6 +34599,38 @@
         "title": "ActOf",
         "type": "object"
       },
+      "ActVerb": {
+        "description": "Every verb of the political grammar; ``political_action.MATRIX`` says which kind\nof thing takes which.",
+        "enum": [
+          "raise",
+          "schedule",
+          "hold_back",
+          "amend",
+          "force_decision",
+          "decide",
+          "vote",
+          "appoint",
+          "dismiss",
+          "hand_over",
+          "take_back",
+          "ask",
+          "offer",
+          "press",
+          "threaten",
+          "allocate",
+          "order",
+          "publish",
+          "withhold",
+          "propose",
+          "sign",
+          "break",
+          "appeal",
+          "concede",
+          "suppress"
+        ],
+        "title": "ActVerb",
+        "type": "string"
+      },
       "Against": {
         "additionalProperties": false,
         "description": "A change while a named kind, or a piece of a named domain, is on the other side;\nwith ``when``, only while that condition holds.",
@@ -38339,10 +38480,64 @@
         "title": "Group",
         "type": "object"
       },
+      "GroupAct": {
+        "additionalProperties": false,
+        "description": "What one verb on one group does, by the world's table (GAC): the offices that may\ntake it, and the points it moves each of the nation's groups by, signed. The group\nacted on is among them; the others are what the act costs. Each move is bounded by\n``GROUP_DAY_CAP`` and support stays within 0 to 100.",
+        "properties": {
+          "group": {
+            "maxLength": 60,
+            "title": "Group",
+            "type": "string"
+          },
+          "moves": {
+            "additionalProperties": {
+              "maximum": 3,
+              "minimum": -3,
+              "type": "integer"
+            },
+            "minProperties": 1,
+            "propertyNames": {
+              "maxLength": 60
+            },
+            "title": "Moves",
+            "type": "object"
+          },
+          "posts": {
+            "items": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Posts",
+            "type": "array"
+          },
+          "verb": {
+            "$ref": "#/$defs/ActVerb"
+          }
+        },
+        "required": [
+          "group",
+          "verb",
+          "posts",
+          "moves"
+        ],
+        "title": "GroupAct",
+        "type": "object"
+      },
       "Groups": {
         "additionalProperties": false,
         "description": "Groups' truth. A seat sees its own nation's part only.",
         "properties": {
+          "acts": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/$defs/GroupAct"
+              },
+              "type": "array"
+            },
+            "title": "Acts",
+            "type": "object"
+          },
           "classes": {
             "additionalProperties": {
               "$ref": "#/$defs/KindClass"

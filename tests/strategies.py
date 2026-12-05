@@ -959,7 +959,24 @@ def nation_groups(draw: st.DrawFn) -> rgrp.NationGroups:
             unique_by=lambda t: t.key,
         )
     )
-    return rgrp.NationGroups(nation=draw(entity_ids), groups=tuple(found), themes=tuple(themes))
+    acts = draw(
+        st.lists(
+            st.sampled_from(keys).flatmap(
+                lambda k: st.builds(
+                    rgrp.GroupAct,
+                    group=st.just(k),
+                    verb=st.sampled_from(sorted(rgrp.GROUP_VERBS)),
+                    posts=st.tuples(labels),
+                    moves=moves.map(lambda m: {**m, k: m.get(k, 1)}),
+                )
+            ),
+            max_size=2,
+            unique_by=lambda a: (a.group, a.verb),
+        )
+    )
+    return rgrp.NationGroups(
+        nation=draw(entity_ids), groups=tuple(found), themes=tuple(themes), acts=tuple(acts)
+    )
 
 
 priced_offers = st.builds(

@@ -69,7 +69,7 @@ from revisionist.core.realism.effect import (
 )
 from revisionist.core.realism.force_loan import LenderDefault, SuperiorDefault
 from revisionist.core.realism.geography import FeatureKind
-from revisionist.core.realism.groups import Group, KindClass, Theme
+from revisionist.core.realism.groups import Group, GroupAct, KindClass, Theme
 from revisionist.core.realism.kinds import (
     FIGURE,
     MAX_STRENGTH,
@@ -754,6 +754,10 @@ class GroupsDecl(Model):
     themes: tuple[Theme, ...] = ()
     """The themes the nation's writing may name, each with the points it moves the
     nation's groups by (FWG). Writing that names one moves the groups by this table."""
+    acts: tuple[GroupAct, ...] = ()
+    """With ``group_actions`` on, what an appeal, a concession or a suppression of each
+    group does and which of the nation's offices may take it (GAC). Read with the rule
+    off, they are checked and left out of the game."""
 
 
 class PlaceDecl(Model):

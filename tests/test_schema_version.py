@@ -102,6 +102,7 @@ FINGERPRINTS: dict[str, str] = {
     "96": "632adcbaaf1e6a4e1aea6a93d47443e8a2f1d2556943ecdde58f9596b24a466b",
     "97": "811cd89586f680b3b3dce47e7b3db00baf3f70087bee780559627c7797d2aad1",
     "98": "88e1a7cfaf3c0dae02c40ab0ffadee8a92b90317de79bf463c9fe53e082b8bc4",
+    "99": "4fdcbc032d84ae454834dcb3f59edeae82647e10d9fa0d34c4b82162643a8991",
 }
 
 

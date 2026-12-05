@@ -129,6 +129,9 @@ WHY: dict[str, str] = {
     "place_lost": "a place of weight lost in battle",
     "place_abandoned": "a place of weight abandoned",
     "place_retaken": "a place of weight retaken",
+    "appealed": "an appeal from the government",
+    "conceded": "a concession from the government",
+    "suppressed": "suppression by the government",
 }
 """[proposed] each cause a group moves by, in plain words."""
 
@@ -174,11 +177,15 @@ REACH: dict[str, Literal["felt", "reported"]] = {
     "promise_kept": "reported",
     "promise_broken": "reported",
     "drift": "felt",
+    "appealed": "reported",
+    "conceded": "felt",
+    "suppressed": "felt",
 }
 """[proposed] how a move whose cause is not a classed happening reached the public: the
 felt share of battle losses lands as ``losses_felt``, their reported share and the
 winner's correction by report, a statement, an offer and a promise by report, and the
-weekly drift as the mood at home."""
+weekly drift as the mood at home. A government's appeal to a group reaches it by report;
+a concession or a suppression is felt."""
 
 
 def reach(view: View, cause: str) -> Literal["felt", "reported"]:

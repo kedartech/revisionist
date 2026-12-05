@@ -19,13 +19,15 @@ delegation is a hand-over on a post (``hand_over`` and ``take_back``, made by
 holding. An act naming a grant of ``delegation`` is taken on its lender's authority, as
 he holds it at the act's round, and only on the thing and verbs the grant lends.
 
-Where an existing effect carries the act, an adapter here makes it. The verbs whose
-effects later items own (the groups) have no handler yet: they are refused like any act
-the seat may not take, never accepted as a stub that does nothing. A nation's question
-(``question``, QDY) takes every question verb, each taking effect at its round. Every
-refusal is the same words (``REFUSAL``), so none says whether the object exists, whether
-another seat touched it, or which check failed. The office question,
-posts, office and route code are called read only.
+Where an existing effect carries the act, an adapter here makes it. An appeal, a
+concession or a suppression of a domestic group moves it by the world's table
+(``group_action``, GAC), and a publish or a withhold goes through ``publication``
+(PWH). A verb with no handler is refused like any act the seat may not take, never
+accepted as a stub that does nothing. A nation's question (``question``, QDY) takes
+every question verb, each taking effect at its round. Every refusal is the same words
+(``REFUSAL``), so none says whether the object exists, whether another seat touched
+it, or which check failed. The office question, posts, office and route code are
+called read only.
 """
 
 from collections.abc import Callable
@@ -39,6 +41,7 @@ from revisionist.core.realism import (
     arrangement,
     delegation,
     force_loan,
+    group_action,
     office,
     political_round,
     posts,
@@ -387,6 +390,12 @@ def _paper(state: State, seat: SeatId, request: ActRequest, day: date) -> list[e
     return publication.act(state, seat, request, day)
 
 
+def _group(state: State, seat: SeatId, request: ActRequest, day: date) -> list[ev.Payload] | None:
+    """``appeal``, ``concede`` or ``suppress`` a group of the seat's own nation, by the
+    world's table (GAC)."""
+    return group_action.act(state, seat, _holder(state, seat), request, day)
+
+
 def _propose(state: State, seat: SeatId, request: ActRequest, day: date) -> list[ev.Payload] | None:
     """``propose`` an agreement, a foreign counterpart's included, through today's deal
     route and its checks."""
@@ -415,6 +424,9 @@ HANDLERS: dict[ActVerb, Plan] = {
     V.PROPOSE: _propose,
     V.PUBLISH: _paper,
     V.WITHHOLD: _paper,
+    V.APPEAL: _group,
+    V.CONCEDE: _group,
+    V.SUPPRESS: _group,
 }
 """The verbs an existing effect carries. The rest wait on the items that own them."""
 

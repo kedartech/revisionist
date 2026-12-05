@@ -2533,6 +2533,22 @@ class RecordWake(TypedDict):
     """``RecordOrder.id`` of each entry settled since the wake before."""
 
 
+class NarrativeText(TypedDict):
+    """One block of a wake's narrative as its seat reads it."""
+
+    text: str
+    sources: list[str]
+    """The refs the text rests on, each a paper or event the seat already holds."""
+
+
+class WakeNarrative(TypedDict):
+    """A wake's narrative for the asking seat (``wake_narrative``): the news every seat
+    reads and the seat's own account. A part is None when its writer wrote none."""
+
+    news: NarrativeText | None
+    account: NarrativeText | None
+
+
 class PlaybackOrder(TypedDict):
     """A step on one of the seat's own orders (PBF)."""
 
@@ -2857,6 +2873,7 @@ __all__ = [
     "MapReply",
     "MapReport",
     "MarkArea",
+    "NarrativeText",
     "NationStanding",
     "OddsAtStrength",
     "OddsCause",
@@ -2951,6 +2968,7 @@ __all__ = [
     "TimelinePoint",
     "WaitLine",
     "WakeHeader",
+    "WakeNarrative",
     "WarNation",
     "WeatherBlock",
     "WeatherEffect",

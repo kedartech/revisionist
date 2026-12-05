@@ -101,7 +101,14 @@ from revisionist.core.realism.service_budget import Budget, Floor, Purse, Servic
 from revisionist.core.realism.trade import TradeLine
 from revisionist.core.realism.war import War, war_id_for
 from revisionist.core.settings import Settings
-from revisionist.core.state import Ladder, OfficeQuestion, PostMove, QuestionCause, Rule
+from revisionist.core.state import (
+    Ladder,
+    NarrativeBlock,
+    OfficeQuestion,
+    PostMove,
+    QuestionCause,
+    Rule,
+)
 from revisionist.core.visibility import Scope, Visibility
 
 CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
@@ -1769,6 +1776,33 @@ realism_payloads = st.one_of(
             person=entity_ids,
             release=st.booleans(),
             cast=in_world_dates,
+        ),
+    ),
+    st.builds(
+        ev.WakeNarrativeWritten,
+        block=st.one_of(
+            st.builds(
+                NarrativeBlock,
+                wake=st.integers(0, 50),
+                seat_id=st.none(),
+                key=labels,
+                text=short_text,
+                sources=st.tuples(labels),
+                version=labels,
+                channels=st.just(()),
+                fallback=st.booleans(),
+            ),
+            st.builds(
+                NarrativeBlock,
+                wake=st.integers(0, 50),
+                seat_id=seat_ids,
+                key=labels,
+                text=short_text,
+                sources=st.tuples(labels),
+                version=labels,
+                channels=st.tuples(labels),
+                fallback=st.booleans(),
+            ),
         ),
     ),
     st.builds(

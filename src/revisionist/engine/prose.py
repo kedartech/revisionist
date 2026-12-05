@@ -8,13 +8,19 @@ the page (``core.realism.prose``); a page whose prose states a figure it does no
 carry keeps its body lines alone.
 
 ``TemplateProseWriter`` is the offline path: plain period sentences, no model.
+
+A wake's narrative (``wake_narrative``) is written here too, one ``Brief`` a call: the
+public news from public facts, or one seat's account from facts its own view holds.
+``ClaudeNarrativeWriter`` sends a brief and nothing else; the checks and the plain
+account a refused draft falls back to live in ``engine.wake_narrative``.
 """
 
+import hashlib
 import json
 import logging
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 from pydantic import Field
 
@@ -301,17 +307,130 @@ def prose_prompt_version() -> str:
     return "document_prose=" + prompt_version("document_prose")
 
 
+# --- a wake's narrative ------------------------------------------------------------------
+
+
+class Fact(Model):
+    """One thing that happened in a wake, as its reader may know it: a ref to cite, its
+    kind, a title and the figures it states. Never the truth behind it."""
+
+    ref: str = Field(min_length=1, max_length=80)
+    kind: str = Field(max_length=60)
+    title: str = Field(default="", max_length=120)
+    figures: tuple[str, ...] = ()
+
+
+class Brief(Model):
+    """One narrative call: the news for every seat, or one seat's own account."""
+
+    audience: Literal["public", "private"]
+    reader: str = Field(default="", max_length=120)
+    """The seat's person and office for an account; empty for the news."""
+    channels: tuple[str, ...] = ()
+    facts: tuple[Fact, ...] = ()
+
+    @property
+    def refs(self) -> frozenset[str]:
+        return frozenset(f.ref for f in self.facts)
+
+
+class Draft(Model):
+    """A narrative writer's reply: the text, the refs it rests on, what the call cost."""
+
+    text: str
+    sources: tuple[str, ...] = ()
+    cost: CallCost | None = None
+
+
+class NarrativeWriter(Protocol):
+    """One brief in, one draft out. Takes a brief only; never a ``State`` or a view."""
+
+    max_usd: float
+
+    def write(self, brief: Brief) -> Draft: ...
+
+
+NARRATIVE_SYSTEM = (
+    "You write one block of a turn-based historical game's wake narrative, in period "
+    "prose. The brief says who reads it: 'public' is the news every player reads; "
+    "'private' is one player's own account, addressed to the reader named. Use only the "
+    "facts given. State no figure a fact does not state. Cite the refs of the facts you "
+    "use in 'sources', and no other ref. Under 250 words."
+)
+NARRATIVE_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "text": {"type": "string"},
+        "sources": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["text", "sources"],
+    "additionalProperties": False,
+}
+
+
+def narrative_prompt(brief: Brief) -> str:
+    return json.dumps(brief.model_dump(mode="json"), ensure_ascii=False, sort_keys=True)
+
+
+def narrative_prompt_version() -> str:
+    digest = hashlib.sha256((NARRATIVE_SYSTEM + json.dumps(NARRATIVE_SCHEMA)).encode())
+    return "wake_narrative=" + digest.hexdigest()[:12]
+
+
+@dataclass
+class ClaudeNarrativeWriter:
+    """One call per brief through ``Transport``. Sends the brief and nothing else."""
+
+    transport: Transport
+    model: str = PROSE_MODEL
+    max_usd: float = 0.10
+    requests: list[Request] = field(default_factory=list)
+
+    def request(self, brief: Brief) -> Request:
+        if not isinstance(brief, Brief):
+            raise TypeError(f"a narrative writer takes a Brief, not {type(brief).__name__}")
+        return Request(
+            call_class="prose",
+            model=self.model,
+            system=NARRATIVE_SYSTEM,
+            prompt=narrative_prompt(brief),
+            schema=NARRATIVE_SCHEMA,
+            max_usd=self.max_usd,
+        )
+
+    def write(self, brief: Brief) -> Draft:
+        req = self.request(brief)
+        self.requests.append(req)
+        reply = self.transport.call(req)
+        out = reply.output if isinstance(reply.output, dict) else {}
+        text = out.get("text")
+        sources = out.get("sources")
+        return Draft(
+            text=text.strip() if isinstance(text, str) else "",
+            sources=tuple(str(s) for s in sources) if isinstance(sources, list) else (),
+            cost=reply.cost("prose"),
+        )
+
+
 __all__ = [
+    "NARRATIVE_SYSTEM",
     "PROSE_MODEL",
     "PROSE_SCHEMA",
     "Author",
+    "Brief",
+    "ClaudeNarrativeWriter",
     "ClaudeProseWriter",
+    "Draft",
+    "Fact",
+    "NarrativeWriter",
     "ProseWriter",
     "Rejected",
     "TemplateProseWriter",
     "Written",
     "accepted",
     "author_of",
+    "narrative_prompt",
+    "narrative_prompt_version",
     "prose_prompt",
     "prose_prompt_version",
     "template_prose",

@@ -11295,6 +11295,76 @@
         "title": "NarrationWritten",
         "type": "object"
       },
+      "NarrativeBlock": {
+        "additionalProperties": false,
+        "description": "One block of a wake's narrative (``wake_narrative``): the public news every seat\nreads, or one seat's private account written from its own projected view.\n\n``key`` names what the block was written from (game, wake, seat, prompt version and\nthe seat's projection), so a reload or a retried tick finds it and writes nothing new.\n``sources`` are the refs of the facts the text rests on, each one its reader may see.",
+        "properties": {
+          "channels": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "fallback": {
+            "default": false,
+            "title": "Fallback",
+            "type": "boolean"
+          },
+          "key": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "seat_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Seat Id"
+          },
+          "sources": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "text": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "version": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Version",
+            "type": "string"
+          },
+          "wake": {
+            "minimum": 0,
+            "title": "Wake",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "wake",
+          "key",
+          "text",
+          "version"
+        ],
+        "title": "NarrativeBlock",
+        "type": "object"
+      },
       "NationGroups": {
         "additionalProperties": false,
         "description": "One nation's groups at home, in the world file's order, and its themes.",
@@ -18297,6 +18367,26 @@
         "title": "WakeCommitted",
         "type": "object"
       },
+      "WakeNarrativeWritten": {
+        "additionalProperties": false,
+        "description": "One block of a closed wake's narrative (``wake_narrative``): the public news, or\none seat's private account, scoped ``private_to`` that seat alone (never its nation).\nFolded, so it takes the campaign key. Never fed.",
+        "properties": {
+          "block": {
+            "$ref": "#/$defs/NarrativeBlock"
+          },
+          "kind": {
+            "const": "wake_narrative_written",
+            "default": "wake_narrative_written",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "block"
+        ],
+        "title": "WakeNarrativeWritten",
+        "type": "object"
+      },
       "WakeOpened": {
         "additionalProperties": false,
         "description": "A shared wake opens for the table (spec \u00a74). Public.",
@@ -19492,6 +19582,7 @@
             "vote_sealed": "#/$defs/VoteSealed",
             "wake_closed": "#/$defs/WakeClosed",
             "wake_committed": "#/$defs/WakeCommitted",
+            "wake_narrative_written": "#/$defs/WakeNarrativeWritten",
             "wake_opened": "#/$defs/WakeOpened",
             "war_declared": "#/$defs/WarDeclared",
             "war_ended": "#/$defs/WarEnded",
@@ -19763,6 +19854,9 @@
           },
           {
             "$ref": "#/$defs/DelegationSet"
+          },
+          {
+            "$ref": "#/$defs/WakeNarrativeWritten"
           },
           {
             "$ref": "#/$defs/MeasureEnacted"
@@ -27698,6 +27792,76 @@
         "title": "MoveKind",
         "type": "string"
       },
+      "NarrativeBlock": {
+        "additionalProperties": false,
+        "description": "One block of a wake's narrative (``wake_narrative``): the public news every seat\nreads, or one seat's private account written from its own projected view.\n\n``key`` names what the block was written from (game, wake, seat, prompt version and\nthe seat's projection), so a reload or a retried tick finds it and writes nothing new.\n``sources`` are the refs of the facts the text rests on, each one its reader may see.",
+        "properties": {
+          "channels": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "fallback": {
+            "default": false,
+            "title": "Fallback",
+            "type": "boolean"
+          },
+          "key": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "seat_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Seat Id"
+          },
+          "sources": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "text": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "version": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Version",
+            "type": "string"
+          },
+          "wake": {
+            "minimum": 0,
+            "title": "Wake",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "wake",
+          "key",
+          "text",
+          "version"
+        ],
+        "title": "NarrativeBlock",
+        "type": "object"
+      },
       "NationVote": {
         "additionalProperties": false,
         "description": "One invited nation's counted vote at the tally.",
@@ -33886,6 +34050,13 @@
         "title": "Meters",
         "type": "object"
       },
+      "narratives": {
+        "additionalProperties": {
+          "$ref": "#/$defs/NarrativeBlock"
+        },
+        "title": "Narratives",
+        "type": "object"
+      },
       "news": {
         "additionalProperties": {
           "$ref": "#/$defs/NewsEvent"
@@ -39615,6 +39786,76 @@
         "title": "MoveKind",
         "type": "string"
       },
+      "NarrativeBlock": {
+        "additionalProperties": false,
+        "description": "One block of a wake's narrative (``wake_narrative``): the public news every seat\nreads, or one seat's private account written from its own projected view.\n\n``key`` names what the block was written from (game, wake, seat, prompt version and\nthe seat's projection), so a reload or a retried tick finds it and writes nothing new.\n``sources`` are the refs of the facts the text rests on, each one its reader may see.",
+        "properties": {
+          "channels": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "fallback": {
+            "default": false,
+            "title": "Fallback",
+            "type": "boolean"
+          },
+          "key": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "seat_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Seat Id"
+          },
+          "sources": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "text": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "version": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Version",
+            "type": "string"
+          },
+          "wake": {
+            "minimum": 0,
+            "title": "Wake",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "wake",
+          "key",
+          "text",
+          "version"
+        ],
+        "title": "NarrativeBlock",
+        "type": "object"
+      },
       "NationVote": {
         "additionalProperties": false,
         "description": "One invited nation's counted vote at the tally.",
@@ -43682,6 +43923,14 @@
         },
         "title": "Meters",
         "type": "object"
+      },
+      "narratives": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/NarrativeBlock"
+        },
+        "title": "Narratives",
+        "type": "array"
       },
       "offers": {
         "default": [],

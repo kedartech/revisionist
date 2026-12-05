@@ -123,16 +123,24 @@ from revisionist.core.realism.route import NOBODY, due_executions, held, route
 from revisionist.core.realism.war import polity_of
 from revisionist.core.realism.war_rules import contacts, order_refusal
 from revisionist.core.resolution import TickStage
-from revisionist.core.state import QuestionCause, State
+from revisionist.core.state import QuestionCause, Rule, State
 from revisionist.core.visibility import PUBLIC, Scope, Visibility, private_to
 from revisionist.core.world_compile import card_policy, object_id
 from revisionist.engine import campaign as cmp
 from revisionist.engine import season, session_zero
+from revisionist.engine import wake_narrative as narration
 from revisionist.engine.emit import Emitter, tail
 from revisionist.engine.estimate import aide_orders, estimate, reads_groups
 from revisionist.engine.ids import new_id
 from revisionist.engine.llm import Transport, TransportError
-from revisionist.engine.prose import ProseWriter, accepted, author_of, prose_prompt_version
+from revisionist.engine.prose import (
+    NarrativeWriter,
+    ProseWriter,
+    accepted,
+    author_of,
+    narrative_prompt_version,
+    prose_prompt_version,
+)
 from revisionist.engine.store import EventStore, load_state
 from revisionist.engine.tick import NotInPlayError, TickResult
 
@@ -202,11 +210,14 @@ def run_realism_tick(
     stop_after: TickStage | None = None,
     prose: ProseWriter | None = None,
     estimator: Transport | None = None,
+    narrator: NarrativeWriter | None = None,
 ) -> RealismTickResult:
     """Run (or resume) one realism tick. Safe to call again after a crash at any point.
 
     ``prose`` writes the pages; with none, the tick has no PROSE stage. ``estimator``
-    rules on parts no code rule covers; with none, the tick has no ESTIMATE stage."""
+    rules on parts no code rule covers; with none, the tick has no ESTIMATE stage.
+    ``narrator`` writes the wake's narrative with ``wake_narrative`` on; with none, each
+    block is the plain account built from its facts."""
     versions = versions or cmp.versions()
     state = load_state(store, campaign_id)
     if state.phase is not Phase.PLAY:
@@ -304,12 +315,53 @@ def run_realism_tick(
         if stopped(TickStage.PROSE):
             return finish(TickStage.PROSE)
 
+    _narrate(em, before + timedelta(days=1), new_today, narrator)
     digest = state_hash(em.state)
     em.commit([em.event(ev.TickClosed(state_hash=digest, costs=tuple(costs)))])
     em.store.save_snapshot(em.state)
     if season.due(em.state):
         season.end_season(em.store, campaign_id)
     return result.model_copy(update={"state_hash": digest})
+
+
+def _narrate(em: Emitter, since: date, until: date, writer: NarrativeWriter | None) -> None:
+    """The wake's narrative, with ``wake_narrative`` on: the news, public, and each played
+    seat's account, scoped to that seat alone. Each seat's blocks land as one batch with
+    their cost, so a resumed tick finds them by key and calls nobody again."""
+    if Rule.WAKE_NARRATIVE not in em.state.rules:
+        return
+    from revisionist.engine.web import limits  # the web package imports this module
+
+    events = list(em.store.read(em.state.campaign_id))
+    spent = sum(
+        c.usd
+        for e in events
+        if e.tick == em.state.tick
+        and isinstance(e.payload, ev.CostLogged)
+        and e.payload.purpose in limits.PLAYER_PURPOSES
+        for c in e.payload.costs
+    )
+    allowance = narration.Allowance(left_usd=max(limits.CEILING_USD - spent, 0.0))
+
+    def commit(built: narration.Built, seat: SeatId) -> None:
+        batch = [
+            em.event(
+                narration.event_for(b),
+                scope=PUBLIC if b.seat_id is None else private_to(b.seat_id),
+            )
+            for b in built.written
+        ]
+        if built.costs:
+            purpose = narration.PURPOSE
+            batch.append(
+                em.event(ev.CostLogged(seat_id=seat, purpose=purpose, costs=tuple(built.costs)))
+            )
+        em.commit(batch)
+        built.costs.clear()
+
+    narration.narrate(
+        em.state, events, since, until, writer, narrative_prompt_version(), allowance, commit
+    )
 
 
 def _estimate(em: Emitter, transport: Transport) -> None:

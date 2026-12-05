@@ -24,7 +24,7 @@ MatterChosen, AimPatternsDeclared, OwnAimSet, OfferMade, OfferSettled, LossesHel
 OfficeQuestionOpened, OfficeChoiceFiled, OfficeQuestionDecided, SeatsRedrawn,
 WarEnded, PoliticalRoundClosed, QuestionSet,
 QuestionChoiceCast, ArrangementSet, BudgetSet, PublicationSet, CensorChoiceCast,
-DelegationSet``, and
+DelegationSet, WakeNarrativeWritten``, and
 under engine v2 ``OrderRouted, OrderExecuted,
 EffectsEstimated, EffectsApplied, InfluenceDecided, MandateIssued, MandateSettled, WakeOpened,
 WakeCommitted, WakeClosed, PlayStyleSet, SeatHandover, RequestAnswered, StepChosen``.
@@ -148,7 +148,7 @@ from revisionist.core.realism.trade import TradeLine
 from revisionist.core.realism.war import NewsEvent, Outlet, War
 from revisionist.core.resolution import FeasibilityBand, OutcomeTier, RejectionReason, TickStage
 from revisionist.core.settings import Settings
-from revisionist.core.state import Ladder, OfficeQuestion, PostMove, Rule, Ruleset
+from revisionist.core.state import Ladder, NarrativeBlock, OfficeQuestion, PostMove, Rule, Ruleset
 from revisionist.core.visibility import Scope
 
 
@@ -962,6 +962,15 @@ class CensorChoiceCast(Model):
 
     kind: Literal["censor_choice_cast"] = "censor_choice_cast"
     choice: CensorChoice
+
+
+class WakeNarrativeWritten(Model):
+    """One block of a closed wake's narrative (``wake_narrative``): the public news, or
+    one seat's private account, scoped ``private_to`` that seat alone (never its nation).
+    Folded, so it takes the campaign key. Never fed."""
+
+    kind: Literal["wake_narrative_written"] = "wake_narrative_written"
+    block: NarrativeBlock
 
 
 class ArrangementSet(Model):
@@ -1896,6 +1905,7 @@ Payload = Annotated[
     | PublicationSet
     | CensorChoiceCast
     | DelegationSet
+    | WakeNarrativeWritten
     | MeasureEnacted
     | MatterChosen
     | OfferMade
@@ -2033,6 +2043,7 @@ MUTATING_KINDS: frozenset[str] = frozenset(
         "publication_set",
         "censor_choice_cast",
         "delegation_set",
+        "wake_narrative_written",
         "measure_enacted",
         "matter_chosen",
         "offer_made",

@@ -34,6 +34,10 @@ remit: a channel neither its post's remit nor a live grant to its person opens r
 it does to a commander held to his post, so two seats of one nation share no private
 view because the nation matches. ``held_to`` answers per channel for every reader.
 
+With ``wake_narrative`` on a seat reads each wake's public news and its own account, the
+last written of each; another seat's account, of its nation or not, never, nor an account
+written from remit channels the seat does not read today.
+
 A development is the engine's until it fires: its window, chance, condition, effects
 and asks are not in a view before then, and a skipped one never is.
 """
@@ -79,7 +83,7 @@ from revisionist.core.realism.card import CardFace, CardPath, SeatCard
 from revisionist.core.realism.document import DocumentView
 from revisionist.core.realism.quantity import Quantity
 from revisionist.core.realism.remits import Channel
-from revisionist.core.state import Rule, SeatFace, State, View, Wake, seat_of_person
+from revisionist.core.state import NarrativeBlock, Rule, SeatFace, State, View, Wake, seat_of_person
 from revisionist.core.visibility import Scope, Visibility
 
 
@@ -124,6 +128,26 @@ def _arrived(state: State, seat: SeatId) -> dict[DocumentId, DocumentView]:
         for k, d in state.documents.items()
         if d.view.scope.visible_to(seat) and d.view.arrives <= today
     }
+
+
+def _narratives(state: State, seat: SeatId) -> tuple[NarrativeBlock, ...]:
+    """The news of each wake and ``seat``'s own account of it, the last written of each,
+    in wake order with the news first. Another seat's account is never here, and nor is
+    an account written from remit channels the seat does not read today."""
+    if Rule.WAKE_NARRATIVE not in state.rules:
+        return ()
+    today = state.in_world_date
+    reads = (
+        tuple(sorted(c.value for c in remits.project(state, seat, today)))
+        if today is not None
+        else None
+    )
+    last: dict[tuple[int, SeatId | None], NarrativeBlock] = {}
+    for block in state.narratives.values():
+        mine = block.seat_id == seat and (reads is None or block.channels == reads)
+        if block.seat_id is None or mine:
+            last[(block.wake, block.seat_id)] = block
+    return tuple(sorted(last.values(), key=lambda b: (b.wake, b.seat_id is not None)))
 
 
 def _own_aims(state: State, seat: SeatId) -> dict[EntityId, OwnAim]:
@@ -280,6 +304,7 @@ def project(state: State, seat: SeatId) -> View:
         cards={k: _face(c, assets) for k, c in state.cards.items()},
         desk=card.desk() if card is not None else None,
         documents=_arrived(state, seat),
+        narratives=_narratives(state, seat),
         # The holder's kept choice at a step is engine side until its due day (SHS).
         orders={
             k: o.model_copy(update={"held_choice": None})

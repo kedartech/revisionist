@@ -13,7 +13,9 @@ Pure; the cryptography lives in ``engine/seal.py``. Two tiers of key:
 
 ``play_style_set`` is private to its seat but folded, so it takes the campaign
 key; it counts as an admin read, as does the estimator's ruling (engine-only
-effects and the sealed rationale) and a routed order.
+effects and the sealed rationale) and a routed order. A seat's wake narrative
+(``wake_narrative_written``) is private to its seat but folded likewise, so it takes the
+campaign key too.
 """
 
 from typing import Any

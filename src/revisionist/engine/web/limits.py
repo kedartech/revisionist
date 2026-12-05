@@ -78,9 +78,11 @@ GAME_OWN = frozenset({"wake", "newgame", "report"})
 CEILING_USD = 5.0
 """What a game's player-triggered calls may cost in one wake [proposed]."""
 PLAYER_PURPOSES = frozenset(
-    {"aide", "directive", "counsel", "advise", "goal", "history_brief", "structure"}
+    {"aide", "directive", "counsel", "advise", "goal", "history_brief", "structure"} | {"narrative"}
 )
-"""The logged costs a player's action makes; a wake's own (prose, options, rulings) are not."""
+"""The logged costs a player's action makes, and the wake narrative's, which each played
+seat brings; a wake's other own costs (prose, options, rulings) are not. The narrative
+stops calling once a call would pass the ceiling (``engine.wake_narrative``)."""
 TEMPLATED = frozenset({"realism/aide", "realism/help"})
 """Past the ceiling these answer from the aide's templates."""
 CEILINGED = frozenset(

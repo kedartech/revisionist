@@ -13,7 +13,7 @@ from datetime import date, datetime
 from enum import StrEnum
 from typing import ClassVar, Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from revisionist.core._base import Label, Model
 from revisionist.core.aim_patterns import AimPatterns, OwnAim
@@ -206,6 +206,35 @@ class Wake(Model):
     deadline: datetime
     committed: frozenset[SeatId] = frozenset()
     closed: bool = False
+
+
+class NarrativeBlock(Model):
+    """One block of a wake's narrative (``wake_narrative``): the public news every seat
+    reads, or one seat's private account written from its own projected view.
+
+    ``key`` names what the block was written from (game, wake, seat, prompt version and
+    the seat's projection), so a reload or a retried tick finds it and writes nothing new.
+    ``sources`` are the refs of the facts the text rests on, each one its reader may see.
+    """
+
+    wake: int = Field(ge=0)
+    """The tick whose wake the block tells."""
+    seat_id: SeatId | None = None
+    """The one seat a private block is for; None for the public news."""
+    key: str = Field(min_length=1, max_length=80)
+    text: str = Field(min_length=1, max_length=4000)
+    sources: tuple[str, ...] = ()
+    version: str = Field(min_length=1, max_length=120)
+    channels: tuple[str, ...] = ()
+    """The remit channels the seat read when the block was written; none for the news."""
+    fallback: bool = False
+    """True when the text is the plain account built from the facts, not a writer's."""
+
+    @model_validator(mode="after")
+    def _news_reads_no_channels(self) -> "NarrativeBlock":
+        if self.seat_id is None and self.channels:
+            raise ValueError("the public news is read by every seat and names no channels")
+        return self
 
 
 class RemovalWay(StrEnum):
@@ -534,6 +563,9 @@ class State(_World):
     delegations: dict[str, Delegation] = Field(default_factory=dict, exclude_if=lambda v: not v)
     """With ``delegations`` on, each grant by its id (``delegation_set``, DLG). Engine only:
     told to the seats of its maker and of the person lent it."""
+    narratives: dict[str, NarrativeBlock] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    """With ``wake_narrative`` on, each written block by its key (``wake_narrative_written``).
+    The news is public; a seat's own account is told to that seat alone."""
     political_round: date | None = Field(default=None, exclude_if=lambda v: v is None)
     """With ``political_rounds`` on, the last round closed (``political_round_closed``,
     QDY): no act is filed for it or any round before it. None until the first day walked."""
@@ -671,6 +703,9 @@ class View(_World):
     """Realism: the card of the person the viewer embodies, without its AI policy."""
     documents: dict[DocumentId, DocumentView] = Field(default_factory=dict)
     """Pages in scope that have arrived by today. Never a ``DocumentTruth``."""
+    narratives: tuple[NarrativeBlock, ...] = Field(default=(), exclude_if=lambda v: not v)
+    """With ``wake_narrative`` on, the news of every wake and the viewer's own accounts, in
+    wake order, the news first."""
     orders: dict[OrderId, Order] = Field(default_factory=dict)
     """The viewer's own orders only."""
     quantities: dict[QuantityId, Quantity] = Field(default_factory=dict)

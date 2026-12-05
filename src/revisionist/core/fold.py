@@ -937,6 +937,20 @@ def _censor_choice_cast(state: State, p: ev.CensorChoiceCast) -> State:
     return state.model_copy(update={"censor_choices": _put(state.censor_choices, c.slot, c)})
 
 
+def _narrative_written(state: State, p: ev.WakeNarrativeWritten) -> State:
+    """A block of a closed wake's narrative (``wake_narrative``): written once by its key,
+    for a seat of the game or for every seat."""
+    if Rule.WAKE_NARRATIVE not in state.rules:
+        raise FoldError("wake_narrative_written needs the wake_narrative rule")
+    b = p.block
+    _fresh(state.narratives, b.key, "narrative")
+    if b.seat_id is not None:
+        _need(state.seats, b.seat_id, "seat")
+    if b.wake > state.tick:
+        raise FoldError(f"narrative {b.key} tells wake {b.wake}, not yet run")
+    return state.model_copy(update={"narratives": _put(state.narratives, b.key, b)})
+
+
 def _declared_review(state: State, reviews: Mapping[EntityId, Review], r: Review) -> None:
     """A review is declared once per nation, with ``publication`` on (PWH)."""
     _publication_rule(state, "a review")
@@ -1771,6 +1785,7 @@ def _mutate(state: State, event: Event) -> State:
             | ev.PublicationSet()
             | ev.CensorChoiceCast()
             | ev.DelegationSet()
+            | ev.WakeNarrativeWritten()
             | ev.MeasureEnacted()
             | ev.MatterChosen()
             | ev.OfferMade()
@@ -2310,6 +2325,8 @@ def _realism(state: State, p: ev.Payload) -> State:
             return _loan_set(state, p)
         case ev.PublicationSet():
             return _publication_set(state, p)
+        case ev.WakeNarrativeWritten():
+            return _narrative_written(state, p)
         case ev.CensorChoiceCast():
             return _censor_choice_cast(state, p)
         case ev.DelegationSet():

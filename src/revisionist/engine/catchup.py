@@ -186,6 +186,9 @@ NEVER: frozenset[str] = frozenset(
         # document. A censor's choice is sealed to his seat (PWH).
         "publication_set",
         "censor_choice_cast",
+        # A grant is told to the seats of its maker and of the person lent it, in their
+        # own responses; an act under it is its filer's sealed act (DLG).
+        "delegation_set",
         # A holder's choice at a step on another seat's order is theirs until the
         # step's held due day takes it (SHS).
         "step_chosen",

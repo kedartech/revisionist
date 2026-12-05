@@ -66,6 +66,7 @@ from revisionist.core.realism import battle as rb
 from revisionist.core.realism import card as rc
 from revisionist.core.realism import conference as rconf
 from revisionist.core.realism import defiance as rdef
+from revisionist.core.realism import delegation as rdlg
 from revisionist.core.realism import detect as rdet
 from revisionist.core.realism import document as rd
 from revisionist.core.realism import economy as econ
@@ -1464,6 +1465,34 @@ def _publications(draw: st.DrawFn) -> rpub.Publication:
 
 
 @st.composite
+def _delegations(draw: st.DrawFn) -> rdlg.Delegation:
+    """A grant (DLG) at some point of its course; its dates and holders tied by its own
+    rule, so built rather than filtered."""
+    starts = draw(in_world_dates)
+    ends = starts + timedelta(days=draw(st.integers(0, rdlg.MAX_DAYS)))
+    grantor, grantee = draw(st.lists(entity_ids, min_size=2, max_size=2, unique=True))
+    told = draw(st.none() | st.dates(min_value=starts, max_value=ends))
+    return rdlg.Delegation(
+        delegation_id=draw(st.text(min_size=1, max_size=60)),
+        nation=draw(entity_ids),
+        grantor_post=draw(asset_ids),
+        grantor=grantor,
+        grantee=grantee,
+        object=draw(st.sampled_from(list(rx.ActObject))),
+        object_id=draw(st.text(min_size=1, max_size=80)),
+        verbs=draw(
+            st.frozensets(st.sampled_from(list(rx.ActVerb)), min_size=1, max_size=rx.MAX_LENT_VERBS)
+        ),
+        starts=starts,
+        ends=ends,
+        report=draw(st.booleans()),
+        told=told,
+        revoked_on=None if told is None else told + timedelta(days=rdlg.NOTICE_DAYS),
+        closed=draw(st.none() | st.dates(min_value=starts)),
+    )
+
+
+@st.composite
 def _budgets(draw: st.DrawFn) -> Budget:
     """A nation's budget (BGT) at some point of a month."""
     request_day = draw(st.integers(2, 21))
@@ -1730,6 +1759,7 @@ realism_payloads = st.one_of(
     st.builds(
         ev.PublicationSet, publication=st.deferred(lambda: _publications()), on=in_world_dates
     ),
+    st.builds(ev.DelegationSet, delegation=st.deferred(lambda: _delegations()), on=in_world_dates),
     st.builds(
         ev.CensorChoiceCast,
         choice=st.builds(

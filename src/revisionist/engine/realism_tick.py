@@ -55,6 +55,7 @@ from revisionist.core.realism import (
     conference,
     contests,
     defiance,
+    delegation,
     detect,
     economy,
     elections,
@@ -443,6 +444,8 @@ def _scope_of(state: State, payload: ev.Payload) -> Scope:
         return force_loan.scope(state, payload.loan)
     if isinstance(payload, ev.PublicationSet):  # PWH: the seats it names
         return publication.scope(state, payload.publication)
+    if isinstance(payload, ev.DelegationSet):  # DLG: its maker's and its holder's seats
+        return delegation.scope(state, payload.delegation)
     if isinstance(payload, ev.CensorChoiceCast):  # PWH: sealed to the censor's seat
         return publication.choice_scope(payload.choice)
     if isinstance(payload, ev.DocumentIssued):
@@ -693,6 +696,7 @@ def _walk(em: Emitter, events: Sequence[Event], before: date, until: date) -> li
         for move_id in ladder.due(state):  # LDR: changes ordered a wake ago land
             add(ladder.land(state, move_id, day))
         add(political_action.settle(state, day))  # ARG: a change decided before today
+        add(delegation.walk(state, day))  # DLG: a grant that no longer authorizes closed
         for act in political_action.due(state, day):  # GRM: a round's acts, in fixed order
             add(political_action.resolve(state, act, day))
         for question_id in office.due(state, day):  # OFQ: a sitting on its day decides

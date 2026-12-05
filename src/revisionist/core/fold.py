@@ -59,6 +59,7 @@ from revisionist.core.realism import (
     arrangement,
     conference,
     defiance,
+    delegation,
     detect,
     economy,
     elections,
@@ -894,6 +895,30 @@ def _publication_set(state: State, p: ev.PublicationSet) -> State:
             if c.publication_id != pub.publication_id
         }
     return state.model_copy(update=update)
+
+
+def _delegation_set(state: State, p: ev.DelegationSet) -> State:
+    """A grant moved (DLG): handed over once, told its revocation once, closed once; what
+    it lends, to whom and until when never moves."""
+    if not delegation.on(state):
+        raise FoldError("delegation_set needs the delegations rule")
+    d = p.delegation
+    _need(state.entities, d.nation, "entity")
+    _need(state.entities, d.grantor, "entity")
+    _need(state.entities, d.grantee, "entity")
+    _need(state.assets, d.grantor_post, "asset")
+    was = state.delegations.get(d.delegation_id)
+    if was is None:
+        if d.told is not None or d.closed is not None:
+            raise FoldError(f"delegation {d.delegation_id}: moved before it was handed over")
+    else:
+        if was.terms() != d.terms() or was.closed is not None:
+            raise FoldError(f"delegation {d.delegation_id}: changed after it was handed over")
+        if was.told is not None and (d.told, d.revoked_on) != (was.told, was.revoked_on):
+            raise FoldError(f"delegation {d.delegation_id}: revoked twice")
+        if d.closed is None and (was.told is not None or d.told is None):
+            raise FoldError(f"delegation {d.delegation_id}: moved without a change")
+    return state.model_copy(update={"delegations": _put(state.delegations, d.delegation_id, d)})
 
 
 def _censor_choice_cast(state: State, p: ev.CensorChoiceCast) -> State:
@@ -1745,6 +1770,7 @@ def _mutate(state: State, event: Event) -> State:
             | ev.LoanSet()
             | ev.PublicationSet()
             | ev.CensorChoiceCast()
+            | ev.DelegationSet()
             | ev.MeasureEnacted()
             | ev.MatterChosen()
             | ev.OfferMade()
@@ -2286,6 +2312,8 @@ def _realism(state: State, p: ev.Payload) -> State:
             return _publication_set(state, p)
         case ev.CensorChoiceCast():
             return _censor_choice_cast(state, p)
+        case ev.DelegationSet():
+            return _delegation_set(state, p)
         case ev.MeasureEnacted():
             return _measure_enacted(state, p)
         case ev.MatterChosen():

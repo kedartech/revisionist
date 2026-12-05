@@ -137,6 +137,19 @@
             "default": null,
             "title": "Day"
           },
+          "delegation": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Delegation"
+          },
           "effect": {
             "anyOf": [
               {
@@ -217,6 +230,17 @@
             ],
             "default": null,
             "title": "Force"
+          },
+          "handover": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Handover"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "kind": {
             "anyOf": [
@@ -5889,6 +5913,147 @@
         "title": "Defied",
         "type": "object"
       },
+      "Delegation": {
+        "additionalProperties": false,
+        "description": "Part of a post holder's authority on one thing, lent to one person. Only ``told``,\n``revoked_on`` and ``closed`` move; the rest is as it was handed over.",
+        "properties": {
+          "closed": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Closed"
+          },
+          "delegation_id": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Delegation Id",
+            "type": "string"
+          },
+          "ends": {
+            "format": "date",
+            "title": "Ends",
+            "type": "string"
+          },
+          "grantee": {
+            "title": "Grantee",
+            "type": "string"
+          },
+          "grantor": {
+            "title": "Grantor",
+            "type": "string"
+          },
+          "grantor_post": {
+            "title": "Grantor Post",
+            "type": "string"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "object": {
+            "$ref": "#/$defs/ActObject"
+          },
+          "object_id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Object Id",
+            "type": "string"
+          },
+          "report": {
+            "default": false,
+            "title": "Report",
+            "type": "boolean"
+          },
+          "revoked_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Revoked On"
+          },
+          "starts": {
+            "format": "date",
+            "title": "Starts",
+            "type": "string"
+          },
+          "told": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Told"
+          },
+          "verbs": {
+            "items": {
+              "$ref": "#/$defs/ActVerb"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Verbs",
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "delegation_id",
+          "nation",
+          "grantor_post",
+          "grantor",
+          "grantee",
+          "object",
+          "object_id",
+          "verbs",
+          "starts",
+          "ends"
+        ],
+        "title": "Delegation",
+        "type": "object"
+      },
+      "DelegationSet": {
+        "additionalProperties": false,
+        "description": "A grant as it now stands (DLG): handed over, told its revocation, or closed. Told\nto the seats of its maker and of the person lent it. Never fed.",
+        "properties": {
+          "delegation": {
+            "$ref": "#/$defs/Delegation"
+          },
+          "kind": {
+            "const": "delegation_set",
+            "default": "delegation_set",
+            "title": "Kind",
+            "type": "string"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "delegation",
+          "on"
+        ],
+        "title": "DelegationSet",
+        "type": "object"
+      },
       "DeltaApplied": {
         "additionalProperties": false,
         "properties": {
@@ -8588,6 +8753,49 @@
           }
         },
         "title": "GroupsDeclared",
+        "type": "object"
+      },
+      "Handover": {
+        "additionalProperties": false,
+        "description": "``hand_over`` on a post: the part of its holder's authority lent, on one thing, and\nthe last day it authorizes (DLG).",
+        "properties": {
+          "object": {
+            "$ref": "#/$defs/ActObject"
+          },
+          "object_id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Object Id",
+            "type": "string"
+          },
+          "report": {
+            "default": false,
+            "title": "Report",
+            "type": "boolean"
+          },
+          "until": {
+            "format": "date",
+            "title": "Until",
+            "type": "string"
+          },
+          "verbs": {
+            "items": {
+              "$ref": "#/$defs/ActVerb"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Verbs",
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "object",
+          "object_id",
+          "verbs",
+          "until"
+        ],
+        "title": "Handover",
         "type": "object"
       },
       "Happening": {
@@ -19178,6 +19386,7 @@
             "cost_logged": "#/$defs/CostLogged",
             "counsel_held": "#/$defs/CounselHeld",
             "date_advanced": "#/$defs/DateAdvanced",
+            "delegation_set": "#/$defs/DelegationSet",
             "delta_applied": "#/$defs/DeltaApplied",
             "delta_proposed": "#/$defs/DeltaProposed",
             "delta_rejected": "#/$defs/DeltaRejected",
@@ -19553,6 +19762,9 @@
             "$ref": "#/$defs/CensorChoiceCast"
           },
           {
+            "$ref": "#/$defs/DelegationSet"
+          },
+          {
             "$ref": "#/$defs/MeasureEnacted"
           },
           {
@@ -19921,6 +20133,19 @@
             "default": null,
             "title": "Day"
           },
+          "delegation": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Delegation"
+          },
           "effect": {
             "anyOf": [
               {
@@ -20001,6 +20226,17 @@
             ],
             "default": null,
             "title": "Force"
+          },
+          "handover": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Handover"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "kind": {
             "anyOf": [
@@ -23819,6 +24055,121 @@
         "title": "Defied",
         "type": "object"
       },
+      "Delegation": {
+        "additionalProperties": false,
+        "description": "Part of a post holder's authority on one thing, lent to one person. Only ``told``,\n``revoked_on`` and ``closed`` move; the rest is as it was handed over.",
+        "properties": {
+          "closed": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Closed"
+          },
+          "delegation_id": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Delegation Id",
+            "type": "string"
+          },
+          "ends": {
+            "format": "date",
+            "title": "Ends",
+            "type": "string"
+          },
+          "grantee": {
+            "title": "Grantee",
+            "type": "string"
+          },
+          "grantor": {
+            "title": "Grantor",
+            "type": "string"
+          },
+          "grantor_post": {
+            "title": "Grantor Post",
+            "type": "string"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "object": {
+            "$ref": "#/$defs/ActObject"
+          },
+          "object_id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Object Id",
+            "type": "string"
+          },
+          "report": {
+            "default": false,
+            "title": "Report",
+            "type": "boolean"
+          },
+          "revoked_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Revoked On"
+          },
+          "starts": {
+            "format": "date",
+            "title": "Starts",
+            "type": "string"
+          },
+          "told": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Told"
+          },
+          "verbs": {
+            "items": {
+              "$ref": "#/$defs/ActVerb"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Verbs",
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "delegation_id",
+          "nation",
+          "grantor_post",
+          "grantor",
+          "grantee",
+          "object",
+          "object_id",
+          "verbs",
+          "starts",
+          "ends"
+        ],
+        "title": "Delegation",
+        "type": "object"
+      },
       "DevelopmentCategory": {
         "enum": [
           "technology",
@@ -25472,6 +25823,49 @@
           }
         },
         "title": "Groups",
+        "type": "object"
+      },
+      "Handover": {
+        "additionalProperties": false,
+        "description": "``hand_over`` on a post: the part of its holder's authority lent, on one thing, and\nthe last day it authorizes (DLG).",
+        "properties": {
+          "object": {
+            "$ref": "#/$defs/ActObject"
+          },
+          "object_id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Object Id",
+            "type": "string"
+          },
+          "report": {
+            "default": false,
+            "title": "Report",
+            "type": "boolean"
+          },
+          "until": {
+            "format": "date",
+            "title": "Until",
+            "type": "string"
+          },
+          "verbs": {
+            "items": {
+              "$ref": "#/$defs/ActVerb"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Verbs",
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "object",
+          "object_id",
+          "verbs",
+          "until"
+        ],
+        "title": "Handover",
         "type": "object"
       },
       "Happening": {
@@ -33265,6 +33659,13 @@
           "$ref": "#/$defs/Defied"
         },
         "title": "Defied",
+        "type": "object"
+      },
+      "delegations": {
+        "additionalProperties": {
+          "$ref": "#/$defs/Delegation"
+        },
+        "title": "Delegations",
         "type": "object"
       },
       "divergence": {

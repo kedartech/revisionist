@@ -14,15 +14,17 @@ a sealed intent for its round; ``due`` lists a round's acts in the fixed order o
 same rule. Programs and produced resources are holdings, arrangements are questions
 (a change to one is raised by a portfolio holder and settled by ``settle`` at the round
 after its question is decided, ARG),
-delegation is a hand-over on a post, publication is publish or withhold on a holding.
+delegation is a hand-over on a post (``hand_over`` and ``take_back``, made by
+``delegation`` with ``delegations`` on, DLG), publication is publish or withhold on a
+holding. An act naming a grant of ``delegation`` is taken on its lender's authority, as
+he holds it at the act's round, and only on the thing and verbs the grant lends.
 
 Where an existing effect carries the act, an adapter here makes it. The verbs whose
-effects later items own (the delegations, groups and publication) have
-no handler yet: they are refused like any act the seat may not take, never accepted as
-a stub that does nothing. A nation's question (``question``, QDY) takes every question
-verb, each taking effect at its round. Every refusal is the same words (``REFUSAL``),
-so none says whether the object exists, whether another seat touched it, or which
-check failed. The office question,
+effects later items own (the groups) have no handler yet: they are refused like any act
+the seat may not take, never accepted as a stub that does nothing. A nation's question
+(``question``, QDY) takes every question verb, each taking effect at its round. Every
+refusal is the same words (``REFUSAL``), so none says whether the object exists, whether
+another seat touched it, or which check failed. The office question,
 posts, office and route code are called read only.
 """
 
@@ -35,6 +37,7 @@ from revisionist.core.ids import AssetId, EntityId, OrderId, SeatId, derived_id
 from revisionist.core.ontology import EntityKind, EntityStatus
 from revisionist.core.realism import (
     arrangement,
+    delegation,
     force_loan,
     office,
     political_round,
@@ -157,10 +160,15 @@ def _question(
     """``decide`` (one person removes) or ``vote`` (a council's member) on an office
     question: the member's sealed choice, as the office question takes it. On a nation's
     question, every question verb (QDY)."""
+    me = _holder(state, seat)
+    if me is None:
+        return None
+    if delegation.named(state, request):
+        return _lent(state, seat, me, request)
     if request.object_id in state.questions:
-        return _nation_question(state, seat, request)
+        return _nation_question(state, seat, request, me)
     if request.verb is V.RAISE:
-        return _change(state, seat, request)
+        return _change(state, request, me)
     if request.verb not in (V.DECIDE, V.VOTE):
         return None
     q = state.office_questions.get(request.object_id)
@@ -177,15 +185,28 @@ def _question(
         return None
 
 
-def _nation_question(state: State, seat: SeatId, request: ActRequest) -> list[ev.Payload] | None:
+def _lent(state: State, seat: SeatId, me: EntityId, request: ActRequest) -> list[ev.Payload] | None:
+    """An act under a grant (DLG), taken on its lender's authority as he holds it at the
+    act's round, when the grant lends this verb on this thing that day; else None."""
+    d = delegation.held(state, me, request, request.round)
+    if d is None or request.verb not in delegation.authority(
+        state, d.grantor, request.object, request.object_id
+    ):
+        return None
+    if request.object_id in state.questions:
+        return _nation_question(state, seat, request, d.grantor)
+    return _change(state, request, d.grantor) if request.verb is V.RAISE else None
+
+
+def _nation_question(
+    state: State, seat: SeatId, request: ActRequest, me: EntityId
+) -> list[ev.Payload] | None:
     """A verb on a nation's question (QDY), taking effect at the act's round: the agenda
     verbs by a manager, ``decide`` and ``vote`` by a member, each on a question still
-    open (``raise`` on one still pending). A choice is sealed until the due round."""
+    open (``raise`` on one still pending), ``me`` being whose authority it is taken on.
+    A choice is sealed until the due round."""
     q = state.questions[request.object_id]
-    me = _holder(state, seat)
     on_day = request.round
-    if me is None:
-        return None
     if request.verb in (V.DECIDE, V.VOTE):
         wanted = QuestionWay.PERSON if request.verb is V.DECIDE else QuestionWay.COUNCIL
         choice = request.params.choice
@@ -203,16 +224,15 @@ def _nation_question(state: State, seat: SeatId, request: ActRequest) -> list[ev
     return [ev.QuestionSet(question=moved)] if moved is not None else None
 
 
-def _change(state: State, seat: SeatId, request: ActRequest) -> list[ev.Payload] | None:
+def _change(state: State, request: ActRequest, me: EntityId) -> list[ev.Payload] | None:
     """``raise`` on a change to its nation's arrangement (ARG), by a holder of one of its
     portfolio offices as the arrangement stands at the act's round, put as a question to
     that day's consent holders."""
-    me = _holder(state, seat)
     a = next(
         (a for a in state.arrangements.values() if a.proposal(request.object_id) is not None),
         None,
     )
-    if me is None or a is None:
+    if a is None:
         return None
     holder = partial(posts.holder, state)
     if me not in {holder(o) for o in a.portfolio}:
@@ -402,12 +422,15 @@ HANDLERS: dict[ActVerb, Plan] = {
 def _plan(state: State, seat: SeatId, request: ActRequest, day: date) -> list[ev.Payload] | None:
     """The act's effects if the seat may take it today, else None. Every check rests on
     the seat's own holder, grant and round, and on the object as the seat may see it."""
-    if not on(state) or _holder(state, seat) != request.holder:
+    if not on(state) or _holder(state, seat) != request.holder or request.round < day:
         return None
-    if not remits.authorizes(state, seat, request, day) or request.round < day:
+    lent = delegation.named(state, request)
+    if not lent and not remits.authorizes(state, seat, request, day):
         return None
     if request.verb not in MATRIX[request.object]:
         return None
+    if request.verb in delegation.LENDING:
+        return delegation.act(state, _holder(state, seat), request)
     handler = HANDLERS.get(request.verb)
     return handler(state, seat, request, day) if handler is not None else None
 

@@ -766,6 +766,21 @@ class ActVerb(StrEnum):
     SUPPRESS = "suppress"
 
 
+MAX_LENT_VERBS = 8
+
+
+class Handover(Model):
+    """``hand_over`` on a post: the part of its holder's authority lent, on one thing, and
+    the last day it authorizes (DLG)."""
+
+    object: ActObject
+    object_id: str = Field(min_length=1, max_length=80)
+    verbs: frozenset[ActVerb] = Field(min_length=1, max_length=MAX_LENT_VERBS)
+    until: date
+    report: bool = False
+    """Whether the person lent it reads the thing as its acts have left it."""
+
+
 class ActParams(Model):
     """What a political act names besides its object; each verb reads only its own."""
 
@@ -803,9 +818,27 @@ class ActParams(Model):
     """``order`` on a post: the piece its lender lends (LON)."""
     fields: tuple[Label, ...] = Field(default=(), max_length=40)
     """``publish`` on a paper: the labels of the lines it releases (PWH)."""
+    handover: Handover | None = None
+    """``hand_over`` on a post: what is lent to ``person`` (DLG)."""
+    delegation: str | None = Field(default=None, max_length=60)
+    """``take_back`` on a post: the delegation revoked (DLG)."""
     late_fields: ClassVar[frozenset[str]] = frozenset(
-        {"day", "ask", "shares", "kind", "place", "service", "raising", "fields"}
-        | {"loan", "task", "force", "piece_id"}
+        {
+            "day",
+            "ask",
+            "shares",
+            "kind",
+            "place",
+            "service",
+            "raising",
+            "fields",
+            "handover",
+            "delegation",
+            "loan",
+            "task",
+            "force",
+            "piece_id",
+        }
     )
 
 
@@ -853,6 +886,7 @@ __all__ = [
     "FIGURE_CAP",
     "GROUP_DAY_CAP",
     "IRREVERSIBLE",
+    "MAX_LENT_VERBS",
     "MAX_PARTIES",
     "PEACE_CLAUSES",
     "REFUSAL_LOYALTY",
@@ -882,6 +916,7 @@ __all__ = [
     "FidelityInputs",
     "Forecast",
     "GroupNudge",
+    "Handover",
     "IntelOrder",
     "Investigate",
     "MakeStatement",

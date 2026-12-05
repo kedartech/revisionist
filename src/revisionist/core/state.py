@@ -65,6 +65,7 @@ from revisionist.core.realism.battle import Battle
 from revisionist.core.realism.card import CardFace, Desk, Post, SeatCard, Topic
 from revisionist.core.realism.conference import Conferences
 from revisionist.core.realism.defiance import Act, Defied, Incident, Verdict
+from revisionist.core.realism.delegation import Delegation
 from revisionist.core.realism.detect import Intelligence, Picture, Report
 from revisionist.core.realism.document import Document, DocumentView, Feed
 from revisionist.core.realism.economy import Economy
@@ -530,6 +531,9 @@ class State(_World):
     )
     """With ``publication`` on, each censor's sealed choice by publication and seat
     (``censor_choice_cast``, PWH). Engine only: sealed to the censor's seat."""
+    delegations: dict[str, Delegation] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    """With ``delegations`` on, each grant by its id (``delegation_set``, DLG). Engine only:
+    told to the seats of its maker and of the person lent it."""
     political_round: date | None = Field(default=None, exclude_if=lambda v: v is None)
     """With ``political_rounds`` on, the last round closed (``political_round_closed``,
     QDY): no act is filed for it or any round before it. None until the first day walked."""

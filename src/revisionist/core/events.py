@@ -23,7 +23,8 @@ OrderAsked, AskAnswered, OrderDefied, IncidentOpened, IncidentAnswered, Incident
 MatterChosen, AimPatternsDeclared, OwnAimSet, OfferMade, OfferSettled, LossesHeld, PostChanged,
 OfficeQuestionOpened, OfficeChoiceFiled, OfficeQuestionDecided, SeatsRedrawn,
 WarEnded, PoliticalRoundClosed, QuestionSet,
-QuestionChoiceCast, ArrangementSet, BudgetSet, PublicationSet, CensorChoiceCast``, and
+QuestionChoiceCast, ArrangementSet, BudgetSet, PublicationSet, CensorChoiceCast,
+DelegationSet``, and
 under engine v2 ``OrderRouted, OrderExecuted,
 EffectsEstimated, EffectsApplied, InfluenceDecided, MandateIssued, MandateSettled, WakeOpened,
 WakeCommitted, WakeClosed, PlayStyleSet, SeatHandover, RequestAnswered, StepChosen``.
@@ -98,6 +99,7 @@ from revisionist.core.realism.card import (
 )
 from revisionist.core.realism.conference import Conference, Tally, Vote
 from revisionist.core.realism.defiance import Defied, Incident, Verdict
+from revisionist.core.realism.delegation import Delegation
 from revisionist.core.realism.detect import Agent, Intelligence, Report, Shift
 from revisionist.core.realism.document import DocumentTruth, DocumentView, Feed
 from revisionist.core.realism.economy import Amount, Pools
@@ -942,6 +944,15 @@ class PublicationSet(Model):
 
     kind: Literal["publication_set"] = "publication_set"
     publication: Publication
+    on: date
+
+
+class DelegationSet(Model):
+    """A grant as it now stands (DLG): handed over, told its revocation, or closed. Told
+    to the seats of its maker and of the person lent it. Never fed."""
+
+    kind: Literal["delegation_set"] = "delegation_set"
+    delegation: Delegation
     on: date
 
 
@@ -1884,6 +1895,7 @@ Payload = Annotated[
     | LoanSet
     | PublicationSet
     | CensorChoiceCast
+    | DelegationSet
     | MeasureEnacted
     | MatterChosen
     | OfferMade
@@ -2020,6 +2032,7 @@ MUTATING_KINDS: frozenset[str] = frozenset(
         "loan_set",
         "publication_set",
         "censor_choice_cast",
+        "delegation_set",
         "measure_enacted",
         "matter_chosen",
         "offer_made",

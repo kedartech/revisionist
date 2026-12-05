@@ -8,6 +8,11 @@ the workflow.
 
     python3 scripts/ci_shard.py --total 6 --index 0
 
+A file named in ``SPLIT`` is too heavy for one shard, so it is cut into parts that land
+in different shards. A part is printed as the file plus a ``--ci-part=FILE:K/N`` option;
+``tests/conftest.py`` reads that option and keeps the file's K-th of every N tests, so
+each test of the file runs in exactly one shard.
+
 To refresh the timings from a full run's
 ``pytest --durations=0 --durations-min=0`` output:
 
@@ -28,6 +33,10 @@ ROOT = Path(__file__).resolve().parents[1]
 TIMINGS = Path(__file__).resolve().parent / "ci_timings.json"
 PATTERNS = ("test_*.py", "*_test.py")
 DURATION = re.compile(r"^\s*(\d+(?:\.\d+)?)s\s+(?:setup|call|teardown)\s+([^\s:]+\.py)::")
+# The option tests/conftest.py reads to keep one part of a split file.
+PART_OPTION = "--ci-part"
+# Files too heavy for one shard, and how many parts each is cut into.
+SPLIT: dict[str, int] = {"tests/test_written_order_parity.py": 3}
 
 
 def test_files(root: Path) -> list[str]:
@@ -43,23 +52,57 @@ def load_timings(path: Path) -> dict[str, float]:
     return {str(k): float(v) for k, v in data.items()}
 
 
-def split(files: Sequence[str], timings: Mapping[str, float], total: int) -> list[list[str]]:
+def units(files: Sequence[str], split_files: Mapping[str, int], total: int) -> list[str]:
+    """Each file once, except a file in ``split_files``: one ``FILE:K/N`` per part.
+
+    A file is cut into at most ``total`` parts, since no shard takes two parts of one file.
+    """
+    out: list[str] = []
+    for f in files:
+        n = min(split_files.get(f, 1), total)
+        out += [f] if n <= 1 else [f"{f}:{k}/{n}" for k in range(1, n + 1)]
+    return out
+
+
+def unit_file(unit: str) -> str:
+    return unit.split(":", 1)[0]
+
+
+def split(
+    files: Sequence[str],
+    timings: Mapping[str, float],
+    total: int,
+    split_files: Mapping[str, int] | None = None,
+) -> list[list[str]]:
     """Longest first onto the lightest shard; ties go to the lower index and the earlier path.
 
-    Each shard's files come back sorted, so the same inputs always give the same shards.
+    A part of a split file weighs its share of the file and never joins a shard that
+    already holds a part of the same file. Each shard's units come back sorted, so the
+    same inputs always give the same shards.
     """
     if total < 1:
         raise ValueError("total must be at least 1")
     known = [timings[f] for f in files if f in timings]
     fallback = statistics.median(known) if known else 1.0
-    weight = {f: timings.get(f, fallback) for f in files}
+    all_units = units(files, SPLIT if split_files is None else split_files, total)
+    per_file = {unit_file(u): 0 for u in all_units}
+    for u in all_units:
+        per_file[unit_file(u)] += 1
+    weight = {u: timings.get(unit_file(u), fallback) / per_file[unit_file(u)] for u in all_units}
     loads = [0.0] * total
     shards: list[list[str]] = [[] for _ in range(total)]
-    for f in sorted(files, key=lambda f: (-weight[f], f)):
-        i = min(range(total), key=lambda i: (loads[i], i))
-        shards[i].append(f)
-        loads[i] += weight[f]
+    for u in sorted(all_units, key=lambda u: (-weight[u], u)):
+        free = [i for i in range(total) if unit_file(u) not in map(unit_file, shards[i])]
+        i = min(free, key=lambda i: (loads[i], i))
+        shards[i].append(u)
+        loads[i] += weight[u]
     return [sorted(s) for s in shards]
+
+
+def pytest_args(shard: Sequence[str]) -> list[str]:
+    """The pytest arguments for one shard: each file once, each part as its option."""
+    opts = [f"{PART_OPTION}={u}" for u in shard if u != unit_file(u)]
+    return [*opts, *(unit_file(u) for u in shard)]
 
 
 def parse_durations(text: str) -> dict[str, float]:
@@ -100,7 +143,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         # An empty argument list would make pytest run the whole suite.
         print(f"shard {args.index} of {args.total} is empty", file=sys.stderr)
         return 2
-    print("\n".join(shard))
+    print("\n".join(pytest_args(shard)))
     return 0
 
 

@@ -81,6 +81,7 @@ from revisionist.core.realism.kinds import (
     FigureValue,
     Role,
 )
+from revisionist.core.realism.opposition import Opposition
 from revisionist.core.realism.pipeline import StepAction, StepKind
 from revisionist.core.realism.program import MAX_MEASURES
 from revisionist.core.realism.publication import Silent
@@ -1165,6 +1166,10 @@ class CardDecl(Model):
     answers: tuple[Answer, ...] = Field(default=(), max_length=8)
     """What the person does back while nobody plays them. Keys stand where ids go:
     ``by``, ``party``, ``until`` and the people and places an act's effect names."""
+    opposition: Opposition | None = None
+    """With ``political_opposition`` on, how this person nobody plays moves against the
+    government's questions (OPM): a cadence, a reaction delay and ordered moves. Read with
+    the rule off, it is checked and left out of the game."""
     addressed_as: Address | None = None
     """How a letter to the person opens ("Mr. President")."""
     wants: SkipJsonSchema[tuple[Key, ...]] = ()

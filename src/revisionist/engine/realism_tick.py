@@ -68,6 +68,7 @@ from revisionist.core.realism import (
     offers,
     office,
     opponents,
+    opposition,
     political_action,
     political_round,
     posts,
@@ -726,7 +727,12 @@ def _walk(em: Emitter, events: Sequence[Event], before: date, until: date) -> li
         state = replay(batch, initial=state)
         out.extend(batch)
 
-    add(actors.unseated(state, [*answering.answerers(state), *answering.askable(state)]))
+    add(
+        actors.unseated(
+            state,
+            [*answering.answerers(state), *answering.askable(state), *opposition.people(state)],
+        )
+    )
     begun: State | None = state  # moves the carried-in orders start begin on the first day
     wake_start = dict(state.opponents)
     walk_from, walk_mark = state, len(out)  # CON: each move reads from the last read on
@@ -757,6 +763,7 @@ def _walk(em: Emitter, events: Sequence[Event], before: date, until: date) -> li
         add(elections.walk(state, day))  # ELE: a post's election told, put, and chambers redrawn
         add(posts.walk(state, day))  # PPP: a vacant post to its successor, before any step
         add(political_round.walk(state, day))  # QDY: the day's round closed, its acts resolved
+        add(opposition.walk(state, day))  # OPM: an unplayed opponent files for a later round
         add(service_budget.walk(state, day))  # BGT: requests opened, the month split
         add(service_raising.walk(state, day))  # RAI: a silent answer's default, pieces stand
         add(force_loan.walk(state, day))  # LON: a silent step's default, end days

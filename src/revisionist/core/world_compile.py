@@ -97,7 +97,7 @@ from revisionist.core.ontology import (
     Seat,
     SeatKind,
 )
-from revisionist.core.realism import kinds
+from revisionist.core.realism import kinds, opposition
 from revisionist.core.realism import territory as tm
 from revisionist.core.realism import weather as wx
 from revisionist.core.realism.agenda import MandateKind, MandateTemplate, Trigger, TriggerKind
@@ -618,6 +618,7 @@ def _check_realism(world: WorldFile, sections: Mapping[str, str], problems: list
     _check_remits(world, sections, problems)
     _check_programs(world, sections, problems)
     _check_questions(world, sections, problems)
+    _check_opposition(world, problems)
     _check_arrangements(world, sections, problems)
     _check_budgets(world, problems)
     _check_raisings(world, problems)
@@ -2332,6 +2333,26 @@ def _check_questions(world: WorldFile, sections: Mapping[str, str], problems: li
             problems.append(f"{where}: due before its notice runs")
 
 
+def _check_opposition(world: WorldFile, problems: list[str]) -> None:
+    """With ``political_opposition`` on (OPM): at most ``opposition.MOST`` opponents, each
+    a person nobody need play, each move on a question of the opponent's own nation that
+    the opponent manages, so the grammar can let it be taken. With it off an opposition is
+    checked and left out of the game. With no opponent the switch moves nobody."""
+    held = [c for c in world.cards if c.opposition is not None]
+    if len(held) > opposition.MOST:
+        problems.append(f"opposition: at most {opposition.MOST} opponents")
+    questions = {q.key: q for q in world.questions}
+    for c in held:
+        assert c.opposition is not None
+        for m in c.opposition.moves:
+            where = f"card {c.person}: opposition {m.verb.value} {m.question}"
+            q = questions.get(m.question)
+            if q is None:
+                problems.append(f"{where}: no such question")
+            elif c.person not in q.managers:
+                problems.append(f"{where}: {c.person} does not manage it")
+
+
 def _check_budgets(world: WorldFile, problems: list[str]) -> None:
     """With ``service_budgets`` on (BGT): a budget is a polity's, once, naming only its own
     offices; its split falls due a wake after the requests; its first split gives out at
@@ -3614,9 +3635,17 @@ def _emit_realism(world: WorldFile, ids: Mapping[str, str]) -> list[tuple[ev.Pay
         for pl in world.pipelines
     )
     posts = Rule.POSTS in world.rules
+    opposed = Rule.POLITICAL_OPPOSITION in world.rules
     flagged = _flagged(world)
     cards = tuple(
-        _card(c, ids, _aim_rules(world, c, ids), posts=posts, playable=c.person in flagged)
+        _card(
+            c,
+            ids,
+            _aim_rules(world, c, ids),
+            posts=posts,
+            playable=c.person in flagged,
+            opposition=opposed,
+        )
         for c in world.cards
     )
     templates = tuple(_template(m, ids) for m in world.mandates)
@@ -3979,6 +4008,7 @@ def _card(
     *,
     posts: bool = False,
     playable: bool | None = None,
+    opposition: bool = False,
 ) -> SeatCard:
     """The card, naming its post only with ``posts`` on (PPP); playable as ``playable``
     says, or by its hand flag."""
@@ -4043,6 +4073,7 @@ def _card(
             for x in c.opposes
         ),
         answers=tuple(_answer(a, ids) for a in c.answers),
+        opposition=c.opposition if opposition else None,
         addressed_as=c.addressed_as,
         aim_rules=aim_rules,
     )

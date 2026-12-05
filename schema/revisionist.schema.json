@@ -11220,6 +11220,33 @@
         "title": "Mode",
         "type": "string"
       },
+      "Move": {
+        "additionalProperties": false,
+        "description": "One move an opponent may take: a verb on one of its nation's questions, and for\n``amend`` the words the motion is put in.",
+        "properties": {
+          "question": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "verb": {
+            "$ref": "#/$defs/ActVerb"
+          },
+          "words": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Words",
+            "type": "string"
+          }
+        },
+        "required": [
+          "verb",
+          "question"
+        ],
+        "title": "Move",
+        "type": "object"
+      },
       "MoveFigure": {
         "additionalProperties": false,
         "description": "A figure no resolver computes, moved by a percent of its value. Only the\nestimator returns it: a seat never orders one.",
@@ -11944,6 +11971,46 @@
           "active"
         ],
         "title": "OpponentsRanked",
+        "type": "object"
+      },
+      "Opposition": {
+        "additionalProperties": false,
+        "description": "How a person nobody plays moves against the government: from ``start`` every\n``every_days``, and ``delay_days`` after a question it sees is raised, taking the first\nof ``moves`` it may. World-authored; read with ``political_opposition`` on.",
+        "properties": {
+          "delay_days": {
+            "maximum": 30,
+            "minimum": 1,
+            "title": "Delay Days",
+            "type": "integer"
+          },
+          "every_days": {
+            "maximum": 60,
+            "minimum": 1,
+            "title": "Every Days",
+            "type": "integer"
+          },
+          "moves": {
+            "items": {
+              "$ref": "#/$defs/Move"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Moves",
+            "type": "array"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "every_days",
+          "delay_days",
+          "moves"
+        ],
+        "title": "Opposition",
         "type": "object"
       },
       "Option": {
@@ -16365,6 +16432,17 @@
             "maxItems": 6,
             "title": "Opposes",
             "type": "array"
+          },
+          "opposition": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Opposition"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "own": {
             "anyOf": [
@@ -27816,6 +27894,33 @@
         "title": "Mode",
         "type": "string"
       },
+      "Move": {
+        "additionalProperties": false,
+        "description": "One move an opponent may take: a verb on one of its nation's questions, and for\n``amend`` the words the motion is put in.",
+        "properties": {
+          "question": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "verb": {
+            "$ref": "#/$defs/ActVerb"
+          },
+          "words": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Words",
+            "type": "string"
+          }
+        },
+        "required": [
+          "verb",
+          "question"
+        ],
+        "title": "Move",
+        "type": "object"
+      },
       "MoveFigure": {
         "additionalProperties": false,
         "description": "A figure no resolver computes, moved by a percent of its value. Only the\nestimator returns it: a seat never orders one.",
@@ -28135,6 +28240,46 @@
           "sits"
         ],
         "title": "OfficeQuestion",
+        "type": "object"
+      },
+      "Opposition": {
+        "additionalProperties": false,
+        "description": "How a person nobody plays moves against the government: from ``start`` every\n``every_days``, and ``delay_days`` after a question it sees is raised, taking the first\nof ``moves`` it may. World-authored; read with ``political_opposition`` on.",
+        "properties": {
+          "delay_days": {
+            "maximum": 30,
+            "minimum": 1,
+            "title": "Delay Days",
+            "type": "integer"
+          },
+          "every_days": {
+            "maximum": 60,
+            "minimum": 1,
+            "title": "Every Days",
+            "type": "integer"
+          },
+          "moves": {
+            "items": {
+              "$ref": "#/$defs/Move"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Moves",
+            "type": "array"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "every_days",
+          "delay_days",
+          "moves"
+        ],
+        "title": "Opposition",
         "type": "object"
       },
       "Order": {
@@ -31485,6 +31630,17 @@
             "maxItems": 6,
             "title": "Opposes",
             "type": "array"
+          },
+          "opposition": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Opposition"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "own": {
             "anyOf": [

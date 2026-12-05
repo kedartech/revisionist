@@ -770,6 +770,7 @@ ABSENT_ON_PURPOSE = {
     "outlets": "no press: word reaches each audience with no slant",
     "cards.levers.escort_level": "no shipping form: the galleys' watch is a patrol",
     "cards.answers": "Kesh and the Lune Isles do nothing back unless asked",
+    "cards.opposition": "no unplayed person moves against the government",
     "goals": "the older ruleset only",
     "meters": "the older ruleset only",
     "clocks": "the older ruleset only",

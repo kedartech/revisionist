@@ -62,6 +62,7 @@ from revisionist.engine.web import (
     agenda_api,
     agreements_api,
     battles_api,
+    cabinet_api,
     catchup_api,
     conferences_api,
     court,
@@ -100,9 +101,9 @@ from revisionist.engine.web.handlers import NOT_LINKED, WebHandlers
 log = logging.getLogger("revisionist.web")
 
 COOKIE = guard.COOKIE
-READY = ("autumn-1941", "engine-v2-slice-1941")
+READY = ("autumn-1941", "engine-v2-slice-1941", "autumn-1941-cabinet")
 """[proposed] The ready-made realism worlds a web account may start."""
-OFFERED = ("autumn-1941",)
+OFFERED = ("autumn-1941", "autumn-1941-cabinet")
 """[proposed] Those the new-game screen lists: the slice is started by name only."""
 MODEL_DOWN = "The model cannot be reached just now. Try again in a minute."
 BUSY = "The game is busy with another change. Try again in a moment."
@@ -126,6 +127,7 @@ SEALED_BY_COMMIT = frozenset(
         "move",
         "office-vote",
         "send-anyway",
+        "cabinet-act",
     }
 )
 """Actions that file or change an order, or answer another seat's request: held for the
@@ -195,6 +197,7 @@ REALISM_ACTIONS = (
     "offer",
     "office-vote",
     "send-anyway",
+    "cabinet-act",
 )
 """Every ``/api/realism/<action>``: ``App.realism`` answers any other as no such call."""
 
@@ -443,6 +446,10 @@ class App:
                     )
                     out = stakes.aim_reply(found, setting=action == "aim-set")
                     return snapshot.checked(state, seat, out)
+                if action == "cabinet-act":
+                    return snapshot.checked(
+                        state, seat, cabinet_api.reply(store, state, seat, body)
+                    )
                 if action == "odds":  # files nothing, so never held by a commit (ODS)
                     return snapshot.checked(state, seat, odds.reply(self.odds, state, seat, body))
                 if action == "read":
@@ -1277,6 +1284,8 @@ def _held_args(
         return conferences_api.vote_args(state, seat, body)
     if action == "office-vote":
         return agenda_api.office_vote_args(state, seat, body)
+    if action == "cabinet-act":
+        return cabinet_api.act_args(state, seat, body)
     if action == "ask":
         order_id = _text(body, "order_id", 64)
         return {"order_id": order_id}, locks_api.ask_label(state, seat, order_id)

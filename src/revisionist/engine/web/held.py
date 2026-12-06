@@ -29,7 +29,7 @@ from revisionist.core.realism.pipeline import StepAction
 from revisionist.engine import directive, orders_reader, realism_tick
 from revisionist.engine.store import EventStore
 from revisionist.engine.tick import NotInPlayError
-from revisionist.engine.web import agenda_api, conferences_api
+from revisionist.engine.web import agenda_api, cabinet_api, conferences_api
 
 if TYPE_CHECKING:
     from psycopg import Connection
@@ -317,6 +317,8 @@ def file_one(
             conferences_api.vote(store, campaign_id, seat, args)
         elif action == "office-vote":
             agenda_api.office_vote(store, campaign_id, seat, args)
+        elif action == "cabinet-act":
+            cabinet_api.act(store, campaign_id, seat, args)
         elif action == "ask":
             realism_tick.ask_order(store, campaign_id, seat, OrderId(args["order_id"]))
         elif action == "offer":

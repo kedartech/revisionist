@@ -12,6 +12,9 @@ name: Autumn 1941, the cabinet
 ruleset: realism
 start: "Washington, September 1941"
 start_date: 1941-09-01
+# season_carry and wake_narrative (SND): the season hands what stood just before its reveal to
+# one second season, winter 1941-42, defined only in worlds/continuations/autumn-1941-cabinet.yaml.
+continuation: autumn-1941-cabinet-winter
 
 # battles and reports (ITD): battles run one round a day; enemy pieces reach a nation only as
 # reports from the people named under `intelligence`.
@@ -35,7 +38,7 @@ start_date: 1941-09-01
 # design values [proposed]; the weather and the formations carry a source line or a gap.
 rules: [territories, holders, economy, supply, fuel, aid, battles, reports, agreements, conference, groups, contests, aims, command, locks, own_aim, laws, ask_answers, deciders, offers, classes, losses, places, posts, office, defiance, peace, playable_rule, kinds_in_battle, weather, raising,
   office_remits, political_actions, political_rounds, political_programs, arrangements, delegations, group_actions, publication, political_opposition, cabinet_crisis,
-  service_budgets, service_raising, force_loans]
+  service_budgets, service_raising, force_loans, wake_narrative, season_carry]
 
 entities:
   # A polity's capital (PCW): a place in its own territory; a neutral's or an occupied nation's is its

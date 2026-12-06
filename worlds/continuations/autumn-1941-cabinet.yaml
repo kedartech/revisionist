@@ -1,0 +1,286 @@
+# The one authored second season of the government table (SND): winter 1941-42.
+#
+# This file is the whole successor definition. The successor's world is
+# worlds/autumn-1941-cabinet.yaml as the season left it, changed only where
+# `allowed_changes` says, and its state is what that season carried (SNC). It is
+# not a world file of its own and has no continuation: one link only.
+#
+# Every date, aim and line of prose below is a [proposed] fixture value, a
+# recommendation for Josh to approve or replace; none is sourced history. The
+# opening rests only on what the season carried (the laws passed); it names no
+# battle, no war entered and no event of the gap, because the gap is not played
+# and nothing in it is declared.
+
+source: autumn-1941-cabinet
+proposed: true
+successor_key: autumn-1941-cabinet-winter
+name: "Winter 1941-42, the cabinet"
+
+# The source's last deciding day is 7 December 1941; the successor opens two weeks
+# later, on 21 December. Nothing happens in the gap: no tick, no battle, no crisis.
+gap_days: 14
+
+allowed_changes: [start_date, aims, past_dated, crisis]
+
+# The opening, by scope. `public` goes to every seat; a person's lines go to that
+# person's seat alone. In each scope the first branch that holds of what the season
+# carried is used; the last holds always.
+opening_by_scope:
+  public:
+    - passed: neutrality_revision
+      text: >-
+        Two weeks have passed since the autumn closed. The revised Neutrality Act
+        stands: American merchant ships may now be armed and may sail into the war
+        zones. Congress has gone home for Christmas, and the business of the winter
+        waits on the cabinet.
+    - text: >-
+        Two weeks have passed since the autumn closed. The Neutrality Act stands as
+        it was written in 1939: the revision never became law, and American merchant
+        ships still sail unarmed and outside the war zones. Congress has gone home for
+        Christmas, and the business of the winter waits on the cabinet.
+  roosevelt:
+    - passed: lend_lease_appropriation
+      text: >-
+        The Lend-Lease money is voted. What it buys, and for whom, is yours to
+        settle before the spring.
+    - text: >-
+        The Lend-Lease money was never voted. Whatever you send abroad this winter
+        comes out of what is already in hand, or out of a new fight with Congress.
+  wallace:
+    - text: >-
+        The Senate is in recess. When it sits again in January, the chair and the
+        calendar are yours.
+  hull:
+    - text: >-
+        The talks with Japan are where the autumn left them. The Department's papers
+        are on your desk; nothing has been settled in the gap.
+  stimson:
+    - passed: arm_merchant_ships
+      text: >-
+        The merchant ships may be armed. The Army's supplies can go out under guns of
+        their own.
+    - text: >-
+        The merchant ships may still not be armed. The Army's supplies sail as they
+        did in the autumn.
+  knox:
+    - passed: neutrality_revision
+      text: >-
+        The revised Act lets the Navy see the convoys further. The escorts' orders are
+        yours to write.
+    - text: >-
+        Without the revision, the convoys still stop short of the war zones. The
+        escorts' orders are yours to write.
+  rayburn:
+    - text: >-
+        The House is in recess until January. The calendar for the new session is
+        yours to set.
+
+# Every card's aims are reset: a person has only the aims bound here, with what makes
+# each a goal; his autumn answers, which served his autumn aims, are dropped unless
+# kept here. Deadlines are the successor's last deciding day, 28 March 1942.
+new_aim_bindings:
+  roosevelt:
+    aims:
+      - "Get the winter's Lend-Lease supplies to Britain and the Soviet Union."
+      - "Keep the Atlantic bases and Britain's war economy secure."
+      - "Keep the Philippines and the Indies out of Japanese hands."
+    aim_rules:
+      - {aim: 1, deadline: 1942-03-28, rule: "The Soviet Union is eligible for Lend-Lease and Britain's war-economy figure is 34 or more.", condition: {check: all_of, conditions: [{check: quantity_at, quantity: soviet_lend_lease_eligible, op: ge, value: 1}, {check: income_at, nation: uk, op: ge, value: 34}]}}
+      - {aim: 2, deadline: 1942-03-28, rule: "Iceland and Newfoundland stay British.", condition: {check: all_of, conditions: [{check: holds_area, area: iceland, holder: uk}, {check: holds_area, area: newfoundland, holder: uk}]}}
+      - {aim: 3, deadline: 1942-03-28, replaceable: true, rule: "The United States holds the Philippines and the Netherlands holds the Dutch East Indies.", condition: {check: all_of, conditions: [{check: holds_area, area: philippines, holder: usa}, {check: holds_area, area: dutch_east_indies, holder: netherlands}]}}
+    keep_answers: [lend_lease_to_russia, aid_for_russia, escorts_shoot_on_sight, escort_for_britain]
+  churchill:
+    aims:
+      - "Keep Britain fighting through the winter."
+      - "Hold Egypt, Iraq and the Levant."
+      - "Win the Atlantic battle for the convoys."
+    aim_rules:
+      - {aim: 1, deadline: 1942-03-28, rule: "Britain holds both its home areas and its war-economy figure is 34 or more.", condition: {check: all_of, conditions: [{check: holds_area, area: britain_south, holder: uk}, {check: holds_area, area: britain_north, holder: uk}, {check: income_at, nation: uk, op: ge, value: 34}]}}
+      - {aim: 2, deadline: 1942-03-28, rule: "Britain holds Egypt, Iraq and the Levant.", condition: {check: all_of, conditions: [{check: holds_area, area: egypt, holder: uk}, {check: holds_area, area: iraq, holder: uk}, {check: holds_area, area: levant, holder: uk}]}}
+      - {aim: 3, deadline: 1942-03-28, replaceable: true, rule: "Britain wins the Atlantic contest.", condition: {check: contest_won, contest: atlantic_war, side: uk}}
+    keep_answers: [home_fleet_to_iceland]
+  stalin:
+    aims:
+      - "Hold Moscow and Leningrad through the winter."
+      - "Keep the evacuated industry working and the Red Army supplied."
+      - "Bind Britain and the United States to the Soviet war."
+    aim_rules:
+      - {aim: 1, deadline: 1942-03-28, rule: "The Soviet Union holds the Moscow and Leningrad areas.", condition: {check: all_of, conditions: [{check: holds_area, area: moscow_area, holder: ussr}, {check: holds_area, area: leningrad_area, holder: ussr}]}}
+      - {aim: 2, deadline: 1942-03-28, rule: "The Soviet war-economy figure is 38 or more and the evacuated workers' support is 45 or more.", condition: {check: all_of, conditions: [{check: income_at, nation: ussr, op: ge, value: 38}, {check: support_at, nation: ussr, group: evacuated_workers, op: ge, value: 45}]}}
+      - {aim: 3, deadline: 1942-03-28, replaceable: true, rule: "An agreement between the Soviet Union, Britain and the United States is in force.", condition: {check: agreement_in_force, between: [ussr, uk, usa]}}
+    keep_answers: [front_to_moscow, front_to_mozhaisk]
+  hitler:
+    aims:
+      - "Hold the line in the East through the winter."
+      - "Cut Britain's supply line in the Atlantic."
+      - "Keep Italy in the war beside Germany."
+    aim_rules:
+      - {aim: 1, deadline: 1942-03-28, rule: "Germany holds the Kiev and Smolensk areas.", condition: {check: all_of, conditions: [{check: holds_area, area: kiev_area, holder: germany}, {check: holds_area, area: smolensk_area, holder: germany}]}}
+      - {aim: 2, deadline: 1942-03-28, rule: "Britain's war-economy figure is 32 or less.", condition: {check: income_at, nation: uk, op: le, value: 32}}
+      - {aim: 3, deadline: 1942-03-28, replaceable: true, rule: "An agreement between Italy and Germany is in force.", condition: {check: agreement_in_force, between: [italy, germany]}}
+    keep_answers: [push_on_to_mozhaisk]
+  konoe:
+    aims:
+      - "Reach a settlement with the United States."
+      - "Hold the government together between the Army, the Navy and the Court."
+      - "Keep Japan's hold on North China."
+    aim_rules:
+      - {aim: 1, deadline: 1942-03-28, rule: "An agreement between Japan and the United States is in force.", condition: {check: agreement_in_force, between: [japan, usa]}}
+      - {aim: 2, deadline: 1942-03-28, rule: "The Army, the Navy and the Court each give 45 or more.", condition: {check: all_of, conditions: [{check: support_at, nation: japan, group: army, op: ge, value: 45}, {check: support_at, nation: japan, group: navy, op: ge, value: 45}, {check: support_at, nation: japan, group: court, op: ge, value: 45}]}}
+      - {aim: 3, deadline: 1942-03-28, replaceable: true, rule: "Japan holds North China.", condition: {check: holds_area, area: north_china, holder: japan}}
+  tojo:
+    aims:
+      - "Keep the Army in China."
+      - "Secure Indochina and the oil of the Indies."
+      - "Keep the Army behind the government."
+    aim_rules:
+      - {aim: 1, deadline: 1942-03-28, rule: "Japan holds North China and the Wuhan area.", condition: {check: all_of, conditions: [{check: holds_area, area: north_china, holder: japan}, {check: holds_area, area: wuhan_area, holder: japan}]}}
+      - {aim: 2, deadline: 1942-03-28, rule: "Japan holds Indochina and the Dutch East Indies.", condition: {check: all_of, conditions: [{check: holds_area, area: indochina, holder: japan}, {check: holds_area, area: dutch_east_indies, holder: japan}]}}
+      - {aim: 3, deadline: 1942-03-28, replaceable: true, rule: "The Army's support is 50 or more.", condition: {check: support_at, nation: japan, group: army, op: ge, value: 50}}
+    keep_answers: [army_will_not_leave, answer_to_chungking]
+  mussolini:
+    aims:
+      - "Hold Libya through the winter."
+      - "Keep Italy's alliance with Germany."
+      - "Keep the African convoys running and the industrialists content."
+    aim_rules:
+      - {aim: 1, deadline: 1942-03-28, rule: "Italy holds Tripolitania and Cyrenaica.", condition: {check: all_of, conditions: [{check: holds_area, area: tripolitania, holder: italy}, {check: holds_area, area: cyrenaica, holder: italy}]}}
+      - {aim: 2, deadline: 1942-03-28, rule: "An agreement between Italy and Germany is in force.", condition: {check: agreement_in_force, between: [italy, germany]}}
+      - {aim: 3, deadline: 1942-03-28, replaceable: true, rule: "Italy's war-economy figure is 13 or more and the industrialists give 45 or more.", condition: {check: all_of, conditions: [{check: income_at, nation: italy, op: ge, value: 13}, {check: support_at, nation: italy, group: industrialists, op: ge, value: 45}]}}
+    keep_answers: [beside_germany, mare_nostrum]
+  chiang:
+    aims:
+      - "Hold Szechwan and Hunan."
+      - "Keep the Burma Road open and the Lend-Lease share coming."
+      - "Keep any settlement with Japan from being made at China's expense."
+    aim_rules:
+      - {aim: 1, deadline: 1942-03-28, rule: "China holds Szechwan and Hunan.", condition: {check: all_of, conditions: [{check: holds_area, area: szechwan, holder: china}, {check: holds_area, area: hunan, holder: china}]}}
+      - {aim: 2, deadline: 1942-03-28, rule: "Britain holds Burma and China's Lend-Lease share is 1 or more.", condition: {check: all_of, conditions: [{check: holds_area, area: burma, holder: uk}, {check: quantity_at, quantity: lend_lease_share_china, op: ge, value: 1}]}}
+      - {aim: 3, deadline: 1942-03-28, replaceable: true, rule: "No agreement between Japan and the United States is in force: the United States wins the talks.", condition: {check: contest_won, contest: us_japan_talks, side: usa}}
+    keep_answers: [no_peace_while_japan_holds_china, arms_for_china, no_settlement_at_chinas_expense]
+  wallace:
+    aims:
+      - "Keep the Soviet Union eligible for Lend-Lease."
+      - "Keep Britain's war economy supplied through the winter."
+      - "Keep Lend-Lease reaching China."
+    aim_rules:
+      - {aim: 1, deadline: 1942-03-28, rule: "The Soviet Union is eligible for Lend-Lease.", condition: {check: quantity_at, quantity: soviet_lend_lease_eligible, op: ge, value: 1}}
+      - {aim: 2, deadline: 1942-03-28, rule: "Britain's war-economy figure is 34 or more.", condition: {check: income_at, nation: uk, op: ge, value: 34}}
+      - {aim: 3, deadline: 1942-03-28, replaceable: true, rule: "China's Lend-Lease share is 1 or more.", condition: {check: quantity_at, quantity: lend_lease_share_china, op: ge, value: 1}}
+  hull:
+    aims:
+      - "Settle the talks with Japan on American terms."
+      - "Keep Japan out of the Philippines and the Indies."
+      - "Keep China in the war."
+    aim_rules:
+      - {aim: 1, deadline: 1942-03-28, rule: "The United States wins the talks with Japan.", condition: {check: contest_won, contest: us_japan_talks, side: usa}}
+      - {aim: 2, deadline: 1942-03-28, rule: "The United States holds the Philippines and the Netherlands the Dutch East Indies.", condition: {check: all_of, conditions: [{check: holds_area, area: philippines, holder: usa}, {check: holds_area, area: dutch_east_indies, holder: netherlands}]}}
+      - {aim: 3, deadline: 1942-03-28, replaceable: true, rule: "China holds Szechwan.", condition: {check: holds_area, area: szechwan, holder: china}}
+  stimson:
+    aims:
+      - "Hold the Philippines."
+      - "Keep Hawaii American."
+      - "Keep Burma open for China's supplies."
+    aim_rules:
+      - {aim: 1, deadline: 1942-03-28, rule: "The United States holds the Philippines.", condition: {check: holds_area, area: philippines, holder: usa}}
+      - {aim: 2, deadline: 1942-03-28, rule: "The United States holds Hawaii.", condition: {check: holds_area, area: hawaii, holder: usa}}
+      - {aim: 3, deadline: 1942-03-28, replaceable: true, rule: "Britain holds Burma.", condition: {check: holds_area, area: burma, holder: uk}}
+  knox:
+    aims:
+      - "Keep the Navy escorting the Atlantic convoys."
+      - "Keep Iceland in friendly hands."
+      - "Keep Hawaii, the Pacific Fleet's base, American."
+    aim_rules:
+      - {aim: 1, deadline: 1942-03-28, rule: "The Navy's Atlantic escort is 1 or more.", condition: {check: quantity_at, quantity: us_atlantic_escort, op: ge, value: 1}}
+      - {aim: 2, deadline: 1942-03-28, rule: "Britain holds Iceland.", condition: {check: holds_area, area: iceland, holder: uk}}
+      - {aim: 3, deadline: 1942-03-28, replaceable: true, rule: "The United States holds Hawaii.", condition: {check: holds_area, area: hawaii, holder: usa}}
+  king:
+    aims:
+      - "Get the convoys through to Britain."
+      - "Hold Iceland and Newfoundland."
+      - "Keep the Navy's Atlantic escort at sea."
+    aim_rules:
+      - {aim: 1, deadline: 1942-03-28, rule: "Britain wins the Atlantic contest.", condition: {check: contest_won, contest: atlantic_war, side: uk}}
+      - {aim: 2, deadline: 1942-03-28, rule: "Britain holds Iceland and Newfoundland.", condition: {check: all_of, conditions: [{check: holds_area, area: iceland, holder: uk}, {check: holds_area, area: newfoundland, holder: uk}]}}
+      - {aim: 3, deadline: 1942-03-28, replaceable: true, rule: "The Navy's Atlantic escort is 1 or more.", condition: {check: quantity_at, quantity: us_atlantic_escort, op: ge, value: 1}}
+  tovey:
+    aims:
+      - "Hold Iceland and the home waters."
+      - "Keep the British public at 70 or more."
+      - "Win the Atlantic contest."
+    aim_rules:
+      - {aim: 1, deadline: 1942-03-28, rule: "Britain holds Iceland and both its home areas.", condition: {check: all_of, conditions: [{check: holds_area, area: iceland, holder: uk}, {check: holds_area, area: britain_north, holder: uk}, {check: holds_area, area: britain_south, holder: uk}]}}
+      - {aim: 2, deadline: 1942-03-28, rule: "The British public gives 70 or more.", condition: {check: support_at, nation: uk, group: public, op: ge, value: 70}}
+      - {aim: 3, deadline: 1942-03-28, replaceable: true, rule: "Britain wins the Atlantic contest.", condition: {check: contest_won, contest: atlantic_war, side: uk}}
+  doenitz:
+    aims:
+      - "Hold the Biscay bases in Occupied France."
+      - "Starve Britain's war economy."
+      - "Win the Atlantic contest for Germany."
+    aim_rules:
+      - {aim: 1, deadline: 1942-03-28, rule: "Germany holds Occupied France.", condition: {check: holds_area, area: occupied_france, holder: germany}}
+      - {aim: 2, deadline: 1942-03-28, rule: "Britain's war-economy figure is 32 or less.", condition: {check: income_at, nation: uk, op: le, value: 32}}
+      - {aim: 3, deadline: 1942-03-28, replaceable: true, rule: "Germany wins the Atlantic contest.", condition: {check: contest_won, contest: atlantic_war, side: germany}}
+  yamamoto:
+    aims:
+      - "Hold the home waters."
+      - "Keep the Navy's support at 70 or more."
+      - "Take Malaya."
+    aim_rules:
+      - {aim: 1, deadline: 1942-03-28, rule: "Japan holds Japan West.", condition: {check: holds_area, area: japan_west, holder: japan}}
+      - {aim: 2, deadline: 1942-03-28, rule: "The Navy gives 70 or more.", condition: {check: support_at, nation: japan, group: navy, op: ge, value: 70}}
+      - {aim: 3, deadline: 1942-03-28, replaceable: true, rule: "Japan holds Malaya.", condition: {check: holds_area, area: malaya, holder: japan}}
+  iachino:
+    aims:
+      - "Hold Tripolitania."
+      - "Keep Cyrenaica Italian, supplied by sea."
+      - "Take the Tobruk enclave."
+    aim_rules:
+      - {aim: 1, deadline: 1942-03-28, rule: "Italy holds Tripolitania.", condition: {check: holds_area, area: tripolitania, holder: italy}}
+      - {aim: 2, deadline: 1942-03-28, rule: "Italy holds Cyrenaica.", condition: {check: holds_area, area: cyrenaica, holder: italy}}
+      - {aim: 3, deadline: 1942-03-28, replaceable: true, rule: "Italy holds the Tobruk area.", condition: {check: holds_area, area: tobruk_area, holder: italy}}
+  timoshenko:
+    aims:
+      - "Hold Moscow."
+      - "Take Kalinin and Smolensk back."
+      - "Take Belorussia back."
+    aim_rules:
+      - {aim: 1, deadline: 1942-03-28, rule: "The Soviet Union holds the Moscow area.", condition: {check: holds_area, area: moscow_area, holder: ussr}}
+      - {aim: 2, deadline: 1942-03-28, rule: "The Soviet Union holds the Kalinin and Smolensk areas.", condition: {check: all_of, conditions: [{check: holds_area, area: kalinin_area, holder: ussr}, {check: holds_area, area: smolensk_area, holder: ussr}]}}
+      - {aim: 3, deadline: 1942-03-28, replaceable: true, rule: "The Soviet Union holds Belorussia.", condition: {check: holds_area, area: belorussia, holder: ussr}}
+  xue_yue:
+    aims:
+      - "Hold Changsha and Hunan."
+      - "Keep Free South China Chinese."
+      - "Take Wuhan back."
+    aim_rules:
+      - {aim: 1, deadline: 1942-03-28, rule: "China holds Hunan.", condition: {check: holds_area, area: hunan, holder: china}}
+      - {aim: 2, deadline: 1942-03-28, rule: "China holds South China.", condition: {check: holds_area, area: south_china, holder: china}}
+      - {aim: 3, deadline: 1942-03-28, replaceable: true, rule: "China holds the Wuhan area.", condition: {check: holds_area, area: wuhan_area, holder: china}}
+  ryti:
+    aims:
+      - "Keep Finland Finnish."
+      - "Keep the agreement with Germany in force."
+      - "Hold the Karelian lands."
+    aim_rules:
+      - {aim: 1, deadline: 1942-03-28, rule: "Finland holds Finland.", condition: {check: holds_area, area: finland, holder: finland_state}}
+      - {aim: 2, deadline: 1942-03-28, rule: "An agreement between Finland and Germany is in force.", condition: {check: agreement_in_force, between: [finland_state, germany]}}
+      - {aim: 3, deadline: 1942-03-28, replaceable: true, rule: "Finland holds the North.", condition: {check: holds_area, area: the_north, holder: finland_state}}
+  mannerheim:
+    aims:
+      - "Hold Finland through the winter."
+      - "Hold the line on the Svir."
+      - "Keep the agreement with Germany, and no more than that."
+    aim_rules:
+      - {aim: 1, deadline: 1942-03-28, rule: "Finland holds Finland.", condition: {check: holds_area, area: finland, holder: finland_state}}
+      - {aim: 2, deadline: 1942-03-28, rule: "Finland holds the North.", condition: {check: holds_area, area: the_north, holder: finland_state}}
+      - {aim: 3, deadline: 1942-03-28, replaceable: true, rule: "An agreement between Finland and Germany is in force.", condition: {check: agreement_in_force, between: [finland_state, germany]}}
+  rayburn:
+    aims:
+      - "Carry the Lend-Lease money through the House."
+      - "Carry arming the merchant ships through the House."
+      - "Carry the draft extension through the House."
+    aim_rules:
+      - {aim: 1, deadline: 1942-03-28, rule: "The Lend-Lease appropriation is law.", condition: {check: quantity_at, quantity: lend_lease_appropriation_passed, op: ge, value: 1}}
+      - {aim: 2, deadline: 1942-03-28, rule: "Arming the merchant ships is law.", condition: {check: quantity_at, quantity: arm_merchant_ships_passed, op: ge, value: 1}}
+      - {aim: 3, deadline: 1942-03-28, replaceable: true, rule: "The Selective Service extension is law.", condition: {check: quantity_at, quantity: draft_extension_passed, op: ge, value: 1}}

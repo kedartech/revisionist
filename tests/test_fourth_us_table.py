@@ -60,8 +60,10 @@ NEW_SWITCHES = {
     Rule.SERVICE_BUDGETS,
     Rule.SERVICE_RAISING,
     Rule.FORCE_LOANS,
+    Rule.WAKE_NARRATIVE,
+    Rule.SEASON_CARRY,
 }
-NOT_LANDED = {Rule.WAKE_NARRATIVE, Rule.SEASON_CARRY}
+NOT_LANDED: set[Rule] = set()
 """Rules whose items have not landed; the cabinet world must leave them off."""
 
 CHANNELS = {
@@ -85,6 +87,7 @@ NEW_SECTIONS = {
     "budgets",
     "raisings",
     "loans",
+    "continuation",
 }
 NEW_KINDS = {"transport", "escort"}
 """The kinds the force roster adds; every old kind keeps its fields and gains the services

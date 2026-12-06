@@ -34,7 +34,8 @@ start_date: 1941-09-01
 # and the seven nations with a raising form raise land pieces at their bases. Their figures are
 # design values [proposed]; the weather and the formations carry a source line or a gap.
 rules: [territories, holders, economy, supply, fuel, aid, battles, reports, agreements, conference, groups, contests, aims, command, locks, own_aim, laws, ask_answers, deciders, offers, classes, losses, places, posts, office, defiance, peace, playable_rule, kinds_in_battle, weather, raising,
-  office_remits, political_actions, political_rounds, political_programs, arrangements, delegations, group_actions, publication, political_opposition, cabinet_crisis]
+  office_remits, political_actions, political_rounds, political_programs, arrangements, delegations, group_actions, publication, political_opposition, cabinet_crisis,
+  service_budgets, service_raising, force_loans]
 
 entities:
   # A polity's capital (PCW): a place in its own territory; a neutral's or an occupied nation's is its
@@ -1177,6 +1178,7 @@ piece_kinds:
     cost: {output: 15, manpower: 3}
     lead_days: 45
     raised_at: land
+    eligible_services: [army]
   - key: armour
     name: Armour
     domain: land
@@ -1196,6 +1198,7 @@ piece_kinds:
     cost: {output: 25, manpower: 2}
     lead_days: 75
     raised_at: land
+    eligible_services: [army]
   - key: garrison
     name: Garrison
     domain: land
@@ -1216,6 +1219,7 @@ piece_kinds:
     cost: {output: 1, manpower: 3}
     lead_days: 30
     raised_at: land
+    eligible_services: [army]
   - key: battle_fleet
     name: Battle fleet
     domain: sea
@@ -1236,6 +1240,7 @@ piece_kinds:
     cost: {output: 40, manpower: 3}
     lead_days: 180
     raised_at: sea
+    eligible_services: [navy]
   - key: carrier_force
     name: Carrier force
     domain: sea
@@ -1255,6 +1260,7 @@ piece_kinds:
     cost: {output: 40, manpower: 2}
     lead_days: 180
     raised_at: sea
+    eligible_services: [navy]
   - key: submarines
     name: Submarines
     domain: sea
@@ -1274,6 +1280,45 @@ piece_kinds:
     cost: {output: 15, manpower: 1}
     lead_days: 90
     raised_at: sea
+    eligible_services: [navy]
+  - key: escort
+    name: Escort group
+    domain: sea
+    days_per_step: {sea: 2}
+    detect: 60
+    conceal: 0
+    attack: 2
+    defence: 2
+    on_terrain: {}
+    against:
+      - {facing: submarines, attack: 2}
+    strike_steps: null
+    covers: false
+    may_attack: true
+    holds_ground: true
+    cost: {output: 10, manpower: 1}
+    lead_days: 60
+    raised_at: sea
+    eligible_services: [navy]
+  - key: transport
+    name: Transport group
+    domain: sea
+    days_per_step: {sea: 3}
+    carries: [infantry, armour, garrison]
+    detect: 60
+    conceal: 0
+    attack: 1
+    defence: 1
+    on_terrain: {}
+    against: []
+    strike_steps: null
+    covers: false
+    may_attack: false
+    holds_ground: true
+    cost: {output: 8, manpower: 1}
+    lead_days: 60
+    raised_at: sea
+    eligible_services: [army, navy]
   - key: fighters
     name: Fighters
     domain: air
@@ -1294,6 +1339,7 @@ piece_kinds:
     cost: {output: 15, manpower: 1}
     lead_days: 45
     raised_at: air
+    eligible_services: [army, navy]
   - key: bombers
     name: Bombers
     domain: air
@@ -1314,6 +1360,7 @@ piece_kinds:
     cost: {output: 20, manpower: 1}
     lead_days: 60
     raised_at: air
+    eligible_services: [army]
   - key: envoy
     name: Envoy
     domain: envoy
@@ -5862,6 +5909,34 @@ production:
       shares: {uk: lend_lease_share_uk, ussr: lend_lease_share_ussr, china: lend_lease_share_china}
       eligible: {ussr: soviet_lend_lease_eligible}
   priority: {form: production_priority, grows_lift_on: merchant_ships}
+
+# The American budget, raising plan and loan terms (BGT, RAI, LON), read with service_budgets,
+# service_raising and force_loans on. Two services: the War Department's, which in 1941 also
+# raised the air groups, and the Navy Department's, with the Atlantic Fleet's command a lower
+# office of it. The President's office sets the split and answers for the largest kinds. Every
+# figure here is a design value [proposed]: the shares, the days, the lines and the loan terms.
+# A kind's services are named on the kind (`eligible_services`), apart from its domain.
+budgets:
+  - nation: usa
+    splitter: us_presidency
+    request_day: 3
+    split_day: 10
+    services:
+      - {key: army, office: war_department, members: [war_department], share: 0.45}
+      - {key: navy, office: navy_department, members: [navy_department, atlantic_fleet_command], share: 0.45}
+raisings:
+  - nation: usa
+    small: {output: 10, manpower: 3, lead_days: 60}
+    largest: {output: 40, manpower: 4, lead_days: 180}
+    reply_days: 7
+    default: approve
+loans:
+  - nation: usa
+    reply_days: 4
+    longest_days: 90
+    standing_cost: 1
+    lender_default: lend
+    superior_default: order
 
 # Laws (LWD): the four American bills the season's votes are taken on, read with the laws rule on.
 # Each key is the key the blocs' rows under `groups` and the send-bill form carry, and each passed

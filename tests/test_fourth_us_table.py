@@ -57,8 +57,11 @@ NEW_SWITCHES = {
     Rule.PUBLICATION,
     Rule.POLITICAL_OPPOSITION,
     Rule.CABINET_CRISIS,
+    Rule.SERVICE_BUDGETS,
+    Rule.SERVICE_RAISING,
+    Rule.FORCE_LOANS,
 }
-NOT_LANDED = {Rule.SERVICE_RAISING, Rule.FORCE_LOANS, Rule.WAKE_NARRATIVE, Rule.SEASON_CARRY}
+NOT_LANDED = {Rule.WAKE_NARRATIVE, Rule.SEASON_CARRY}
 """Rules whose items have not landed; the cabinet world must leave them off."""
 
 CHANNELS = {
@@ -73,7 +76,19 @@ NATION_WIDE = {Channel.ECONOMY, Channel.GROUPS, Channel.OFFERS, Channel.AGREEMEN
 
 # Top-level sections the cabinet copy may change, and how. Every other section is equal.
 ADDED_ONLY = {"assets", "pipelines", "mandates", "roster", "schedule"}
-NEW_SECTIONS = {"remits", "programs", "questions", "arrangements", "crisis"}
+NEW_SECTIONS = {
+    "remits",
+    "programs",
+    "questions",
+    "arrangements",
+    "crisis",
+    "budgets",
+    "raisings",
+    "loans",
+}
+NEW_KINDS = {"transport", "escort"}
+"""The kinds the force roster adds; every old kind keeps its fields and gains the services
+that raise it (``eligible_services``)."""
 
 
 def _raw(path: Path) -> dict[str, Any]:
@@ -97,8 +112,14 @@ def test_the_cabinet_file_differs_from_the_shipped_one_only_in_the_cabinet() -> 
     new = _raw(ROOT / "worlds" / "autumn-1941-cabinet.yaml")
     assert set(new) - set(old) == NEW_SECTIONS
     assert set(old) <= set(new)
-    for section in sorted(set(old) - ADDED_ONLY - {"world", "name", "rules", "cards"}):
+    for section in sorted(
+        set(old) - ADDED_ONLY - {"world", "name", "rules", "cards", "piece_kinds"}
+    ):
         assert new[section] == old[section], section
+    old_kinds, new_kinds = _by(old["piece_kinds"], "key"), _by(new["piece_kinds"], "key")
+    assert set(new_kinds) - set(old_kinds) == NEW_KINDS
+    for k, kind in old_kinds.items():
+        assert {f: v for f, v in new_kinds[k].items() if f != "eligible_services"} == kind, k
     for section in sorted(ADDED_ONLY):
         before = {_key(i): i for i in old[section]}
         after = {_key(i): i for i in new[section]}

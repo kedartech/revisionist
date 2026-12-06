@@ -143,14 +143,29 @@ def advance(page: Page, name: str, button: str = "Done for today") -> None:
     after = world_day(page)
     check(f"{name}: the day moves on", after != before, f"{before} -> {after}")
     check(f"{name}: the overlay is gone", page.locator(".rl-ovl").count() == 0)
-    sheet = page.locator("dialog.rl-hap[open]")
+    sheet = page.locator(WAKE_SHEET)
     sheet.wait_for(timeout=5_000)
     check(f"{name}: What happened opens", "what happened" in sheet.inner_text().lower())
+    one_wake_sheet(page, name)
     shoot(page, f"{name}-happened")
     axe(page, f"{name} what happened")
     sheet.get_by_role("button", name="To the desk").click()
     page.wait_for_timeout(300)
-    check(f"{name}: What happened closes", page.locator("dialog.rl-hap[open]").count() == 0)
+    check(f"{name}: What happened closes", page.locator(WAKE_SHEET).count() == 0)
+
+
+# A new wake opens with its narrative (NAC) or, for a wake with none, the What happened
+# window: never both.
+WAKE_SHEET = "dialog.rl-wn[open], dialog.rl-hap[open]"
+WAKE_BUTTONS = "dialog.rl-wn button, dialog.rl-hap button"
+
+
+def one_wake_sheet(page: Page, name: str) -> None:
+    """Exactly one of the wake's two sheets is drawn; with the narrative, no What happened."""
+    told = page.locator("dialog.rl-wn").count()
+    window = page.locator("dialog.rl-hap:not(.rl-missed)").count()
+    seen = f"narrative {told}, window {window}"
+    check(f"{name}: one wake sheet, never both", told + window == 1, seen)
 
 
 def world_day(page: Page) -> str:
@@ -2331,13 +2346,14 @@ def salt_day(page: Page, play: Second, name: str) -> None:
     before = world_day(page)
     check(f"{name}: Done for today can be reached", press(page, "button", "Done for today"))
     page.locator(".rl-status.said").filter(has_text="calendar moves").wait_for(timeout=WAKE_MS)
-    sheet = page.locator("dialog.rl-hap[open]")
+    sheet = page.locator(WAKE_SHEET)
     sheet.wait_for(timeout=10_000)
+    one_wake_sheet(page, name)
     check(f"{name}: the day moves on", world_day(page) != before, before)
     shoot(page, f"{name}-happened")
-    check(f"{name}: To the desk can be reached", press(page, "dialog.rl-hap button", "To the desk"))
+    check(f"{name}: To the desk can be reached", press(page, WAKE_BUTTONS, "To the desk"))
     page.wait_for_timeout(500)
-    check(f"{name}: What happened closes", page.locator("dialog.rl-hap[open]").count() == 0)
+    check(f"{name}: What happened closes", page.locator(WAKE_SHEET).count() == 0)
     page.wait_for_timeout(600)
     playback_closed(page)
 
@@ -2756,9 +2772,9 @@ def salt_raise(browser: object, play: Second, report: dict[str, object]) -> None
         page.wait_for_timeout(300)
         through_intro(page, report)
         # the days the walk ran come back to this seat as a sheet of what happened, then the player
-        hap = page.locator("dialog.rl-hap[open]")
+        hap = page.locator(WAKE_SHEET)
         if hap.count():
-            press(page, "dialog.rl-hap button", "To the desk")
+            press(page, WAKE_BUTTONS, "To the desk")
             page.wait_for_timeout(500)
         playback_closed(page)
         check("the area can be opened on the map", press(page, ".rl-area", f"{RAISE_AREA}:"))

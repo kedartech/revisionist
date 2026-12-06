@@ -36,6 +36,9 @@ export const MOTIONS = Object.freeze({
   // the opening's crawl
   'crawl-char': entry(25, 'The setting\'s crawl types itself, a character at a time (forty a second), as the game is set up.', 'Every paragraph is whole at once.', { clock: true }),
   'crawl-pause': entry(600, 'The pause between two paragraphs of the crawl.', 'No pause.', { clock: true }),
+  // the wake's narrative
+  'wake-char': entry(25, 'A new wake\'s narrative types itself, a character at a time (forty a second): the news, then the seat\'s own account. Show all and To the desk work while it types.', 'Every paragraph is whole at once.', { clock: true }),
+  'wake-pause': entry(600, 'The pause between two paragraphs of the wake\'s narrative.', 'No pause.', { clock: true }),
   'opening-black': entry(600, 'After Begin the page fades to black: the opening\'s black ground comes up over the cast once.', 'The black ground is there at once.'),
   'opening-in': entry(600, 'The opening\'s words fade in out of the black once it is black, and the seat\'s own paragraphs fade in as they arrive.', 'The words are there at once.'),
   // the room's notices

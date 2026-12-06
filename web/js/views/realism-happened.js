@@ -1,8 +1,12 @@
-// "What happened" (Train 2 unit W): the sheet that opens once when a new wake opens.
+// "What happened" (Train 2 unit W): the sheet that opens once when a new wake opens. A wake whose
+// catch-up page carries a narrative is told by the narrative sheet (realism-wake-narrative.js)
+// instead, and this window is not drawn for it: it stays only as the fallback for a wake with
+// none (an old stored game, or a wake whose writer failed).
 
 import { h } from '../dom.js';
 import { aideBriefing, briefingLines, slowOrders } from './realism-briefing.js';
 import { movesBlock } from './realism-moves.js';
+import { narrativeBlocks, wakeNarrative } from './realism-wake-narrative.js';
 
 export const HAPPENED_PREFIX = 'rv.happened.';
 
@@ -143,6 +147,8 @@ export function missedLines(page, record) {
 }
 
 function missedPage(page, record) {
+  const narrative = wakeNarrative(page);
+  if (narrative) return toldPage(page, narrative);
   const days = page.days_passed;
   const daysLine = days === 1 ? '1 day has passed.' : days > 0 ? `${days} days have passed.` : null;
   const lines = missedLines(page, record);
@@ -159,6 +165,19 @@ function missedPage(page, record) {
     dropped.length ? h('ul', { class: 'rl-missed-dropped' }, dropped.map((l) => h('li', {}, l))) : null,
     paperLine ? h('p', { class: 'rl-hap-papers' }, paperLine) : null,
     told ? null : h('p', {}, 'Nothing reached you in this wake.'));
+}
+
+// A missed wake that has a narrative is told by it alone, as plain text: none of the page's
+// plain lines. The owner's note of what the aide filed and the orders dropped stay.
+function toldPage(page, narrative) {
+  const id = `rl-missed-w${page.number}`;
+  const note = aideNote(page);
+  const dropped = Array.isArray(page.held_dropped) ? page.held_dropped : [];
+  return h('section', { class: 'rl-missed-page', 'aria-labelledby': id },
+    h('h3', { id }, page.opened ? `Wake ${page.number}: ${page.opened}` : `Wake ${page.number}`),
+    note ? h('p', { class: 'rl-missed-aide' }, note) : null,
+    narrativeBlocks(narrative, id),
+    dropped.length ? h('ul', { class: 'rl-missed-dropped' }, dropped.map((l) => h('li', {}, l))) : null);
 }
 
 /**

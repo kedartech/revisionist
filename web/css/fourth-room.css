@@ -45,3 +45,53 @@
 .rl-cab-item { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2) var(--space-3); border-left: 3px solid var(--rule-strong); overflow-wrap: anywhere; }
 .rl-cab-verbs { color: var(--fg); font-size: 13px; }
 .rl-cab-none { margin: var(--space-1) 0; color: var(--fg-muted); font-size: 13px; }
+
+/* The wake's narrative (NAC): the What happened window's frame, its text read as it types. The
+   untyped rest keeps its room so the sheet does not grow while the text comes in. */
+dialog.rl-wn {
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg-strong);
+  width: min(560px, 92vw);
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: var(--space-5);
+}
+dialog.rl-wn::backdrop { background: var(--backdrop); }
+.rl-wn h2 {
+  margin: 0 0 var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--rule);
+  font: 600 12px/1 var(--font-chrome);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+.rl-wn h3, .rl-missed-page h4 {
+  margin: var(--space-4) 0 var(--space-2);
+  font: 400 0.85rem var(--font-head);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fg-muted);
+}
+.rl-wn p {
+  margin: 0 0 var(--space-3);
+  font: 400 1rem/1.6 var(--font-read);
+  color: var(--fg-read);
+  overflow-wrap: anywhere;
+}
+.rl-wn-own { padding-top: var(--space-2); border-top: 1px solid var(--rule); }
+.rl-wn-untyped { visibility: hidden; }
+.rl-wn-actions { display: flex; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-5); }
+.rl-wn-actions button {
+  min-height: 44px;
+  font: 400 0.85rem var(--font-chrome);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+  background: var(--accent-bg);
+  color: var(--on-accent);
+}
+.rl-wn-actions .rl-wn-skip { background: transparent; color: var(--fg); }
+.rl-wn-actions button[hidden] { display: none; }
+.rl-wn-actions button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

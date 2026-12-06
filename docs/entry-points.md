@@ -497,7 +497,8 @@ Frontend (static, no build):
   - `realism-forms.js`: "Standard forms": the seat's levers, folded by default.
   - `realism-wake.js`: the wake on the desk: header, how you play, the agenda, initiative, commit, the order the aide read and how each order landed. Counts only.
   - `realism-overlay.js`: the overlay while a wake runs: a full-screen layer that holds the room and gives the player something to read.
-  - `realism-happened.js`: "What happened": the sheet that opens once when a new wake opens.
+  - `realism-happened.js`: "What happened": the sheet that opens once when a new wake opens, drawn only for a wake with no narrative.
+  - `realism-wake-narrative.js`: the wake narrative: the news, then the seat's own account under its own heading, typed in one sheet that opens once per wake; Show all and reduced motion give the whole text.
   - `realism-news.js`: the "What changed" block on the desk: the newest unread press pages.
   - `realism-orders.js`: the orders log: one row per order, made, landed and finished.
   - `realism-chat.js`: the messenger: a fixed "Messages" button with the unread count, and a panel with Chats and Contacts.

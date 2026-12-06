@@ -56,9 +56,9 @@ Built before this sheet; their times now come from the module.
 | `offer-in` | An offer filed draws its part of the track in from the bloc that takes it. | 600 ms, once | The part stands on the track. | js/views/realism-capital.js |
 | `promise-due` | A promise that came due flashes once on the board and on the timeline. | 900 ms, once | The promise is drawn as due, with no flash. | js/views/realism-capital.js, realism-timeline.js |
 
-## The wake's playback and the opening's crawl
+## The wake's playback, the opening's crawl and the wake's narrative
 
-Built before this sheet; their clocks now come from the module.
+The playback and the crawl were built before this sheet; their clocks now come from the module. The wake's narrative types with the crawl's typist, at its own two rows.
 
 | Motion | The change it shows | How long | Under reduced motion | Where |
 |---|---|---|---|---|
@@ -66,6 +66,8 @@ Built before this sheet; their clocks now come from the module.
 | `wake-cap` | The longest a wake's playback runs; a longer wake runs its clock faster. | 20000 ms at most | As above. | js/views/realism-playback.js |
 | `crawl-char` | The setting's crawl types itself, a character at a time (forty a second), as the game is set up. | 25 ms a character | Every paragraph is whole at once. | js/views/realism-crawl.js |
 | `crawl-pause` | The pause between two paragraphs of the crawl. | 600 ms, once | No pause. | js/views/realism-crawl.js |
+| `wake-char` | A new wake's narrative types itself, a character at a time (forty a second): the news, then the seat's own account. Show all and To the desk work while it types. | 25 ms a character | Every paragraph is whole at once. | js/views/realism-wake-narrative.js |
+| `wake-pause` | The pause between two paragraphs of the wake's narrative. | 600 ms, once | No pause. | js/views/realism-wake-narrative.js |
 
 ## The opening after Begin
 

@@ -41,6 +41,7 @@ import { orderCards } from './realism-orders.js';
 import { pressCounts, pressDock, pressFocus, pressMarks, pressPapers, pressSeen, pressTab, pressUnread } from './realism-press.js';
 import { overlayLines, wakeOverlay } from './realism-overlay.js';
 import { playbackDialog, wakePlayer } from './realism-playback.js';
+import { narrativeSheet, wakeNarrative } from './realism-wake-narrative.js';
 import { peopleRoster, personDossier } from './realism-people.js';
 import {
   closeSheet, forgetForm, layoutChoice, markFiled, openSheet, openSheetOf, overSheet, readForms, restoreForms, sheetMotion,
@@ -71,7 +72,7 @@ const freshUi = (game) => ({
   game, wide: false, page: null, said: null, error: null, busy: null,
   filter: 'all', sort: 'newest', draft: null, proposal: null, autoFor: null,
   chat: { open: false, tab: 'chats', thread: null }, contact: null, orderTo: null,
-  happenedSeen: null, missed: null, missedAsked: false, refocusChat: false, brief: null, pending: null, drafts: {}, letters: [], playedTo: null, playing: null, missedPlay: null, offer: null, menuCall: false,
+  happenedSeen: null, told: null, toldAsked: null, wakeAt: null, missed: null, missedAsked: false, refocusChat: false, brief: null, pending: null, drafts: {}, letters: [], playedTo: null, playing: null, missedPlay: null, offer: null, menuCall: false,
   tab: 'desk', side: 'papers', press: { open: false, tab: null }, pressPage: null, peopleTab: 'opponents',
   view: 'board', board: 'theatre', piece: null, theatre: { mode: 'map', scope: 'reports' },
   firstWakeOff: null, sheet: null, sheetFrom: null, sheetForms: {}, matter: null, full: false, timeline: false,
@@ -1023,41 +1024,102 @@ export function realismRoom(ctx) {
     const latest = rv.record?.wake?.number;
     // a wake page with no days passed is the game's start: nothing has happened to play
     const playLatest = Number.isInteger(latest) && rv.record.wake.days_passed > 0 && latest > (ui.playedTo ?? -1);
-    if (ui.missedAsked && !playLatest) return;
+    // the wake's sheet waits on its page, told by the narrative when it has one; asked once
+    const asking = `${seatName}|${latest}`;
+    const needTold = happenedDue(rv.record?.wake, shown, ui.happenedSeen) && toldOf(rv.record?.wake) === undefined
+      && ui.toldAsked !== asking;
+    if (ui.missedAsked && !playLatest && !needTold) return;
     if (playLatest) ui.playedTo = latest;
+    if (needTold) ui.toldAsked = asking;
     let pages = [];
     if (!ui.missedAsked) {
       ui.missedAsked = true;
       pages = await catchupPages();
     }
-    if (playLatest && !pages.some((p) => p.number === latest)) {
-      const now = (await catchupPages({ first: latest, last: latest })).filter((p) => p.number === latest);
-      if (pages.length) pages = missedPages({ pages: [...pages, ...now] });
-      else if (now.length) {
-        // the room may have been drawn again while the reply was out: the newest draw shows it
-        const live = root.isConnected ? root : lastRoot;
-        // the What happened sheet of this wake, while it is up, holds the playback where forces moved
-        const sheet = happenedDue(rv.record.wake, shown, ui.happenedSeen) ? live?.querySelector('dialog.rl-hap') : null;
-        const playing = { pages: now, inSheet: Boolean(sheet) };
-        playing.play = wakePlayer({ ...playArgs(now), onEnd: sheet ? undefined : () => playing.close?.() });
-        if (!playing.play) return;
-        ui.playing = playing;
-        if (sheet) {
-          sheet.querySelector('.rl-hap-actions')?.before(playing.play);
-          return;
-        }
-        if (!live?.isConnected) return;
-        const d = playingDialog();
-        live.append(d);
-        d.showModal();
+    let now = pages.filter((p) => p.number === latest);
+    if ((playLatest || needTold) && !now.length) {
+      now = (await catchupPages({ first: latest, last: latest })).filter((p) => p.number === latest);
+      if (pages.length && playLatest) pages = missedPages({ pages: [...pages, ...now] });
+    }
+    if (needTold) learnTold(latest, now[0]);
+    // the room may have been drawn again while the reply was out: the newest draw shows it
+    const live = root.isConnected ? root : lastRoot;
+    const due = happenedDue(rv.record?.wake, shown, ui.happenedSeen);
+    if (playLatest && !pages.length && now.length) {
+      // the wake's own sheet, while it is due, holds the playback where forces moved
+      const playing = { pages: now, inSheet: due };
+      playing.play = wakePlayer({ ...playArgs(now), onEnd: due ? undefined : () => playing.close?.() });
+      if (playing.play) ui.playing = playing;
+      if (due) {
+        showWakeSheet(live);
         return;
       }
+      if (!playing.play || !live?.isConnected) return;
+      const d = playingDialog();
+      live.append(d);
+      d.showModal();
+      return;
     }
+    if (needTold && due) showWakeSheet(live);
     if (!pages.length) return;
     ui.missed = pages;
     const sheet = missedDialog();
     root.append(sheet);
     sheet.showModal();
+  }
+
+  /**
+   * What the catch-up said of wake page `page` for this seat: its narrative, null when it has none
+   * (or the page needs no catch-up: the game's start), undefined while it is not known. Kept in the
+   * page only, by seat and wake, so another seat at this game never reads it.
+   */
+  function toldOf(page) {
+    if (!Number.isInteger(page?.number) || !(page.days_passed > 0)) return null;
+    const t = ui.told;
+    return t && t.seat === seatName && t.number === page.number ? t.narrative : undefined;
+  }
+
+  /** Keep what catch-up page `page` says of wake `number` for this seat; no page: no narrative. */
+  function learnTold(number, page) {
+    ui.told = { seat: seatName, number, narrative: wakeNarrative(page) };
+    ui.wakeAt = { i: 0, n: 0 };
+  }
+
+  /** Open the wake's own sheet in `live` once what it tells is known, unless one is there already. */
+  function showWakeSheet(live) {
+    if (!live?.isConnected || live.querySelector('dialog.rl-wn, dialog.rl-hap-wake')) return;
+    const d = wakeSheet();
+    if (!d) return;
+    live.append(d);
+    // an opening the seat is reading keeps the page: the sheet opens when it ends
+    if (!live.querySelector('dialog[open]')) d.showModal();
+  }
+
+  /**
+   * The sheet a new wake opens with, once a wake: the narrative when the wake has one, else the
+   * What happened window, never both; null when it is not due or its page is not known yet.
+   */
+  function wakeSheet() {
+    const page = rv.record?.wake;
+    if (!happenedDue(page, shown, ui.happenedSeen)) return null;
+    const told = toldOf(page);
+    if (told === undefined) return null;
+    const play = ui.playing?.inSheet ? ui.playing.play : null;
+    const onClose = () => happened.close();
+    const happened = told
+      ? narrativeSheet({ narrative: told, play, onClose, at: ui.wakeAt ?? (ui.wakeAt = { i: 0, n: 0 }) })
+      : happenedSheet({
+        record: rv.record, situation: rv.situation, agenda: rv.agenda, date: worldDate(rv.clock.world_date),
+        places: rv.map?.places, play, onClose,
+      });
+    if (!told) happened.classList.add('rl-hap-wake');
+    // Esc closes a dialog without its button: the close event counts either way
+    happened?.addEventListener('close', () => {
+      ui.happenedSeen = page.number;
+      shown.write(page.number);
+      if (ui.playing?.inSheet) ui.playing = null;
+    });
+    return happened;
   }
 
   /** The two dossiers behind the header's names, and the sheet a new wake opens with. */
@@ -1066,21 +1128,9 @@ export function realismRoom(ctx) {
     const close = (d) => () => d?.close();
     const character = dismissible(characterDossier({ name: seatName, desk: rv.desk, dossier: rv.dossier, onClose: () => close(character)() }));
     const setting = dismissible(settingDossier({ name: game.name, setting: rv.setting, date, onClose: () => close(setting)() }));
-    const page = rv.record?.wake;
-    const happened = happenedDue(page, shown, ui.happenedSeen)
-      ? happenedSheet({
-        record: rv.record, situation: rv.situation, agenda: rv.agenda, date,
-        places: rv.map?.places, play: ui.playing?.inSheet ? ui.playing.play : null,
-        onClose: () => happened?.close(),
-      })
-      : null;
-    // Esc closes a dialog without its button: the close event counts either way
-    happened?.addEventListener('close', () => {
-      ui.happenedSeen = page.number;
-      shown.write(page.number);
-      if (ui.playing?.inSheet) ui.playing = null;
-    });
-    return { character, setting, happened, intro: intro(happened) };
+    const happened = wakeSheet();
+    // the wake's sheet may come after the opening is built: it opens when the opening ends
+    return { character, setting, happened, intro: intro(() => happened ?? lastRoot?.querySelector('dialog.rl-wn, dialog.rl-hap-wake')) };
   }
 
   /**
@@ -1100,7 +1150,8 @@ export function realismRoom(ctx) {
         onDone: () => {
           markIntro(storage(), game.id, 'splash');
           drop(s);
-          if (after?.isConnected && !after.open) after.showModal();
+          const next = after();
+          if (next?.isConnected && !next.open) next.showModal();
         },
         onPaper: (p) => {
           pickPanel(ui, { tab: 'papers', side: 'papers' }, phoneWidth());

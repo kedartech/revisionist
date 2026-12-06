@@ -84,6 +84,7 @@ ACTIONS: dict[str, Barred | str] = {
     "handover-list": HARMLESS,
     "handover": OWN_STEP,
     "reveal": HARMLESS,
+    "sequel": OWN_STEP,
     "notice-address": OWN_STEP,
     # a new game
     "worlds": HARMLESS,

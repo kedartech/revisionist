@@ -167,6 +167,7 @@ ROWS: tuple[Row, ...] = (
     Row("seat", "bug", PLAY, _fixed(notes="The map is blank.")),
     # /api/game/<action>
     Row("game", "reveal", ENDED, lambda ids: {"game": E}, lambda ids: [{"game": ids.ended}]),
+    Row("game", "sequel", ENDED, lambda ids: {"game": E}, lambda ids: [{"game": ids.ended}]),
     Row("game", "notice-address", OPEN),
     Row("game", "pause", PLAY_HOST),
     Row("game", "resume", PLAY_HOST),

@@ -90,6 +90,7 @@ from revisionist.core.realism.arrangement import Arrangement
 from revisionist.core.realism.battle import Battle, Decision, Ending
 from revisionist.core.realism.cabinet_command import Aim as CabinetAim
 from revisionist.core.realism.cabinet_command import Task as CabinetTask
+from revisionist.core.realism.cabinet_crisis import Crisis, CrisisChoice, CrisisRun
 from revisionist.core.realism.card import (
     Address,
     ChannelKind,
@@ -635,6 +636,8 @@ class CardsDeclared(Model):
     """With ``force_loans`` on, each nation's loan terms (LON)."""
     reviews: tuple[Review, ...] = ()
     """With ``publication`` on, each nation's review of publications (PWH)."""
+    crises: tuple[Crisis, ...] = ()
+    """With ``cabinet_crisis`` on, the world's one crisis and its outcome table (CRS)."""
 
     late_fields: ClassVar[frozenset[str]] = frozenset(
         {
@@ -649,6 +652,7 @@ class CardsDeclared(Model):
             "raisings",
             "loans",
             "reviews",
+            "crises",
         }
     )
 
@@ -990,6 +994,22 @@ class CabinetTaskSet(Model):
 
     kind: Literal["cabinet_task_set"] = "cabinet_task_set"
     task: CabinetTask
+
+
+class CrisisSet(Model):
+    """The cabinet crisis as it now stands (CRS): started, a round's due day fixed, or a
+    round drawn. Engine only: a seat learns of a round from its dated paper. Never fed."""
+
+    kind: Literal["crisis_set"] = "crisis_set"
+    run: CrisisRun
+
+
+class CrisisChoiceFiled(Model):
+    """A seat's sealed choice for its role in the crisis's current round (CRS); a later
+    one replaces it. Sealed to the seat that chose. Never fed."""
+
+    kind: Literal["crisis_choice_filed"] = "crisis_choice_filed"
+    choice: CrisisChoice
 
 
 class ArrangementSet(Model):
@@ -1927,6 +1947,8 @@ Payload = Annotated[
     | WakeNarrativeWritten
     | CabinetAimSet
     | CabinetTaskSet
+    | CrisisSet
+    | CrisisChoiceFiled
     | MeasureEnacted
     | MatterChosen
     | OfferMade
@@ -2067,6 +2089,8 @@ MUTATING_KINDS: frozenset[str] = frozenset(
         "wake_narrative_written",
         "cabinet_aim_set",
         "cabinet_task_set",
+        "crisis_set",
+        "crisis_choice_filed",
         "measure_enacted",
         "matter_chosen",
         "offer_made",

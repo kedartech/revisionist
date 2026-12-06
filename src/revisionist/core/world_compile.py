@@ -10,6 +10,7 @@ A legacy world compiles exactly as before. A realism roster may list people who
 have no card yet: ``compile_figure`` adds one person's card to a running campaign.
 """
 
+from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from datetime import date, timedelta
 from itertools import pairwise
@@ -103,6 +104,7 @@ from revisionist.core.realism import weather as wx
 from revisionist.core.realism.agenda import MandateKind, MandateTemplate, Trigger, TriggerKind
 from revisionist.core.realism.answer import ENTITY_FIELDS, Answer, ParamValue
 from revisionist.core.realism.arrangement import Arrangement, ArrangementDelta, Proposal
+from revisionist.core.realism.cabinet_crisis import Crisis, CrisisRole
 from revisionist.core.realism.card import (
     CardPath,
     Conflict,
@@ -168,6 +170,7 @@ from revisionist.core.world import (
     Cited,
     ClauseDecl,
     ContestDecl,
+    CrisisDecl,
     DevelopmentDecl,
     EntityDecl,
     FeatureDecl,
@@ -624,6 +627,7 @@ def _check_realism(world: WorldFile, sections: Mapping[str, str], problems: list
     _check_raisings(world, problems)
     _check_loans(world, problems)
     _check_reviews(world, sections, problems)
+    _check_crisis(world, problems)
     _check_defiance(world, problems)
     _check_government(world, problems)
     _check_laws(world, problems)
@@ -2476,6 +2480,52 @@ def _review(r: ReviewDecl, ids: Mapping[str, str]) -> Review:
     return Review(nation=EntityId(ids[r.nation]), review_days=r.review_days, silent=r.silent)
 
 
+def _check_crisis(world: WorldFile, problems: list[str]) -> None:
+    """With ``cabinet_crisis`` on (CRS): one crisis, started by a crisis mandate, its roles
+    on posts, its table naming only its own roles, choices and outcomes, and its
+    outcomes enacting only its nation's measures. With it off no crisis is accepted."""
+    c = world.crisis
+    if c is None:
+        return
+    where = f"crisis {c.key}"
+    if Rule.CABINET_CRISIS not in world.rules:
+        problems.append("rules: a crisis needs cabinet_crisis")
+    mandate = next((m for m in world.mandates if m.key == c.mandate), None)
+    if mandate is None or mandate.kind is not MandateKind.CRISIS:
+        problems.append(f"{where}: {c.mandate} is no crisis mandate")
+    posts = {d.key for d in world.assets}
+    for role in c.roles:
+        if role.post not in posts:
+            problems.append(f"{where}: role {role.key} names no post {role.post}")
+    measures = {(p.key, m.key) for p in world.programs if p.nation == c.nation for m in p.measures}
+    for outcome in c.outcomes:
+        for ref in outcome.enact:
+            if (ref.program, ref.measure) not in measures:
+                problems.append(f"{where}: {ref.measure} is no measure of {c.nation}")
+    try:
+        _crisis(c, defaultdict(lambda: "x"))  # the ids only fill the shape
+    except ValidationError as exc:
+        problems.append(f"{where}: {_first_error(exc)}")
+
+
+def _crisis(c: CrisisDecl, ids: Mapping[str, str]) -> Crisis:
+    return Crisis(
+        key=c.key,
+        name=c.name,
+        nation=EntityId(ids[c.nation]),
+        mandate=c.mandate,
+        rounds=c.rounds,
+        notice_days=c.notice_days,
+        roles=tuple(
+            CrisisRole(key=r.key, post=AssetId(ids[r.post]), choices=r.choices, default=r.default)
+            for r in c.roles
+        ),
+        outcomes=c.outcomes,
+        table=c.table,
+        fallback=c.fallback,
+    )
+
+
 def _raising_plan(r: RaisingPlanDecl, ids: Mapping[str, str]) -> RaisingPlan:
     return RaisingPlan(
         nation=EntityId(ids[r.nation]),
@@ -3673,6 +3723,7 @@ def _emit_realism(world: WorldFile, ids: Mapping[str, str]) -> list[tuple[ev.Pay
         raisings=tuple(_raising_plan(r, ids) for r in world.raisings),
         loans=tuple(_loan_terms(t, ids) for t in world.loans),
         reviews=tuple(_review(r, ids) for r in world.reviews),
+        crises=() if world.crisis is None else (_crisis(world.crisis, ids),),
     )
     out.append((declared, PUBLIC))
     for w in world.wars:

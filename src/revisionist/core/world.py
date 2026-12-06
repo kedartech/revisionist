@@ -54,6 +54,10 @@ from revisionist.core.ontology import (
 from revisionist.core.realism.agenda import MandateKind, TriggerKind
 from revisionist.core.realism.answer import Answer, ParamValue
 from revisionist.core.realism.arrangement import MAX_PROPOSALS, Permission
+from revisionist.core.realism.cabinet_crisis import MAX_CHOICES, MAX_ROLES, CrisisOutcome, CrisisRow
+from revisionist.core.realism.cabinet_crisis import MAX_NOTICE_DAYS as CRISIS_NOTICE_DAYS
+from revisionist.core.realism.cabinet_crisis import MAX_OUTCOMES as CRISIS_OUTCOMES
+from revisionist.core.realism.cabinet_crisis import MAX_ROUNDS as CRISIS_ROUNDS
 from revisionist.core.realism.card import Address, Aim, CardPath, ChannelKind, ParamSpec, WarNeed
 from revisionist.core.realism.defiance import Act
 from revisionist.core.realism.detect import Source as IntelSource
@@ -1344,6 +1348,33 @@ class ReviewDecl(Model):
     silent: Silent
 
 
+class CrisisRoleDecl(Model):
+    """An office's part in the crisis (CRS): its post, its choices and its silent default."""
+
+    key: Label
+    post: Key
+    choices: tuple[Label, ...] = Field(min_length=1, max_length=MAX_CHOICES)
+    default: Label
+
+
+class CrisisDecl(Model):
+    """The world's one cabinet crisis (CRS), with ``cabinet_crisis`` on: the crisis mandate
+    whose first issue starts it, its nation, its rounds and the days from a round's
+    fixing to its draw, the roles that answer it, and the outcome table a seat may read
+    whole. An outcome enacts only the nation's program measures it names."""
+
+    key: Label
+    name: str = Field(min_length=1, max_length=60)
+    nation: Key
+    mandate: Key
+    rounds: int = Field(ge=1, le=CRISIS_ROUNDS)
+    notice_days: int = Field(ge=0, le=CRISIS_NOTICE_DAYS)
+    roles: tuple[CrisisRoleDecl, ...] = Field(min_length=1, max_length=MAX_ROLES)
+    outcomes: tuple[CrisisOutcome, ...] = Field(min_length=1, max_length=CRISIS_OUTCOMES)
+    table: tuple[CrisisRow, ...] = ()
+    fallback: Label
+
+
 class ArrangementDecl(Model):
     """A nation's arrangement (ARG), with ``arrangements`` on: which of its offices
     consent to a change and how they decide, which delegate, censor and hold a
@@ -1485,6 +1516,9 @@ class WorldFile(Model):
     reviews: SkipJsonSchema[tuple[ReviewDecl, ...]] = ()
     """With ``publication`` on, each nation's review of publications. Realism only.
     Written by hand: not offered to a model."""
+    crisis: SkipJsonSchema[CrisisDecl | None] = None
+    """With ``cabinet_crisis`` on, the world's one cabinet crisis. Realism only. Written by
+    hand: not offered to a model."""
     wars: SkipJsonSchema[tuple[WarDecl, ...]] = ()
     """Wars in force on the start date. Realism only. Written by hand: not offered to a model."""
     rules: SkipJsonSchema[tuple[Rule, ...]] = ()

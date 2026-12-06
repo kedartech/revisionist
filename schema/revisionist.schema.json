@@ -3889,6 +3889,14 @@
             "title": "Cards",
             "type": "array"
           },
+          "crises": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Crisis"
+            },
+            "title": "Crises",
+            "type": "array"
+          },
           "feeds": {
             "default": [],
             "items": {
@@ -5822,6 +5830,393 @@
         ],
         "title": "CounselHeld",
         "type": "object"
+      },
+      "Crisis": {
+        "additionalProperties": false,
+        "properties": {
+          "fallback": {
+            "maxLength": 60,
+            "title": "Fallback",
+            "type": "string"
+          },
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "mandate": {
+            "maxLength": 60,
+            "title": "Mandate",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "notice_days": {
+            "maximum": 30,
+            "minimum": 0,
+            "title": "Notice Days",
+            "type": "integer"
+          },
+          "outcomes": {
+            "items": {
+              "$ref": "#/$defs/CrisisOutcome"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Outcomes",
+            "type": "array"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/$defs/CrisisRole"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Roles",
+            "type": "array"
+          },
+          "rounds": {
+            "maximum": 6,
+            "minimum": 1,
+            "title": "Rounds",
+            "type": "integer"
+          },
+          "table": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/CrisisRow"
+            },
+            "title": "Table",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "nation",
+          "mandate",
+          "rounds",
+          "notice_days",
+          "roles",
+          "outcomes",
+          "fallback"
+        ],
+        "title": "Crisis",
+        "type": "object"
+      },
+      "CrisisChoice": {
+        "additionalProperties": false,
+        "description": "A seat's sealed choice for one role in one round.",
+        "properties": {
+          "choice": {
+            "maxLength": 60,
+            "title": "Choice",
+            "type": "string"
+          },
+          "crisis": {
+            "maxLength": 60,
+            "title": "Crisis",
+            "type": "string"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          },
+          "role": {
+            "maxLength": 60,
+            "title": "Role",
+            "type": "string"
+          },
+          "round": {
+            "maximum": 6,
+            "minimum": 1,
+            "title": "Round",
+            "type": "integer"
+          },
+          "seat_id": {
+            "title": "Seat Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "crisis",
+          "round",
+          "role",
+          "seat_id",
+          "choice",
+          "on"
+        ],
+        "title": "CrisisChoice",
+        "type": "object"
+      },
+      "CrisisChoiceFiled": {
+        "additionalProperties": false,
+        "description": "A seat's sealed choice for its role in the crisis's current round (CRS); a later\none replaces it. Sealed to the seat that chose. Never fed.",
+        "properties": {
+          "choice": {
+            "$ref": "#/$defs/CrisisChoice"
+          },
+          "kind": {
+            "const": "crisis_choice_filed",
+            "default": "crisis_choice_filed",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "choice"
+        ],
+        "title": "CrisisChoiceFiled",
+        "type": "object"
+      },
+      "CrisisMeasure": {
+        "additionalProperties": false,
+        "properties": {
+          "measure": {
+            "maxLength": 60,
+            "title": "Measure",
+            "type": "string"
+          },
+          "program": {
+            "maxLength": 60,
+            "title": "Program",
+            "type": "string"
+          }
+        },
+        "required": [
+          "program",
+          "measure"
+        ],
+        "title": "CrisisMeasure",
+        "type": "object"
+      },
+      "CrisisOutcome": {
+        "additionalProperties": false,
+        "properties": {
+          "enact": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/CrisisMeasure"
+            },
+            "title": "Enact",
+            "type": "array"
+          },
+          "ends": {
+            "default": false,
+            "title": "Ends",
+            "type": "boolean"
+          },
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "text"
+        ],
+        "title": "CrisisOutcome",
+        "type": "object"
+      },
+      "CrisisResult": {
+        "additionalProperties": false,
+        "properties": {
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          },
+          "outcome": {
+            "maxLength": 60,
+            "title": "Outcome",
+            "type": "string"
+          },
+          "round": {
+            "maximum": 6,
+            "minimum": 1,
+            "title": "Round",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "round",
+          "outcome",
+          "on"
+        ],
+        "title": "CrisisResult",
+        "type": "object"
+      },
+      "CrisisRole": {
+        "additionalProperties": false,
+        "description": "An office's part in the crisis: the post that holds it, what it may choose, and\nwhat stands when its holder does not choose.",
+        "properties": {
+          "choices": {
+            "items": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Choices",
+            "type": "array"
+          },
+          "default": {
+            "maxLength": 60,
+            "title": "Default",
+            "type": "string"
+          },
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "post": {
+            "title": "Post",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "post",
+          "choices",
+          "default"
+        ],
+        "title": "CrisisRole",
+        "type": "object"
+      },
+      "CrisisRow": {
+        "additionalProperties": false,
+        "description": "A line of the outcome table: a role's choice adds weight to an outcome.",
+        "properties": {
+          "choice": {
+            "maxLength": 60,
+            "title": "Choice",
+            "type": "string"
+          },
+          "outcome": {
+            "maxLength": 60,
+            "title": "Outcome",
+            "type": "string"
+          },
+          "role": {
+            "maxLength": 60,
+            "title": "Role",
+            "type": "string"
+          },
+          "weight": {
+            "maximum": 100,
+            "minimum": 0,
+            "title": "Weight",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "role",
+          "choice",
+          "outcome",
+          "weight"
+        ],
+        "title": "CrisisRow",
+        "type": "object"
+      },
+      "CrisisRun": {
+        "additionalProperties": false,
+        "description": "The crisis as it stands: its current round, that round's step, and every result.",
+        "properties": {
+          "crisis": {
+            "maxLength": 60,
+            "title": "Crisis",
+            "type": "string"
+          },
+          "due": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Due"
+          },
+          "ready": {
+            "minimum": 0,
+            "title": "Ready",
+            "type": "integer"
+          },
+          "results": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/CrisisResult"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "round": {
+            "maximum": 6,
+            "minimum": 1,
+            "title": "Round",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/$defs/CrisisStatus"
+          }
+        },
+        "required": [
+          "crisis",
+          "round",
+          "status",
+          "ready"
+        ],
+        "title": "CrisisRun",
+        "type": "object"
+      },
+      "CrisisSet": {
+        "additionalProperties": false,
+        "description": "The cabinet crisis as it now stands (CRS): started, a round's due day fixed, or a\nround drawn. Engine only: a seat learns of a round from its dated paper. Never fed.",
+        "properties": {
+          "kind": {
+            "const": "crisis_set",
+            "default": "crisis_set",
+            "title": "Kind",
+            "type": "string"
+          },
+          "run": {
+            "$ref": "#/$defs/CrisisRun"
+          }
+        },
+        "required": [
+          "run"
+        ],
+        "title": "CrisisSet",
+        "type": "object"
+      },
+      "CrisisStatus": {
+        "enum": [
+          "waiting",
+          "open",
+          "closed"
+        ],
+        "title": "CrisisStatus",
+        "type": "string"
       },
       "DateAdvanced": {
         "additionalProperties": false,
@@ -19821,6 +20216,8 @@
             "contest_moved": "#/$defs/ContestMoved",
             "cost_logged": "#/$defs/CostLogged",
             "counsel_held": "#/$defs/CounselHeld",
+            "crisis_choice_filed": "#/$defs/CrisisChoiceFiled",
+            "crisis_set": "#/$defs/CrisisSet",
             "date_advanced": "#/$defs/DateAdvanced",
             "delegation_set": "#/$defs/DelegationSet",
             "delta_applied": "#/$defs/DeltaApplied",
@@ -20209,6 +20606,12 @@
           },
           {
             "$ref": "#/$defs/CabinetTaskSet"
+          },
+          {
+            "$ref": "#/$defs/CrisisSet"
+          },
+          {
+            "$ref": "#/$defs/CrisisChoiceFiled"
           },
           {
             "$ref": "#/$defs/MeasureEnacted"
@@ -24386,6 +24789,353 @@
         ],
         "title": "Council",
         "type": "object"
+      },
+      "Crisis": {
+        "additionalProperties": false,
+        "properties": {
+          "fallback": {
+            "maxLength": 60,
+            "title": "Fallback",
+            "type": "string"
+          },
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "mandate": {
+            "maxLength": 60,
+            "title": "Mandate",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "nation": {
+            "title": "Nation",
+            "type": "string"
+          },
+          "notice_days": {
+            "maximum": 30,
+            "minimum": 0,
+            "title": "Notice Days",
+            "type": "integer"
+          },
+          "outcomes": {
+            "items": {
+              "$ref": "#/$defs/CrisisOutcome"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Outcomes",
+            "type": "array"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/$defs/CrisisRole"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Roles",
+            "type": "array"
+          },
+          "rounds": {
+            "maximum": 6,
+            "minimum": 1,
+            "title": "Rounds",
+            "type": "integer"
+          },
+          "table": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/CrisisRow"
+            },
+            "title": "Table",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "nation",
+          "mandate",
+          "rounds",
+          "notice_days",
+          "roles",
+          "outcomes",
+          "fallback"
+        ],
+        "title": "Crisis",
+        "type": "object"
+      },
+      "CrisisChoice": {
+        "additionalProperties": false,
+        "description": "A seat's sealed choice for one role in one round.",
+        "properties": {
+          "choice": {
+            "maxLength": 60,
+            "title": "Choice",
+            "type": "string"
+          },
+          "crisis": {
+            "maxLength": 60,
+            "title": "Crisis",
+            "type": "string"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          },
+          "role": {
+            "maxLength": 60,
+            "title": "Role",
+            "type": "string"
+          },
+          "round": {
+            "maximum": 6,
+            "minimum": 1,
+            "title": "Round",
+            "type": "integer"
+          },
+          "seat_id": {
+            "title": "Seat Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "crisis",
+          "round",
+          "role",
+          "seat_id",
+          "choice",
+          "on"
+        ],
+        "title": "CrisisChoice",
+        "type": "object"
+      },
+      "CrisisMeasure": {
+        "additionalProperties": false,
+        "properties": {
+          "measure": {
+            "maxLength": 60,
+            "title": "Measure",
+            "type": "string"
+          },
+          "program": {
+            "maxLength": 60,
+            "title": "Program",
+            "type": "string"
+          }
+        },
+        "required": [
+          "program",
+          "measure"
+        ],
+        "title": "CrisisMeasure",
+        "type": "object"
+      },
+      "CrisisOutcome": {
+        "additionalProperties": false,
+        "properties": {
+          "enact": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/CrisisMeasure"
+            },
+            "title": "Enact",
+            "type": "array"
+          },
+          "ends": {
+            "default": false,
+            "title": "Ends",
+            "type": "boolean"
+          },
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "text"
+        ],
+        "title": "CrisisOutcome",
+        "type": "object"
+      },
+      "CrisisResult": {
+        "additionalProperties": false,
+        "properties": {
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          },
+          "outcome": {
+            "maxLength": 60,
+            "title": "Outcome",
+            "type": "string"
+          },
+          "round": {
+            "maximum": 6,
+            "minimum": 1,
+            "title": "Round",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "round",
+          "outcome",
+          "on"
+        ],
+        "title": "CrisisResult",
+        "type": "object"
+      },
+      "CrisisRole": {
+        "additionalProperties": false,
+        "description": "An office's part in the crisis: the post that holds it, what it may choose, and\nwhat stands when its holder does not choose.",
+        "properties": {
+          "choices": {
+            "items": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Choices",
+            "type": "array"
+          },
+          "default": {
+            "maxLength": 60,
+            "title": "Default",
+            "type": "string"
+          },
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "post": {
+            "title": "Post",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "post",
+          "choices",
+          "default"
+        ],
+        "title": "CrisisRole",
+        "type": "object"
+      },
+      "CrisisRow": {
+        "additionalProperties": false,
+        "description": "A line of the outcome table: a role's choice adds weight to an outcome.",
+        "properties": {
+          "choice": {
+            "maxLength": 60,
+            "title": "Choice",
+            "type": "string"
+          },
+          "outcome": {
+            "maxLength": 60,
+            "title": "Outcome",
+            "type": "string"
+          },
+          "role": {
+            "maxLength": 60,
+            "title": "Role",
+            "type": "string"
+          },
+          "weight": {
+            "maximum": 100,
+            "minimum": 0,
+            "title": "Weight",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "role",
+          "choice",
+          "outcome",
+          "weight"
+        ],
+        "title": "CrisisRow",
+        "type": "object"
+      },
+      "CrisisRun": {
+        "additionalProperties": false,
+        "description": "The crisis as it stands: its current round, that round's step, and every result.",
+        "properties": {
+          "crisis": {
+            "maxLength": 60,
+            "title": "Crisis",
+            "type": "string"
+          },
+          "due": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Due"
+          },
+          "ready": {
+            "minimum": 0,
+            "title": "Ready",
+            "type": "integer"
+          },
+          "results": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/CrisisResult"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "round": {
+            "maximum": 6,
+            "minimum": 1,
+            "title": "Round",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/$defs/CrisisStatus"
+          }
+        },
+        "required": [
+          "crisis",
+          "round",
+          "status",
+          "ready"
+        ],
+        "title": "CrisisRun",
+        "type": "object"
+      },
+      "CrisisStatus": {
+        "enum": [
+          "waiting",
+          "open",
+          "closed"
+        ],
+        "title": "CrisisStatus",
+        "type": "string"
       },
       "Deal": {
         "additionalProperties": false,
@@ -34479,6 +35229,27 @@
           "$ref": "#/$defs/Contest"
         },
         "title": "Contests",
+        "type": "object"
+      },
+      "crises": {
+        "additionalProperties": {
+          "$ref": "#/$defs/Crisis"
+        },
+        "title": "Crises",
+        "type": "object"
+      },
+      "crisis_choices": {
+        "additionalProperties": {
+          "$ref": "#/$defs/CrisisChoice"
+        },
+        "title": "Crisis Choices",
+        "type": "object"
+      },
+      "crisis_runs": {
+        "additionalProperties": {
+          "$ref": "#/$defs/CrisisRun"
+        },
+        "title": "Crisis Runs",
         "type": "object"
       },
       "defied": {

@@ -64,6 +64,7 @@ from revisionist.core.realism.arrangement import Arrangement
 from revisionist.core.realism.battle import Battle
 from revisionist.core.realism.cabinet_command import Aim as CabinetAim
 from revisionist.core.realism.cabinet_command import Task as CabinetTask
+from revisionist.core.realism.cabinet_crisis import Crisis, CrisisChoice, CrisisRun
 from revisionist.core.realism.card import CardFace, Desk, Post, SeatCard, Topic
 from revisionist.core.realism.conference import Conferences
 from revisionist.core.realism.defiance import Act, Defied, Incident, Verdict
@@ -574,6 +575,16 @@ class State(_World):
     cabinet_tasks: dict[str, CabinetTask] = Field(default_factory=dict, exclude_if=lambda v: not v)
     """With ``cabinet_command`` on, each aim's latest task by the aim's id
     (``cabinet_task_set``, CMR). Engine only."""
+    crises: dict[str, Crisis] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    """With ``cabinet_crisis`` on, the world's crisis by its key (``cards_declared``, CRS)."""
+    crisis_runs: dict[str, CrisisRun] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    """With ``cabinet_crisis`` on, each started crisis as it stands by its key
+    (``crisis_set``, CRS). Engine only."""
+    crisis_choices: dict[str, CrisisChoice] = Field(
+        default_factory=dict, exclude_if=lambda v: not v
+    )
+    """With ``cabinet_crisis`` on, each role's sealed choice by its round's slot
+    (``crisis_choice_filed``, CRS). Sealed to the seat that chose."""
     political_round: date | None = Field(default=None, exclude_if=lambda v: v is None)
     """With ``political_rounds`` on, the last round closed (``political_round_closed``,
     QDY): no act is filed for it or any round before it. None until the first day walked."""

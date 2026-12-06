@@ -58,6 +58,7 @@ from revisionist.core.realism import (
     agreement,
     arrangement,
     cabinet_command,
+    cabinet_crisis,
     conference,
     defiance,
     delegation,
@@ -77,11 +78,19 @@ from revisionist.core.realism import (
     service_raising,
     trade,
 )
-from revisionist.core.realism.agenda import MANDATE_CAP, MandateStatus, PlayStyle, opening_id
+from revisionist.core.realism.agenda import (
+    MANDATE_CAP,
+    MandateKind,
+    MandateStatus,
+    MandateTemplate,
+    PlayStyle,
+    opening_id,
+)
 from revisionist.core.realism.answer import AnswerLog
 from revisionist.core.realism.arrangement import Arrangement
 from revisionist.core.realism.battle import Battle
 from revisionist.core.realism.cabinet_command import Status as CabinetStatus
+from revisionist.core.realism.cabinet_crisis import Crisis, CrisisStatus
 from revisionist.core.realism.card import Domain, Post, PostPart, SeatCard, post_part, with_part
 from revisionist.core.realism.document import Document
 from revisionist.core.realism.effect import (
@@ -966,6 +975,68 @@ def _declared_review(state: State, reviews: Mapping[EntityId, Review], r: Review
     _need(state.entities, r.nation, "entity")
 
 
+def _declared_crisis(
+    state: State,
+    templates: Mapping[str, MandateTemplate],
+    programs: Mapping[str, Program],
+    crises: Mapping[str, Crisis],
+    c: Crisis,
+) -> None:
+    """The world's one crisis (CRS), with ``cabinet_crisis`` on: of a nation, started by a
+    declared crisis mandate, its roles on posts, its outcomes enacting that nation's
+    measures only."""
+    if not cabinet_crisis.on(state):
+        raise FoldError("a crisis needs the cabinet_crisis rule")
+    if crises:
+        raise FoldError(f"crisis {c.key}: the world declares one crisis")
+    _need(state.entities, c.nation, "entity")
+    t = templates.get(c.mandate)
+    if t is None or t.kind is not MandateKind.CRISIS:
+        raise FoldError(f"crisis {c.key}: {c.mandate} is no crisis mandate")
+    for role in c.roles:
+        _need(state.assets, role.post, "asset")
+    for outcome in c.outcomes:
+        for ref in outcome.enact:
+            program = programs.get(ref.program)
+            if (
+                program is None
+                or program.nation != c.nation
+                or program.measure(ref.measure) is None
+            ):
+                raise FoldError(f"crisis {c.key}: no measure {ref.measure} of {c.nation}")
+
+
+def _crisis_set(state: State, p: ev.CrisisSet) -> State:
+    """The crisis's one next step (CRS): started once, a round's due day fixed once, a
+    round drawn on or after its due day, to a declared outcome."""
+    if not cabinet_crisis.on(state):
+        raise FoldError("crisis_set needs the cabinet_crisis rule")
+    r = p.run
+    crisis = _need(state.crises, r.crisis, "crisis")
+    if r.round > crisis.rounds or any(crisis.outcome(x.outcome) is None for x in r.results):
+        raise FoldError(f"crisis {r.crisis}: round {r.round} is not declared")
+    if not cabinet_crisis.follows(state.crisis_runs.get(r.crisis), r):
+        raise FoldError(f"crisis {r.crisis}: round {r.round} {r.status} does not follow")
+    runs = _put(state.crisis_runs, r.crisis, r)
+    return state.model_copy(update={"crisis_runs": runs})
+
+
+def _crisis_choice_filed(state: State, p: ev.CrisisChoiceFiled) -> State:
+    """A role's sealed choice (CRS): for the started crisis's current round, one of the
+    role's choices; it replaces the role's earlier choice for that round."""
+    c = p.choice
+    crisis = _need(state.crises, c.crisis, "crisis")
+    run = state.crisis_runs.get(c.crisis)
+    if run is None or run.status is CrisisStatus.CLOSED or run.round != c.round:
+        raise FoldError(f"crisis {c.crisis}: round {c.round} is not open")
+    role = crisis.role(c.role)
+    if role is None or c.choice not in role.choices:
+        raise FoldError(f"crisis {c.crisis}: {c.choice} is not a choice of {c.role}")
+    choices = dict(state.crisis_choices)
+    choices[cabinet_crisis.slot(c.crisis, c.round, c.role)] = c
+    return state.model_copy(update={"crisis_choices": choices})
+
+
 def _cabinet_aim_set(state: State, p: ev.CabinetAimSet) -> State:
     """A cabinet aim set (CMR): for a force of a nation with a budget, by one of its
     services, under one of the nation's program measures."""
@@ -1831,6 +1902,8 @@ def _mutate(state: State, event: Event) -> State:
             | ev.WakeNarrativeWritten()
             | ev.CabinetAimSet()
             | ev.CabinetTaskSet()
+            | ev.CrisisSet()
+            | ev.CrisisChoiceFiled()
             | ev.MeasureEnacted()
             | ev.MatterChosen()
             | ev.OfferMade()
@@ -2068,6 +2141,10 @@ def _realism(state: State, p: ev.Payload) -> State:
             for review in p.reviews:
                 _declared_review(state, reviews, review)
                 reviews[review.nation] = review
+            crises = dict(state.crises)
+            for crisis in p.crises:
+                _declared_crisis(state, templates, programs, crises, crisis)
+                crises[crisis.key] = crisis
             return state.model_copy(
                 update={
                     "cards": cards,
@@ -2084,6 +2161,7 @@ def _realism(state: State, p: ev.Payload) -> State:
                     "raising_plans": plans,
                     "loan_terms": loan_terms,
                     "publication_reviews": reviews,
+                    "crises": crises,
                 }
             )
         case ev.DocumentIssued():
@@ -2380,6 +2458,10 @@ def _realism(state: State, p: ev.Payload) -> State:
             return _cabinet_aim_set(state, p)
         case ev.CabinetTaskSet():
             return _cabinet_task_set(state, p)
+        case ev.CrisisSet():
+            return _crisis_set(state, p)
+        case ev.CrisisChoiceFiled():
+            return _crisis_choice_filed(state, p)
         case ev.MeasureEnacted():
             return _measure_enacted(state, p)
         case ev.MatterChosen():

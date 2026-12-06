@@ -63,6 +63,7 @@ from revisionist.core.realism import agenda as ra
 from revisionist.core.realism import agreement as ragr
 from revisionist.core.realism import answer as rans
 from revisionist.core.realism import battle as rb
+from revisionist.core.realism import cabinet_crisis as crisis
 from revisionist.core.realism import card as rc
 from revisionist.core.realism import conference as rconf
 from revisionist.core.realism import defiance as rdef
@@ -90,6 +91,7 @@ from revisionist.core.realism.arrangement import (
     Permission,
     Proposal,
 )
+from revisionist.core.realism.cabinet_crisis import CrisisChoice
 from revisionist.core.realism.quantity import RESOLVER_KEYS, Quantity
 from revisionist.core.realism.question import (
     Question,
@@ -1517,6 +1519,27 @@ def _delegations(draw: st.DrawFn) -> rdlg.Delegation:
 
 
 @st.composite
+def _crisis_runs(draw: st.DrawFn) -> crisis.CrisisRun:
+    """A started crisis (CRS) at some step: its results counted from its round and step,
+    which the run's validator ties together."""
+    status = draw(st.sampled_from(crisis.CrisisStatus))
+    round_ = draw(st.integers(1, crisis.MAX_ROUNDS))
+    done = round_ if status is crisis.CrisisStatus.CLOSED else round_ - 1
+    results = tuple(
+        crisis.CrisisResult(round=n, outcome=draw(labels), on=draw(in_world_dates))
+        for n in range(1, done + 1)
+    )
+    return crisis.CrisisRun(
+        crisis=draw(labels),
+        round=round_,
+        status=status,
+        ready=draw(st.integers(0, 50)),
+        due=draw(in_world_dates) if status is crisis.CrisisStatus.OPEN else None,
+        results=results,
+    )
+
+
+@st.composite
 def _budgets(draw: st.DrawFn) -> Budget:
     """A nation's budget (BGT) at some point of a month."""
     request_day = draw(st.integers(2, 21))
@@ -1820,6 +1843,19 @@ realism_payloads = st.one_of(
                 channels=st.tuples(labels),
                 fallback=st.booleans(),
             ),
+        ),
+    ),
+    st.builds(ev.CrisisSet, run=st.deferred(lambda: _crisis_runs())),
+    st.builds(
+        ev.CrisisChoiceFiled,
+        choice=st.builds(
+            CrisisChoice,
+            crisis=labels,
+            round=st.integers(1, crisis.MAX_ROUNDS),
+            role=labels,
+            seat_id=seat_ids,
+            choice=labels,
+            on=in_world_dates,
         ),
     ),
     st.builds(

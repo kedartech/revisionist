@@ -195,6 +195,10 @@ NEVER: frozenset[str] = frozenset(
         # dated papers its chain is sent (CMR).
         "cabinet_aim_set",
         "cabinet_task_set",
+        # The crisis is engine only; a seat's choice is its own until its round is drawn,
+        # and a seat learns of the round from its paper (CRS).
+        "crisis_set",
+        "crisis_choice_filed",
         # A holder's choice at a step on another seat's order is theirs until the
         # step's held due day takes it (SHS).
         "step_chosen",

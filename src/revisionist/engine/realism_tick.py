@@ -53,6 +53,7 @@ from revisionist.core.realism import (
     apply,
     battle,
     cabinet_command,
+    cabinet_crisis,
     conference,
     contests,
     defiance,
@@ -504,6 +505,10 @@ def _scope_of(state: State, payload: ev.Payload) -> Scope:
         return publication.choice_scope(payload.choice)
     if isinstance(payload, ev.CabinetAimSet | ev.CabinetTaskSet):  # CMR: engine only
         return cabinet_command.scope(state)
+    if isinstance(payload, ev.CrisisSet):  # CRS: engine only
+        return cabinet_crisis.scope(state)
+    if isinstance(payload, ev.CrisisChoiceFiled):  # CRS: sealed to the seat that chose
+        return private_to(payload.choice.seat_id)
     if isinstance(payload, ev.DocumentIssued):
         return payload.document.scope
     if isinstance(payload, ev.RelationshipSet):
@@ -846,6 +851,7 @@ def _walk(em: Emitter, events: Sequence[Event], before: date, until: date) -> li
         for task in cabinet_command.due(state, day):  # CMR: a due task, in fixed order
             add(cabinet_command.resolve(state, task, day))
         add(cabinet_command.walk(state, day))  # CMR: each new aim's task, sealed
+        add(cabinet_crisis.walk(state, day))  # CRS: started, a round fixed, or drawn
         planned = answering.plan(state, day, since=before, between=between)
         add(planned)
         while made := answering.make(state, day):
@@ -1003,6 +1009,25 @@ def send_anyway(
     )
     _append_all(store, state, [(p, _scope_of(state, p)) for p in (sent, landing, end)], seat)
     return sent
+
+
+def choose_crisis(
+    store: EventStore,
+    campaign_id: CampaignId,
+    seat: SeatId,
+    crisis: str,
+    role: str,
+    choice: str,
+) -> ev.CrisisChoiceFiled:
+    """The seat's sealed choice for its role in the crisis's current round (CRS), dated
+    today; a later one replaces it. Raises ``ValueError`` with the seat's words."""
+    state = load_state(store, campaign_id)
+    today = state.in_world_date
+    if today is None:
+        raise ValueError(cabinet_crisis.REFUSAL)
+    filed = cabinet_crisis.choose(state, seat, crisis, role, choice, today)
+    _append_all(store, state, [(filed, _scope_of(state, filed))], seat)
+    return filed
 
 
 def answer_incident(

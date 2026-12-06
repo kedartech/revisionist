@@ -1055,6 +1055,97 @@ def _cabinet_aim_set(state: State, p: ev.CabinetAimSet) -> State:
     return state.model_copy(update={"cabinet_aims": aims})
 
 
+def _season_carried(state: State, p: ev.SeasonCarried) -> State:
+    """The season's carry (SNC), with ``season_carry`` on: once, of this campaign, in play
+    and between ticks, as the season ends."""
+    if Rule.SEASON_CARRY not in state.rules:
+        raise FoldError("season_carried needs the season_carry rule")
+    if state.phase is not Phase.PLAY or state.frozen:
+        raise FoldError("a season is carried as it ends, between ticks, in play")
+    if state.carry is not None:
+        raise FoldError("the season is already carried")
+    c = p.carry
+    if c.source != state.campaign_id or c.tick != state.tick:
+        raise FoldError("season_carried carries another campaign or tick")
+    for f in c.forces:
+        _need(state.features, f.feature_id, "feature")
+    return state.model_copy(update={"carry": c})
+
+
+def _season_continued(state: State, p: ev.SeasonContinued) -> State:
+    """A successor season takes its source's carry over its compiled world: once, at tick
+    0, before any tick. Every reference must name something this world declares. A
+    carried value replaces the world's own, so a balance is counted in one game only."""
+    c = p.carry
+    if state.continued_from is not None:
+        raise FoldError("the season is already continued")
+    if state.tick != 0 or state.frozen:
+        raise FoldError("a season is continued before its first tick")
+    if c.source == state.campaign_id:
+        raise FoldError("a season cannot continue itself")
+    features = dict(state.features)
+    for f in c.forces:
+        was = _need(state.features, f.feature_id, "feature")
+        for e in (*f.places, *([f.side] if f.side else [])):
+            _need(state.entities, e, "entity")
+        features[f.feature_id] = was.model_copy(
+            update={"side": f.side, "tier": f.tier, "places": f.places}
+        )
+    assets = dict(state.assets)
+    for a, holder in c.offices.items():
+        was_asset = _need(state.assets, a, "asset")
+        _need(state.entities, holder, "entity")
+        assets[a] = was_asset.model_copy(update={"controller": holder})
+    cards = dict(state.cards)
+    for a, kept in c.posts.items():
+        _need(state.assets, a, "asset")
+        current = posts.holder(state, a)
+        if kept.holder == current:
+            continue
+        if current is not None:
+            card = cards[current]
+            cards[current] = with_part(card, card.own or PostPart(), None)
+        if kept.holder is not None:
+            new = _need(cards, kept.holder, "card")
+            if new.post is not None:
+                raise FoldError(f"season_continued: {kept.holder} already holds {new.post}")
+            cards[kept.holder] = with_part(new, kept.part, a)
+    for r in c.ties.values():
+        _need(state.entities, r.a, "entity")
+        _need(state.entities, r.b, "entity")
+    for e in (*c.holders, *c.arrangements, *c.pools):
+        _need(state.entities, e, "entity")
+    for x in c.agreements.values():
+        for e in x.parties:
+            _need(state.entities, e, "entity")
+    laws = {law.key: law.passed for law in state.laws}
+    quantities = dict(state.quantities)
+    for key in c.laws:
+        if key not in laws:
+            raise FoldError(f"season_continued: no law {key}")
+        q = _need(state.quantities, laws[key], "quantity")
+        quantities[q.quantity_id] = q.model_copy(update={"value": 1})
+    return state.model_copy(
+        update={
+            "continued_from": c.source,
+            "cards": cards,
+            "features": features,
+            "assets": assets,
+            "posts": {**state.posts, **c.posts},
+            "relationships": {**state.relationships, **c.ties},
+            "holders": {**state.holders, **c.holders},
+            "quantities": quantities,
+            "arrangements": {**state.arrangements, **c.arrangements},
+            "agreements": state.agreements.model_copy(
+                update={"made": {**state.agreements.made, **c.agreements}}
+            ),
+            "economy": state.economy.model_copy(
+                update={"pools": {**state.economy.pools, **c.pools}}
+            ),
+        }
+    )
+
+
 def _cabinet_task_set(state: State, p: ev.CabinetTaskSet) -> State:
     """An aim's task moved (CMR): of an aim that stands, for a person with a card; a task
     no longer pending does not move again."""
@@ -1599,7 +1690,9 @@ def _mutate(state: State, event: Event) -> State:
     p = event.payload
     match p:
         case ev.CampaignCreated():
-            return state.model_copy(update={"ruleset": p.ruleset, "rules": p.rules})
+            return state.model_copy(
+                update={"ruleset": p.ruleset, "rules": p.rules, "continuation": p.continuation}
+            )
         case ev.SettingsSet():
             return state.model_copy(update={"settings": p.settings})
         case ev.EntityCreated():
@@ -1900,6 +1993,8 @@ def _mutate(state: State, event: Event) -> State:
             | ev.CensorChoiceCast()
             | ev.DelegationSet()
             | ev.WakeNarrativeWritten()
+            | ev.SeasonCarried()
+            | ev.SeasonContinued()
             | ev.CabinetAimSet()
             | ev.CabinetTaskSet()
             | ev.CrisisSet()
@@ -2450,6 +2545,10 @@ def _realism(state: State, p: ev.Payload) -> State:
             return _publication_set(state, p)
         case ev.WakeNarrativeWritten():
             return _narrative_written(state, p)
+        case ev.SeasonCarried():
+            return _season_carried(state, p)
+        case ev.SeasonContinued():
+            return _season_continued(state, p)
         case ev.CensorChoiceCast():
             return _censor_choice_cast(state, p)
         case ev.DelegationSet():

@@ -24,7 +24,7 @@ MatterChosen, AimPatternsDeclared, OwnAimSet, OfferMade, OfferSettled, LossesHel
 OfficeQuestionOpened, OfficeChoiceFiled, OfficeQuestionDecided, SeatsRedrawn,
 WarEnded, PoliticalRoundClosed, QuestionSet,
 QuestionChoiceCast, ArrangementSet, BudgetSet, PublicationSet, CensorChoiceCast,
-DelegationSet, WakeNarrativeWritten``, and
+DelegationSet, WakeNarrativeWritten, SeasonCarried, SeasonContinued``, and
 under engine v2 ``OrderRouted, OrderExecuted,
 EffectsEstimated, EffectsApplied, InfluenceDecided, MandateIssued, MandateSettled, WakeOpened,
 WakeCommitted, WakeClosed, PlayStyleSet, SeatHandover, RequestAnswered, StepChosen``.
@@ -151,7 +151,15 @@ from revisionist.core.realism.trade import TradeLine
 from revisionist.core.realism.war import NewsEvent, Outlet, War
 from revisionist.core.resolution import FeasibilityBand, OutcomeTier, RejectionReason, TickStage
 from revisionist.core.settings import Settings
-from revisionist.core.state import Ladder, NarrativeBlock, OfficeQuestion, PostMove, Rule, Ruleset
+from revisionist.core.state import (
+    Carry,
+    Ladder,
+    NarrativeBlock,
+    OfficeQuestion,
+    PostMove,
+    Rule,
+    Ruleset,
+)
 from revisionist.core.visibility import Scope
 
 
@@ -174,8 +182,11 @@ class CampaignCreated(Model):
     """Which rules resolve this campaign. Left out of a legacy log, so it hashes as before."""
     rules: frozenset[Rule] = frozenset()
     """The territory rules the world switches on. Left out when none, as in every stored log."""
+    continuation: str | None = None
+    """With ``season_carry`` on, the world the next season is compiled from. Left out when
+    None, as in every stored log."""
 
-    late_fields: ClassVar[frozenset[str]] = frozenset({"ruleset", "rules"})
+    late_fields: ClassVar[frozenset[str]] = frozenset({"ruleset", "rules", "continuation"})
 
 
 class SettingsSet(Model):
@@ -428,6 +439,26 @@ class SeasonEnded(Model):
     kind: Literal["season_ended"] = "season_ended"
     winners: tuple[SeatId, ...]
     revealed: int = Field(ge=0)
+
+
+class SeasonCarried(Model):
+    """With ``season_carry`` on, what the season hands its successor (SNC): logged once,
+    as the season ends, ahead of the reveal's grants, so it holds nothing the reveal
+    adds. Engine only: it holds every side's forces. Never fed."""
+
+    kind: Literal["season_carried"] = "season_carried"
+    carry: Carry
+
+
+class SeasonContinued(Model):
+    """The first event of a successor season after its world: the source season's carry,
+    its references renamed to this campaign's ids, laid over the world as compiled. Only
+    in a campaign created from an ended season with ``season_carry`` on; once. Engine
+    only: it holds every side's forces. Never fed."""
+
+    kind: Literal["season_continued"] = "season_continued"
+    carry: Carry
+    """``source`` names the season carried from."""
 
 
 # --- Goals ---------------------------------------------------------------------
@@ -1895,6 +1926,8 @@ Payload = Annotated[
     | CharacterReleased
     | SessionZeroClosed
     | SeasonEnded
+    | SeasonCarried
+    | SeasonContinued
     | GoalSet
     | GoalProgressed
     | GoalMet
@@ -2045,6 +2078,8 @@ MUTATING_KINDS: frozenset[str] = frozenset(
         "character_released",
         "session_zero_closed",
         "season_ended",
+        "season_carried",
+        "season_continued",
         "goal_set",
         "goal_progressed",
         "goal_met",

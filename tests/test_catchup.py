@@ -154,6 +154,11 @@ def test_a_battle_decision_is_never_fed() -> None:
     assert "battle_decided" in catchup.NEVER
 
 
+def test_the_season_carry_is_never_fed() -> None:
+    # SNC: the carry holds every side's forces; a seat meets it in the successor game.
+    assert "season_carried" in catchup.NEVER
+
+
 def test_a_groups_true_support_is_never_fed() -> None:
     # GRP: a seat reads its own nation's groups from its own data, others' from the press;
     # the declaration and the writing in waiting are engine only. A move of its own

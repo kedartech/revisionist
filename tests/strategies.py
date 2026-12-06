@@ -104,6 +104,8 @@ from revisionist.core.realism.trade import TradeLine
 from revisionist.core.realism.war import War, war_id_for
 from revisionist.core.settings import Settings
 from revisionist.core.state import (
+    CarriedForce,
+    Carry,
     Ladder,
     NarrativeBlock,
     OfficeQuestion,
@@ -2383,6 +2385,39 @@ engine_v2_payloads = st.one_of(
     ),
 )
 
+carries = st.builds(
+    Carry,
+    source=campaign_ids,
+    tick=st.integers(0, 50),
+    day=st.none() | in_world_dates,
+    forces=st.lists(
+        st.builds(
+            CarriedForce,
+            feature_id=feature_ids,
+            side=st.none() | entity_ids,
+            piece=st.none() | labels,
+            tier=st.integers(0, 5),
+            places=st.lists(entity_ids, min_size=1, max_size=2).map(tuple),
+        ),
+        max_size=2,
+    ).map(tuple),
+    offices=st.dictionaries(asset_ids, entity_ids, max_size=2),
+    ties=st.lists(relationships, max_size=2).map(lambda rs: {r.relationship_id: r for r in rs}),
+    laws=st.lists(labels, max_size=2).map(tuple),
+    agreements=st.lists(agreements(), max_size=1).map(lambda xs: {x.agreement_id: x for x in xs}),
+    pools=st.dictionaries(
+        entity_ids,
+        st.builds(
+            econ.Pools,
+            output=st.floats(0, 1e6, allow_nan=False),
+            manpower=st.floats(0, 1e6, allow_nan=False),
+        ),
+        max_size=2,
+    ),
+    left=st.dictionaries(labels, st.integers(1, 9), max_size=2),
+)
+
+
 payloads = st.one_of(
     realism_payloads,
     engine_v2_payloads,
@@ -2463,6 +2498,8 @@ payloads = st.one_of(
         winners=st.lists(seat_ids, max_size=3).map(tuple),
         revealed=st.integers(0, 50),
     ),
+    st.builds(ev.SeasonCarried, carry=carries),
+    st.builds(ev.SeasonContinued, carry=carries),
     st.builds(ev.GoalSet, goal=goals()),
     st.builds(ev.GoalProgressed, goal_id=goal_ids, parts_met=st.integers(0, 8)),
     st.builds(ev.GoalMet, goal_id=goal_ids),

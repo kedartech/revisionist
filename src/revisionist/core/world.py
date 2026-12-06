@@ -1519,6 +1519,10 @@ class WorldFile(Model):
     crisis: SkipJsonSchema[CrisisDecl | None] = None
     """With ``cabinet_crisis`` on, the world's one cabinet crisis. Realism only. Written by
     hand: not offered to a model."""
+    continuation: SkipJsonSchema[Slug | None] = None
+    """With ``season_carry`` on, the world the next season is compiled from, by its
+    ``world`` slug; None: the season has no successor. Realism only. Written by hand: not
+    offered to a model."""
     wars: SkipJsonSchema[tuple[WarDecl, ...]] = ()
     """Wars in force on the start date. Realism only. Written by hand: not offered to a model."""
     rules: SkipJsonSchema[tuple[Rule, ...]] = ()

@@ -628,6 +628,8 @@ def _check_realism(world: WorldFile, sections: Mapping[str, str], problems: list
     _check_loans(world, problems)
     _check_reviews(world, sections, problems)
     _check_crisis(world, problems)
+    if world.continuation is not None and Rule.SEASON_CARRY not in world.rules:
+        problems.append("rules: a continuation needs season_carry")
     _check_defiance(world, problems)
     _check_government(world, problems)
     _check_laws(world, problems)
@@ -3413,6 +3415,7 @@ def _emit(
                 world=world.world,
                 ruleset=world.ruleset,
                 rules=frozenset(world.rules),
+                continuation=world.continuation,
             ),
             PUBLIC,
         ),

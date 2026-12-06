@@ -58,7 +58,7 @@ from revisionist.core.ontology import (
     SeatKind,
 )
 from revisionist.core.realism.agenda import Mandate, MandateTemplate, PlayStyle
-from revisionist.core.realism.agreement import Agreements
+from revisionist.core.realism.agreement import Agreement, Agreements
 from revisionist.core.realism.answer import AnswerLog
 from revisionist.core.realism.arrangement import Arrangement
 from revisionist.core.realism.battle import Battle
@@ -71,7 +71,7 @@ from revisionist.core.realism.defiance import Act, Defied, Incident, Verdict
 from revisionist.core.realism.delegation import Delegation
 from revisionist.core.realism.detect import Intelligence, Picture, Report
 from revisionist.core.realism.document import Document, DocumentView, Feed
-from revisionist.core.realism.economy import Economy
+from revisionist.core.realism.economy import Economy, Pools
 from revisionist.core.realism.effect import EffectKind, PoliticalAct, RoutedOrder, RoutedOrderView
 from revisionist.core.realism.force_loan import Loan
 from revisionist.core.realism.force_loan import Terms as LoanTerms
@@ -344,6 +344,46 @@ class PostMove(Model):
     question: bool = False
 
 
+class CarriedForce(Model):
+    """One force as the season left it (SNC): whose, of what kind, how strong, where."""
+
+    feature_id: FeatureId
+    side: EntityId | None = None
+    piece: Label | None = None
+    tier: int = Field(ge=0, le=5)
+    places: tuple[EntityId, ...] = Field(min_length=1)
+
+
+class Carry(Model):
+    """What a season hands its successor, fixed from the state just before the reveal
+    (SNC). An allowlist: each nation's forces, office holders, posts, territory holders,
+    laws passed, arrangements, signed agreements and pools, and the ties between persons.
+    Aims, agenda, cursors, seats and every reveal grant stay behind. ``left`` counts what
+    was pending and is not carried, by kind. Engine only: it holds every side's forces."""
+
+    source: CampaignId
+    tick: int = Field(ge=0)
+    day: date | None = None
+    """The world's last day in the source season; None in a game with no world date."""
+    forces: tuple[CarriedForce, ...] = ()
+    offices: dict[AssetId, EntityId] = Field(default_factory=dict)
+    """Each office and the person or body holding it."""
+    posts: dict[AssetId, Post] = Field(default_factory=dict)
+    ties: dict[RelationshipId, Relationship] = Field(default_factory=dict)
+    """Each relationship between two persons."""
+    holders: dict[EntityId, Holding] = Field(default_factory=dict)
+    laws: tuple[Label, ...] = ()
+    """The key of each declared law passed."""
+    arrangements: dict[EntityId, Arrangement] = Field(default_factory=dict)
+    agreements: dict[Label, Agreement] = Field(default_factory=dict)
+    """Each agreement made; an offer still open is not one."""
+    pools: dict[EntityId, Pools] = Field(default_factory=dict)
+    """Each nation's pools, its service envelopes in them: a balance is carried once."""
+    left: dict[Label, int] = Field(default_factory=dict)
+    """How many of each kind of pending thing stayed behind: orders, offers, questions,
+    loans."""
+
+
 class _World(Model):
     """Fields common to truth and view."""
 
@@ -585,6 +625,15 @@ class State(_World):
     )
     """With ``cabinet_crisis`` on, each role's sealed choice by its round's slot
     (``crisis_choice_filed``, CRS). Sealed to the seat that chose."""
+    carry: Carry | None = Field(default=None, exclude_if=lambda v: v is None)
+    """With ``season_carry`` on, what the season hands its successor, fixed before the
+    reveal (``season_carried``, SNC). None until the season ends. Engine only."""
+    continuation: Label | None = Field(default=None, exclude_if=lambda v: v is None)
+    """With ``season_carry`` on, the world the next season is compiled from, set once by
+    ``campaign_created``; None: no successor. Engine only."""
+    continued_from: CampaignId | None = Field(default=None, exclude_if=lambda v: v is None)
+    """The season this one continues (``season_continued``); None in a first season, the
+    only kind that may have a successor. Engine only."""
     political_round: date | None = Field(default=None, exclude_if=lambda v: v is None)
     """With ``political_rounds`` on, the last round closed (``political_round_closed``,
     QDY): no act is filed for it or any round before it. None until the first day walked."""

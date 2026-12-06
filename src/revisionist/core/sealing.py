@@ -78,7 +78,9 @@ def needs_admin_read(event: Event) -> bool:
         return True
     if isinstance(p, ev.CardAmended | ev.AnswerPlanned | ev.AnswerMade | ev.MeasureEnacted):
         return True
-    if isinstance(p, ev.CabinetAimSet | ev.CabinetTaskSet | ev.CrisisSet):
+    if isinstance(p, ev.CabinetAimSet | ev.CabinetTaskSet | ev.CrisisSet | ev.SeasonCarried):
+        return True
+    if isinstance(p, ev.SeasonContinued):
         return True
     if isinstance(p, ev.QuantitySet) and p.quantity.scope is None:
         return True

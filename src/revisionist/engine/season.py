@@ -1,9 +1,10 @@
 """The end of a season (Layer 10 item 1e; spec §15).
 
-The host ends the season between ticks. The full reveal is ``reveal(Full)``
-applied as ordinary knowledge grants (decision 4), then ``season_ended`` names
-the winners and makes every goal public. A game with contests ends on its last
-deciding day, in the tick that reaches it; otherwise the host decides when.
+The host ends the season between ticks. With ``season_carry`` on, ``season_carried``
+first fixes what the season hands its successor (SNC). The full reveal is
+``reveal(Full)`` applied as ordinary knowledge grants (decision 4), then
+``season_ended`` names the winners and makes every goal public. A game with contests
+ends on its last deciding day, in the tick that reaches it; otherwise the host decides when.
 """
 
 from datetime import date
@@ -20,6 +21,7 @@ from revisionist.core.referee import Full, reveal
 from revisionist.core.state import State
 from revisionist.core.visibility import PUBLIC
 from revisionist.engine import campaign as cmp
+from revisionist.engine import season_carry
 from revisionist.engine.store import EventStore, load_state
 
 
@@ -50,8 +52,11 @@ def end_season(store: EventStore, campaign_id: CampaignId) -> list[str]:
         raise SeasonError(f"The season can only end in play, not in {state.phase.value}.")
     if state.frozen:
         raise SeasonError("A tick is in flight; let it finish first.")
+    payloads: list[ev.Payload] = []
+    if season_carry.on(state):
+        payloads.append(ev.SeasonCarried(carry=season_carry.prepare(state)))
     grants = reveal(state, Full(), state.tick)
-    payloads: list[ev.Payload] = [ev.DeltaApplied(intent_id=None, delta=g) for g in grants]
+    payloads += [ev.DeltaApplied(intent_id=None, delta=g) for g in grants]
     payloads.append(
         ev.SeasonEnded(winners=tuple(sorted(season_winners(state))), revealed=len(grants))
     )

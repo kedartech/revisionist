@@ -199,6 +199,10 @@ NEVER: frozenset[str] = frozenset(
         # and a seat learns of the round from its paper (CRS).
         "crisis_set",
         "crisis_choice_filed",
+        # The season's carry holds every side's forces; the successor game is where a
+        # seat meets what it carried (SNC), through the state that event folds in.
+        "season_carried",
+        "season_continued",
         # A holder's choice at a step on another seat's order is theirs until the
         # step's held due day takes it (SHS).
         "step_chosen",

@@ -3648,6 +3648,18 @@
       "CampaignCreated": {
         "additionalProperties": false,
         "properties": {
+          "continuation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Continuation"
+          },
           "kind": {
             "const": "campaign_created",
             "default": "campaign_created",
@@ -3993,6 +4005,175 @@
           }
         },
         "title": "CardsDeclared",
+        "type": "object"
+      },
+      "CarriedForce": {
+        "additionalProperties": false,
+        "description": "One force as the season left it (SNC): whose, of what kind, how strong, where.",
+        "properties": {
+          "feature_id": {
+            "title": "Feature Id",
+            "type": "string"
+          },
+          "piece": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Piece"
+          },
+          "places": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Places",
+            "type": "array"
+          },
+          "side": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Side"
+          },
+          "tier": {
+            "maximum": 5,
+            "minimum": 0,
+            "title": "Tier",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "feature_id",
+          "tier",
+          "places"
+        ],
+        "title": "CarriedForce",
+        "type": "object"
+      },
+      "Carry": {
+        "additionalProperties": false,
+        "description": "What a season hands its successor, fixed from the state just before the reveal\n(SNC). An allowlist: each nation's forces, office holders, posts, territory holders,\nlaws passed, arrangements, signed agreements and pools, and the ties between persons.\nAims, agenda, cursors, seats and every reveal grant stay behind. ``left`` counts what\nwas pending and is not carried, by kind. Engine only: it holds every side's forces.",
+        "properties": {
+          "agreements": {
+            "additionalProperties": {
+              "$ref": "#/$defs/Agreement"
+            },
+            "propertyNames": {
+              "maxLength": 60
+            },
+            "title": "Agreements",
+            "type": "object"
+          },
+          "arrangements": {
+            "additionalProperties": {
+              "$ref": "#/$defs/Arrangement"
+            },
+            "title": "Arrangements",
+            "type": "object"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Day"
+          },
+          "forces": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/CarriedForce"
+            },
+            "title": "Forces",
+            "type": "array"
+          },
+          "holders": {
+            "additionalProperties": {
+              "$ref": "#/$defs/Holding"
+            },
+            "title": "Holders",
+            "type": "object"
+          },
+          "laws": {
+            "default": [],
+            "items": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "title": "Laws",
+            "type": "array"
+          },
+          "left": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "maxLength": 60
+            },
+            "title": "Left",
+            "type": "object"
+          },
+          "offices": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Offices",
+            "type": "object"
+          },
+          "pools": {
+            "additionalProperties": {
+              "$ref": "#/$defs/Pools"
+            },
+            "title": "Pools",
+            "type": "object"
+          },
+          "posts": {
+            "additionalProperties": {
+              "$ref": "#/$defs/Post"
+            },
+            "title": "Posts",
+            "type": "object"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "tick": {
+            "minimum": 0,
+            "title": "Tick",
+            "type": "integer"
+          },
+          "ties": {
+            "additionalProperties": {
+              "$ref": "#/$defs/Relationship"
+            },
+            "title": "Ties",
+            "type": "object"
+          }
+        },
+        "required": [
+          "source",
+          "tick"
+        ],
+        "title": "Carry",
         "type": "object"
       },
       "CensorChoice": {
@@ -9635,6 +9816,39 @@
         "title": "HeldOrderEnded",
         "type": "object"
       },
+      "Holding": {
+        "additionalProperties": false,
+        "description": "A territory that has changed hands: its holder now, the one it was taken from, and\nthe day it was taken. Public.",
+        "properties": {
+          "holder": {
+            "title": "Holder",
+            "type": "string"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          },
+          "taken_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Taken From"
+          }
+        },
+        "required": [
+          "holder",
+          "on"
+        ],
+        "title": "Holding",
+        "type": "object"
+      },
       "HoldsArea": {
         "additionalProperties": false,
         "description": "A territory's holder now is ``holder`` (THL). Public.",
@@ -13915,6 +14129,44 @@
         "title": "Port",
         "type": "object"
       },
+      "Post": {
+        "additionalProperties": false,
+        "description": "A post that has changed hands, as the fold keeps it (PPP). Engine only.",
+        "properties": {
+          "holder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Holder"
+          },
+          "last": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Last"
+          },
+          "part": {
+            "$ref": "#/$defs/PostPart"
+          }
+        },
+        "required": [
+          "holder",
+          "part"
+        ],
+        "title": "Post",
+        "type": "object"
+      },
       "PostCause": {
         "description": "Why a post changed hands (PPP).",
         "enum": [
@@ -16691,6 +16943,46 @@
           "holder"
         ],
         "title": "Sealed",
+        "type": "object"
+      },
+      "SeasonCarried": {
+        "additionalProperties": false,
+        "description": "With ``season_carry`` on, what the season hands its successor (SNC): logged once,\nas the season ends, ahead of the reveal's grants, so it holds nothing the reveal\nadds. Engine only: it holds every side's forces. Never fed.",
+        "properties": {
+          "carry": {
+            "$ref": "#/$defs/Carry"
+          },
+          "kind": {
+            "const": "season_carried",
+            "default": "season_carried",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "carry"
+        ],
+        "title": "SeasonCarried",
+        "type": "object"
+      },
+      "SeasonContinued": {
+        "additionalProperties": false,
+        "description": "The first event of a successor season after its world: the source season's carry,\nits references renamed to this campaign's ids, laid over the world as compiled. Only\nin a campaign created from an ended season with ``season_carry`` on; once. Engine\nonly: it holds every side's forces. Never fed.",
+        "properties": {
+          "carry": {
+            "$ref": "#/$defs/Carry"
+          },
+          "kind": {
+            "const": "season_continued",
+            "default": "season_continued",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "carry"
+        ],
+        "title": "SeasonContinued",
         "type": "object"
       },
       "SeasonEnded": {
@@ -20306,6 +20598,8 @@
             "scheduled_event_fired": "#/$defs/ScheduledEventFired",
             "scheduled_event_skipped": "#/$defs/ScheduledEventSkipped",
             "sealed": "#/$defs/Sealed",
+            "season_carried": "#/$defs/SeasonCarried",
+            "season_continued": "#/$defs/SeasonContinued",
             "season_ended": "#/$defs/SeasonEnded",
             "seat_created": "#/$defs/SeatCreated",
             "seat_handover": "#/$defs/SeatHandover",
@@ -20450,6 +20744,12 @@
           },
           {
             "$ref": "#/$defs/SeasonEnded"
+          },
+          {
+            "$ref": "#/$defs/SeasonCarried"
+          },
+          {
+            "$ref": "#/$defs/SeasonContinued"
           },
           {
             "$ref": "#/$defs/GoalSet"
@@ -23718,6 +24018,175 @@
         ],
         "title": "CardPath",
         "type": "string"
+      },
+      "CarriedForce": {
+        "additionalProperties": false,
+        "description": "One force as the season left it (SNC): whose, of what kind, how strong, where.",
+        "properties": {
+          "feature_id": {
+            "title": "Feature Id",
+            "type": "string"
+          },
+          "piece": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Piece"
+          },
+          "places": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Places",
+            "type": "array"
+          },
+          "side": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Side"
+          },
+          "tier": {
+            "maximum": 5,
+            "minimum": 0,
+            "title": "Tier",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "feature_id",
+          "tier",
+          "places"
+        ],
+        "title": "CarriedForce",
+        "type": "object"
+      },
+      "Carry": {
+        "additionalProperties": false,
+        "description": "What a season hands its successor, fixed from the state just before the reveal\n(SNC). An allowlist: each nation's forces, office holders, posts, territory holders,\nlaws passed, arrangements, signed agreements and pools, and the ties between persons.\nAims, agenda, cursors, seats and every reveal grant stay behind. ``left`` counts what\nwas pending and is not carried, by kind. Engine only: it holds every side's forces.",
+        "properties": {
+          "agreements": {
+            "additionalProperties": {
+              "$ref": "#/$defs/Agreement"
+            },
+            "propertyNames": {
+              "maxLength": 60
+            },
+            "title": "Agreements",
+            "type": "object"
+          },
+          "arrangements": {
+            "additionalProperties": {
+              "$ref": "#/$defs/Arrangement"
+            },
+            "title": "Arrangements",
+            "type": "object"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Day"
+          },
+          "forces": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/CarriedForce"
+            },
+            "title": "Forces",
+            "type": "array"
+          },
+          "holders": {
+            "additionalProperties": {
+              "$ref": "#/$defs/Holding"
+            },
+            "title": "Holders",
+            "type": "object"
+          },
+          "laws": {
+            "default": [],
+            "items": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "title": "Laws",
+            "type": "array"
+          },
+          "left": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "maxLength": 60
+            },
+            "title": "Left",
+            "type": "object"
+          },
+          "offices": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Offices",
+            "type": "object"
+          },
+          "pools": {
+            "additionalProperties": {
+              "$ref": "#/$defs/Pools"
+            },
+            "title": "Pools",
+            "type": "object"
+          },
+          "posts": {
+            "additionalProperties": {
+              "$ref": "#/$defs/Post"
+            },
+            "title": "Posts",
+            "type": "object"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "tick": {
+            "minimum": 0,
+            "title": "Tick",
+            "type": "integer"
+          },
+          "ties": {
+            "additionalProperties": {
+              "$ref": "#/$defs/Relationship"
+            },
+            "title": "Ties",
+            "type": "object"
+          }
+        },
+        "required": [
+          "source",
+          "tick"
+        ],
+        "title": "Carry",
+        "type": "object"
       },
       "Cause": {
         "description": "What an incident is about.",
@@ -35190,6 +35659,17 @@
         "title": "Cards",
         "type": "object"
       },
+      "carry": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Carry"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
       "censor_choices": {
         "additionalProperties": {
           "$ref": "#/$defs/CensorChoice"
@@ -35230,6 +35710,31 @@
         },
         "title": "Contests",
         "type": "object"
+      },
+      "continuation": {
+        "anyOf": [
+          {
+            "maxLength": 60,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Continuation"
+      },
+      "continued_from": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Continued From"
       },
       "crises": {
         "additionalProperties": {

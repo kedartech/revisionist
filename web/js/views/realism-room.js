@@ -96,6 +96,13 @@ export function uiFor(gameId) {
   return ui;
 }
 
+/** Drop the room kept for `gameId` (its picks, drafts and notice), if it is the one held. */
+export function forgetRoom(gameId) {
+  if (ui.game !== gameId) return;
+  forgetNotice();
+  ui = freshUi(null);
+}
+
 /**
  * Who an order can go to: the inner circle, and a contact chosen from the messenger
  * ("Write them an order"), whose channels are the keys the order form posts. A contact

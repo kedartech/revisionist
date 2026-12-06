@@ -315,6 +315,79 @@ def test_a_person_s_last_player_claiming_another_frees_them(table: Web) -> None:
     assert new(guest, "pick", name=ROOSEVELT)["reply"] == f"You are {ROOSEVELT}."
 
 
+# --- the ended-game row and the route back ------------------------------------------------
+
+
+def ended(web: Web) -> tuple[Client, Client, CampaignId]:  # noqa: F811
+    """The season ends, then the host ends the game: both seats move to ``finished``."""
+    host, guest, cid = played(web)
+    status, out = host.call("/api/game/end", {})
+    assert status == 200 and not out["refused"], out
+    return host, guest, cid
+
+
+def row(client: Client, game: str) -> dict[str, Any]:
+    rows = [f for f in client.me()["finished"] if f["id"] == game]
+    assert len(rows) == 1, rows
+    return dict(rows[0])
+
+
+def test_only_the_host_s_ended_row_offers_the_next_season(table: Web) -> None:
+    """Mutant: drop the host check, and the guest's row offers it too."""
+    host, guest, cid = ended(table)
+    assert row(host, cid)["sequel"] is True
+    assert "sequel" not in row(guest, cid)
+
+
+def test_the_offer_is_gone_once_the_successor_is_open(table: Web) -> None:
+    """Mutant: keep offering after the one successor exists."""
+    host, _, cid = ended(table)
+    _, out = sequel(host, cid)
+    assert not out["refused"], out
+    assert "sequel" not in row(host, cid)
+
+
+def test_a_game_ended_before_its_season_did_offers_none(table: Web) -> None:
+    host, _ = table.signed_up("hostess")
+    assert not new(host, "ready", world=SOURCE)["refused"]
+    new(host, "pick", name=ROOSEVELT)
+    assert not new(host, "begin")["refused"]
+    cid = CampaignId(host.me()["game"]["id"])
+    assert not host.call("/api/game/end", {})[1]["refused"]
+    assert row(host, cid) == {"id": cid, "name": row(host, cid)["name"]}
+
+
+def test_a_world_with_no_next_season_keeps_its_row_as_it_was(table: Web) -> None:
+    host, _ = table.signed_up("hostess")
+    assert not new(host, "ready", world="autumn-1941")["refused"]
+    new(host, "pick", name=ROOSEVELT)
+    assert not new(host, "begin")["refused"]
+    cid = CampaignId(host.me()["game"]["id"])
+    store = cmp.open_store(table.db.app_dsn)
+    try:
+        season.end_season(store, cid)
+    finally:
+        store.close()  # type: ignore[attr-defined]
+    assert not host.call("/api/game/end", {})[1]["refused"]
+    assert sorted(row(host, cid)) == ["id", "name"]
+
+
+def test_the_preview_links_back_only_for_last_season_s_players(table: Web) -> None:
+    """Mutant: name the source to anyone in the successor, and a newcomer learns it."""
+    host, guest, cid = ended(table)
+    assert not sequel(host, cid)[1]["refused"]
+    code = new(host, "invite")["code"]
+    assert guest.seat("join", code=code) == JOINED_ZERO
+    back = {"id": cid, "name": row(host, cid)["name"]}
+    assert new(host, "opening")["sequel"]["source"] == back
+    assert new(guest, "opening")["sequel"]["source"] == back
+    newcomer, _ = table.signed_up("newcomer")
+    assert newcomer.seat("join", code=new(host, "invite")["code"]) == JOINED_ZERO
+    preview = new(newcomer, "opening")["sequel"]
+    assert "source" not in preview and preview["held_for_you"] is None
+    assert cid not in json.dumps(new(newcomer, "opening"))
+
+
 def test_each_claimed_seat_gets_its_own_opening(table: Web) -> None:
     host, guest, _, to = opened(table)
     new(host, "pick", name=ROOSEVELT)

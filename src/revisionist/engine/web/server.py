@@ -302,6 +302,7 @@ class App:
                 "live": [],
                 "finished": [
                     {"id": s.campaign_id, "name": sch.campaign_name(store, s.campaign_id)}
+                    | season_api.offer(store, account.account_id, s.campaign_id)
                     for s in WebSeats(store.conn).finished_for(account.account_id)
                 ],
             }

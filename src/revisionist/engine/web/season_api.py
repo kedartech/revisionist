@@ -20,9 +20,10 @@ from psycopg import errors
 
 from revisionist.core.ids import CampaignId, SeatId
 from revisionist.core.state import State
-from revisionist.engine import interlude
+from revisionist.engine import interlude, season_carry
 from revisionist.engine.ids import new_id
 from revisionist.engine.pg_store import PostgresEventStore
+from revisionist.engine.scheduler import campaign_name
 from revisionist.engine.store import StoreError, load_state
 from revisionist.engine.web.accounts import WebSeats
 from revisionist.engine.web.dossiers import world_key
@@ -67,6 +68,22 @@ def create(
     return _receipt(to)
 
 
+def offer(store: PostgresEventStore, account_id: str, source: CampaignId) -> dict[str, bool]:
+    """``{"sequel": True}`` for an ended game's row when ``account_id`` is its host and may
+    open its one successor now: the season ended with a carry, its world names a next
+    season, and none is open yet. Otherwise empty, and the row stays as it was."""
+    seats = WebSeats(store.conn)
+    if seats.host(source) != account_id:
+        return {}
+    name = world_key(store.read(source))
+    successor = interlude.successors().get(name) if name else None
+    if successor is None or seats.host(season_carry.successor_id(source, successor)):
+        return {}
+    if load_state(store, source).carry is None:
+        return {}
+    return {"sequel": True}
+
+
 def _last_season(store: PostgresEventStore, state: State) -> dict[str, str]:
     """Each person's name and the account that played them in the season before, from
     the web; empty for a first season."""
@@ -106,18 +123,23 @@ def held(
 
 
 def preview(store: PostgresEventStore, state: State, seat: SeatId) -> dict[str, Any] | None:
-    """The successor's public opening and who the caller played last season; None for
-    a first season."""
-    if state.continued_from is None:
+    """The successor's public opening and who the caller played last season, with the
+    ended game (``source``: id and name) for its reveal when the caller played in it;
+    None for a first season."""
+    source = state.continued_from
+    if source is None:
         return None
-    before = load_state(store, state.continued_from)
-    name = world_key(store.read(state.continued_from))
+    before = load_state(store, source)
+    name = world_key(store.read(source))
     if before.carry is None or name is None:
         return None
     texts = interlude.opening(interlude.load(interlude.path(name)), before.carry)
     me = WebSeats(store.conn).accounts(state.campaign_id).get(seat)
     mine = next((n for n, a in _last_season(store, state).items() if me and a == me), None)
-    return {"text": texts.get(interlude.PUBLIC_SCOPE, ""), "held_for_you": mine}
+    out: dict[str, Any] = {"text": texts.get(interlude.PUBLIC_SCOPE, ""), "held_for_you": mine}
+    if mine is not None:
+        out["source"] = {"id": source, "name": campaign_name(store, source)}
+    return out
 
 
 def claimed(store: PostgresEventStore, state: State) -> int:
@@ -136,5 +158,6 @@ __all__ = [
     "claimed",
     "create",
     "held",
+    "offer",
     "preview",
 ]

@@ -95,3 +95,20 @@ dialog.rl-wn::backdrop { background: var(--backdrop); }
 .rl-wn-actions .rl-wn-skip { background: transparent; color: var(--fg); }
 .rl-wn-actions button[hidden] { display: none; }
 .rl-wn-actions button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* The host's way into the next season, on an ended game's row */
+.rv-next { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.rv-next-status:empty { display: none; }
+.rv-next-status { margin: 0; color: var(--fg-muted); font-family: var(--font-chrome); }
+
+/* What a second season starts from, above its claim steps */
+.rl-sequel {
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  margin-block-end: var(--space-3);
+  color: var(--fg);
+}
+.rl-sequel h2 { margin: 0 0 var(--space-2); font-family: var(--font-chrome); }
+.rl-sequel p { margin: 0 0 var(--space-2); max-inline-size: 65ch; }
+.rl-sequel-text { border-inline-start: 2px solid var(--rule); padding-inline-start: var(--space-2); }

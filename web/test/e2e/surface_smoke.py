@@ -203,7 +203,7 @@ def start(page: Page) -> None:
     page.get_by_role("heading", name="Join a game").wait_for()
     if CODE == "new":
         page.get_by_role("link", name="Start a new game").click()
-        page.get_by_role("button", name="Start Autumn 1941").click()
+        page.get_by_role("button", name="Start Autumn 1941", exact=True).click()
         page.get_by_role("heading", name="Choose who you will play").wait_for(timeout=30_000)
         rs.show_everyone(page)
         rs.play_from_dossier(page, {}, "Franklin D. Roosevelt")

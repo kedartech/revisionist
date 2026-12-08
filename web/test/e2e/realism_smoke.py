@@ -254,7 +254,7 @@ def main() -> int:
         elif host:
             page.get_by_role("link", name="Start a new game").click()
             keep_one_path_nation(page, report)
-            page.get_by_role("button", name="Start Autumn 1941").click()
+            page.get_by_role("button", name="Start Autumn 1941", exact=True).click()
             page.get_by_role("heading", name="Choose who you will play").wait_for(timeout=30_000)
             opening_steps(page, report, "Franklin D. Roosevelt")
             page.unroute("**/api/new/opening")

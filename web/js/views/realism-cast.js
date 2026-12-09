@@ -1,19 +1,21 @@
 // A realism game choosing its people: the cast as cards that open a dossier, everyone else
 // who held power as a searchable table, and the host's invite and Begin. Begin plays the
 // opening crawl while the server sets the game up. A ready-made game opens on a nation, a
-// path and a person, with the cards behind "Show everyone". Units: realism-castcard.js,
+// path and a person, with the cards behind "Show everyone". After Begin the page fades to
+// black and the seat's own opening fades in. Units: realism-castcard.js,
 // realism-castlist.js, realism-castdossier.js, realism-crawl.js, realism-intro.js,
 // realism-opening.js.
 
 import { api } from '../api.js';
 import { h, reply } from '../dom.js';
+import { fadeToBlack } from '../motion.js';
 import { castLine } from '../realism-rules.js';
 import { browserStorage } from '../theme.js';
 import { header } from './frame.js';
 import { castCard } from './realism-castcard.js';
 import { castDossier } from './realism-castdossier.js';
 import { alreadyPlayed, castList, figureGroups, searchState } from './realism-castlist.js';
-import { beginStatus, crawlParagraphs, introCrawl, markReady } from './realism-crawl.js';
+import { beginStatus, crawlParagraphs, extendCrawl, introCrawl, markReady, openingParagraphs } from './realism-crawl.js';
 import { markIntro } from './realism-intro.js';
 import { openingInto } from './realism-opening.js';
 
@@ -45,6 +47,8 @@ export const CONFIRM_NOTE = 'You can change your mind until the host begins the 
 /** How long the client waits on Begin before it gives up the crawl and says so. */
 export const BEGIN_WAIT_MS = 5 * 60 * 1000;
 export const BEGIN_SLOW = 'The game is taking longer than usual to begin. Reload the page in a minute to see whether it has.';
+/** The opening's status line once Continue is pressed, while the room is drawn under it. */
+export const ENTERING = 'Opening your desk…';
 
 /** Pick `name`; the reply goes in `out`. One pick at a time across redraws. */
 function pick(out, name, refresh) {
@@ -171,14 +175,31 @@ async function beginOrGiveUp() {
 }
 
 /**
- * Begin, with the opening crawl over the page while the server works. Continue is held
- * until Begin has answered (`ready: false`, then `markReady`). A refused, failed or
- * too-slow Begin closes the crawl at once and says why; the crawl never holds a player on
- * a failure. Once Begin succeeds the crawl counts as seen, so the room opens on the
- * player's splash.
+ * The seat's own opening paragraphs, from its own view of `game` once Begin has made it a room
+ * (`realism.dossier.opening_paragraphs`); none for a view of another game or a failed read.
+ * Reads the seat's view only: no model, and no other seat's text.
+ */
+async function seatOpening(game) {
+  try {
+    const me = await api.me();
+    if (me?.game?.id !== game.id) return [];
+    return openingParagraphs(me.game.view?.realism?.dossier?.opening_paragraphs);
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Begin, with the opening over the page while the server works: the page fades to black, and
+ * the shared opening paragraph (the setting's crawl where the world has none) fades in. Continue
+ * is held until Begin has answered (`ready: false`, then `markReady`); by then the seat's own
+ * paragraphs have joined the crawl. A refused, failed or too-slow Begin closes the crawl at once
+ * and says why; the crawl never holds a player on a failure. Once Begin succeeds the crawl
+ * counts as seen, so the room opens on the player's splash. Continue keeps the crawl over the
+ * page until the room has drawn, so the cast never shows between the two.
  */
 async function beginWithCrawl(game, out, button, refresh) {
-  const paragraphs = crawlParagraphs(game.view.setting);
+  const paragraphs = openingParagraphs(game.view.setting?.opening_paragraphs, crawlParagraphs(game.view.setting));
   button.disabled = true;
   out.replaceChildren(h('p', { class: 'muted' }, 'Beginning…'), beginStatus());
   let crawl = null;
@@ -187,18 +208,29 @@ async function beginWithCrawl(game, out, button, refresh) {
     if (crawl?.open) crawl.close();
     crawl?.remove();
   };
+  const enter = async () => {
+    crawl?.querySelector('.rl-intro-status')?.replaceChildren(ENTERING);
+    try {
+      await refresh?.();
+    } catch (ex) {
+      out.replaceChildren(h('p', { class: 'form-error' }, ex.message));
+    } finally {
+      closeCrawl();
+    }
+  };
   if (paragraphs.length) {
     crawl = introCrawl({
       title: game.name,
       paragraphs,
       ready: false,
       onDone: () => {
-        closeCrawl();
-        if (ready) refresh?.();
+        if (ready) enter();
+        else closeCrawl();
       },
     });
     document.body.append(crawl);
     crawl.showModal();
+    fadeToBlack(crawl, crawl.querySelector('.rl-intro-crawl'));
     const status = crawl.querySelector('.rl-intro-status');
     status?.replaceChildren('Setting up the game…');
     status?.before(beginStatus());
@@ -212,6 +244,7 @@ async function beginWithCrawl(game, out, button, refresh) {
     }
     ready = true;
     markIntro(browserStorage(window), game.id, 'crawl');
+    if (crawl) extendCrawl(crawl, await seatOpening(game));
     // a browser may close a dialog on a repeated Esc even while its cancel is held
     if (crawl?.isConnected && crawl.open) markReady(crawl);
     else {

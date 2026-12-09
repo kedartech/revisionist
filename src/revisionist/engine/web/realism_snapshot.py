@@ -45,6 +45,7 @@ from revisionist.engine.directive import Proposal, channels
 from revisionist.engine.web import (
     agreements_api,
     battles_api,
+    cabinet_api,
     conferences_api,
     dossiers,
     economy_api,
@@ -1262,6 +1263,7 @@ def seat_realism(
         **_locks(state, seat),
         **_posts(state, seat),
         **_own_aim(state, seat),
+        **_cabinet(state, view),
     }
     out["capitals"] = home_api.capitals(state, view, out, log)
     return out
@@ -1272,6 +1274,13 @@ def _posts(state: State, seat: SeatId) -> dict[str, Any]:
     without the rule is sent what it was before."""
     found = posts_block(state, seat)
     return {} if found is None else {"posts": found}
+
+
+def _cabinet(state: State, view: View) -> dict[str, Any]:
+    """The seat's ``cabinet`` board (VSA); no key at all with ``office_remits`` off, so a
+    game without the rule is sent what it was before."""
+    found = cabinet_api.cabinet_snapshot(state, view)
+    return {} if found is None else {"cabinet": found}
 
 
 def _locks(state: State, seat: SeatId) -> dict[str, Any]:

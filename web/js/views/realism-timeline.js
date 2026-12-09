@@ -172,6 +172,15 @@ function row(m, onOpen) {
 }
 
 /**
+ * The next due day the list already shows, as "20 Oct": the day of the first of the seat's own
+ * marks that carries a due date it was sent; null when none does.
+ */
+function nextDue(marks) {
+  const m = marks.find((x) => x.due && x.day && dayKey(x.day) !== null);
+  return m ? dayShort(m.day) : null;
+}
+
+/**
  * `timelineStrip(rv, lines, { open, onToggle, onOpen })`: the strip for the map's foot, or null
  * when nothing in the view is dated. Its head is one button (Enter or a tap opens and closes
  * it); open, it lists the marks in date order and a row calls `onOpen(mark)`.
@@ -182,13 +191,15 @@ export function timelineStrip(rv, lines, { open = false, onToggle, onOpen } = {}
   const n = found.marks.length;
   const cap = found.ended ? `Season · ${found.span} days` : `${NO_END} · ${found.span} days`;
   const said = found.ended ? `${found.span} days to the season's end` : `${found.span} days to the last dated day; the season's end is not given`;
+  const next = nextDue(found.marks);
   const id = 'rl-tl-body';
   return h('section', { class: `rl-tl${open ? ' open' : ''}`, 'aria-label': TIMELINE_TITLE },
     h('button', {
       type: 'button', class: 'rl-tl-head', 'aria-expanded': String(open), 'aria-controls': id,
-      'aria-label': `${TIMELINE_TITLE}: ${n} dated ${n === 1 ? 'thing' : 'things'}, ${said}`, onclick: () => onToggle?.(),
+      'aria-label': `${TIMELINE_TITLE}: ${n} dated ${n === 1 ? 'thing' : 'things'}, ${said}${next ? `; next due ${next}` : ''}`, onclick: () => onToggle?.(),
     },
     h('span', { class: `rl-tl-cap${found.ended ? '' : ' no-end'}` }, cap),
+    next ? h('span', { class: 'rl-tl-next' }, `Next due ${next}`) : null,
     axis(found, rv.clock?.world_date ?? null),
     h('span', { class: 'rl-tl-chev', 'aria-hidden': 'true' }, open ? '▾' : '▴')),
     open ? h('div', { class: 'rl-tl-body', id },

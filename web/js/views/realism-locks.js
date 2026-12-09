@@ -101,6 +101,26 @@ export function lockCheck(rv, body, onArrive, { fresh = false } = {}) {
   return entry.answer;
 }
 
+/**
+ * `lockCheck` for each of `bodies`, with one `onArrive(changed)` once the last of their answers
+ * still out is in, `changed` saying whether any differs: a piece's lit moves are drawn once, not
+ * once per answer. Nothing is called when no answer was out.
+ */
+export function lockChecks(rv, bodies, onArrive) {
+  let out = 0;
+  let any = false;
+  const one = (changed) => {
+    any ||= changed;
+    out -= 1;
+    if (out === 0) onArrive(any);
+  };
+  for (const body of bodies) {
+    lockCheck(rv, body, one);
+    // an answer is only awaited while its check is out; a kept one calls nothing
+    if (body?.lever && checked.get(rv)?.get(keyOf(body))?.out) out += 1;
+  }
+}
+
 const answerOf = (r) => (r && !r.refused && typeof r.check === 'string'
   ? { check: r.check, who: r.who ?? null, reason: r.reason ?? '', ...(typeof r.price === 'string' && r.price ? { price: r.price } : {}) }
   : null);

@@ -316,14 +316,35 @@ class WebSeats:
         ).fetchall()
         return [WebSeat(CampaignId(r[0]), SeatId(r[1]), str(r[2]), r[3]) for r in rows]
 
-    def start(self, campaign_id: CampaignId, seat_id: SeatId, account_id: str) -> None:
-        """Make the account the host of a game it started from the web, and link it."""
+    def start(
+        self,
+        campaign_id: CampaignId,
+        seat_id: SeatId,
+        account_id: str,
+        at: datetime | None = None,
+    ) -> None:
+        """Make the account the host of a game it started from the web, and link it.
+        ``at`` is when it started, by the app's clock; the database's clock without it."""
         with self.conn.transaction():
-            self.conn.execute(
-                "INSERT INTO web_hosts (campaign_id, account_id) VALUES (%s, %s)",
-                (campaign_id, account_id),
-            )
+            if at is None:
+                self.conn.execute(
+                    "INSERT INTO web_hosts (campaign_id, account_id) VALUES (%s, %s)",
+                    (campaign_id, account_id),
+                )
+            else:
+                self.conn.execute(
+                    "INSERT INTO web_hosts (campaign_id, account_id, started_at)"
+                    " VALUES (%s, %s, %s)",
+                    (campaign_id, account_id, at),
+                )
             self.link(campaign_id, seat_id, account_id)
+
+    def started(self, campaign_id: CampaignId) -> datetime | None:
+        """When the game was started from the web; None for any other game."""
+        row = self.conn.execute(
+            "SELECT started_at FROM web_hosts WHERE campaign_id = %s", (campaign_id,)
+        ).fetchone()
+        return row[0] if row else None
 
     def host(self, campaign_id: CampaignId) -> str | None:
         """The account that started the game from the web; None for any other game."""
@@ -349,6 +370,13 @@ class WebSeats:
             "SELECT seat_id, account_id FROM web_seats"
             " WHERE campaign_id = %s AND finished_at IS NULL",
             (campaign_id,),
+        ).fetchall()
+        return {SeatId(seat): str(account) for seat, account in rows}
+
+    def played_by(self, campaign_id: CampaignId) -> dict[SeatId, str]:
+        """Seat to account, for one campaign, finished seats included."""
+        rows = self.conn.execute(
+            "SELECT seat_id, account_id FROM web_seats WHERE campaign_id = %s", (campaign_id,)
         ).fetchall()
         return {SeatId(seat): str(account) for seat, account in rows}
 

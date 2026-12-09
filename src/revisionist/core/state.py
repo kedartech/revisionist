@@ -13,7 +13,7 @@ from datetime import date, datetime
 from enum import StrEnum
 from typing import ClassVar, Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from revisionist.core._base import Label, Model
 from revisionist.core.aim_patterns import AimPatterns, OwnAim
@@ -58,16 +58,23 @@ from revisionist.core.ontology import (
     SeatKind,
 )
 from revisionist.core.realism.agenda import Mandate, MandateTemplate, PlayStyle
-from revisionist.core.realism.agreement import Agreements
+from revisionist.core.realism.agreement import Agreement, Agreements
 from revisionist.core.realism.answer import AnswerLog
+from revisionist.core.realism.arrangement import Arrangement
 from revisionist.core.realism.battle import Battle
+from revisionist.core.realism.cabinet_command import Aim as CabinetAim
+from revisionist.core.realism.cabinet_command import Task as CabinetTask
+from revisionist.core.realism.cabinet_crisis import Crisis, CrisisChoice, CrisisRun
 from revisionist.core.realism.card import CardFace, Desk, Post, SeatCard, Topic
 from revisionist.core.realism.conference import Conferences
 from revisionist.core.realism.defiance import Act, Defied, Incident, Verdict
+from revisionist.core.realism.delegation import Delegation
 from revisionist.core.realism.detect import Intelligence, Picture, Report
 from revisionist.core.realism.document import Document, DocumentView, Feed
-from revisionist.core.realism.economy import Economy
-from revisionist.core.realism.effect import EffectKind, RoutedOrder, RoutedOrderView
+from revisionist.core.realism.economy import Economy, Pools
+from revisionist.core.realism.effect import EffectKind, PoliticalAct, RoutedOrder, RoutedOrderView
+from revisionist.core.realism.force_loan import Loan
+from revisionist.core.realism.force_loan import Terms as LoanTerms
 from revisionist.core.realism.geography import Feature
 from revisionist.core.realism.groups import Groups
 from revisionist.core.realism.holders import Capture, Holding
@@ -76,7 +83,13 @@ from revisionist.core.realism.laws import Law
 from revisionist.core.realism.locks import Asked, HeldOrder, LockRow
 from revisionist.core.realism.offers import PricedOffer
 from revisionist.core.realism.pipeline import Order, Pipeline
+from revisionist.core.realism.program import Program
+from revisionist.core.realism.publication import CensorChoice, Publication, Review
 from revisionist.core.realism.quantity import Quantity
+from revisionist.core.realism.question import Question, QuestionChoice
+from revisionist.core.realism.remits import Remit
+from revisionist.core.realism.service_raising import Plan as RaisingPlan
+from revisionist.core.realism.service_raising import Raising
 from revisionist.core.realism.stance import Standing
 from revisionist.core.realism.territory import WorldMap
 from revisionist.core.realism.war import NewsEvent, Outlet, War, WarEnd
@@ -151,6 +164,38 @@ class Rule(StrEnum):
     """Weather by region and month changes steps, figures and air in the region (KWX)."""
     RAISING = "raising"
     """A nation raises a new piece of a kind at a site that can build it (RNC)."""
+    OFFICE_REMITS = "office_remits"
+    """Each office sees its own remit of the nation's books and papers (VSC)."""
+    POLITICAL_ACTIONS = "political_actions"
+    """One typed grammar of political acts on questions, posts, people and holdings (GRM)."""
+    POLITICAL_ROUNDS = "political_rounds"
+    """Political choices sealed and resolved at a dated daily round (QDY)."""
+    POLITICAL_PROGRAMS = "political_programs"
+    """An office's program and its holder's personal aims (PMG)."""
+    ARRANGEMENTS = "arrangements"
+    """Standing arrangements between offices, changed only by consent (ARG)."""
+    DELEGATIONS = "delegations"
+    """A bounded, revocable hand-over of part of an office's portfolio (DLG)."""
+    GROUP_ACTIONS = "group_actions"
+    """Appeals and concessions to domestic groups, and their suppression (GAC)."""
+    PUBLICATION = "publication"
+    """Papers published or withheld, with the censorship an office may order (PWH)."""
+    SERVICE_BUDGETS = "service_budgets"
+    """Monthly service budgets and seasonal allotments from the nation's output (BGT)."""
+    SERVICE_RAISING = "service_raising"
+    """A service raises forces from its own budget and owns their command (RAI)."""
+    FORCE_LOANS = "force_loans"
+    """A force lent from one service to another for a bounded task (LON)."""
+    POLITICAL_OPPOSITION = "political_opposition"
+    """A bounded opposition that moves against the government's program (OPM)."""
+    CABINET_COMMAND = "cabinet_command"
+    """The cabinet's aims guide the commanders nobody plays (CMR)."""
+    CABINET_CRISIS = "cabinet_crisis"
+    """One crisis the cabinet answers seat by seat at dated rounds (CRS)."""
+    WAKE_NARRATIVE = "wake_narrative"
+    """A public then a private account of each wake for each played seat (NAR)."""
+    SEASON_CARRY = "season_carry"
+    """What a season carries into its successor, fixed before the reveal (SNC)."""
 
 
 MODEL_READ_RULES = frozenset({Rule.WRITING, Rule.CLAUSE_READER, Rule.WRITTEN_ORDERS})
@@ -164,6 +209,35 @@ class Wake(Model):
     deadline: datetime
     committed: frozenset[SeatId] = frozenset()
     closed: bool = False
+
+
+class NarrativeBlock(Model):
+    """One block of a wake's narrative (``wake_narrative``): the public news every seat
+    reads, or one seat's private account written from its own projected view.
+
+    ``key`` names what the block was written from (game, wake, seat, prompt version and
+    the seat's projection), so a reload or a retried tick finds it and writes nothing new.
+    ``sources`` are the refs of the facts the text rests on, each one its reader may see.
+    """
+
+    wake: int = Field(ge=0)
+    """The tick whose wake the block tells."""
+    seat_id: SeatId | None = None
+    """The one seat a private block is for; None for the public news."""
+    key: str = Field(min_length=1, max_length=80)
+    text: str = Field(min_length=1, max_length=4000)
+    sources: tuple[str, ...] = ()
+    version: str = Field(min_length=1, max_length=120)
+    channels: tuple[str, ...] = ()
+    """The remit channels the seat read when the block was written; none for the news."""
+    fallback: bool = False
+    """True when the text is the plain account built from the facts, not a writer's."""
+
+    @model_validator(mode="after")
+    def _news_reads_no_channels(self) -> "NarrativeBlock":
+        if self.seat_id is None and self.channels:
+            raise ValueError("the public news is read by every seat and names no channels")
+        return self
 
 
 class RemovalWay(StrEnum):
@@ -268,6 +342,46 @@ class PostMove(Model):
     wake: int = Field(ge=-1)
     """The wake it was ordered in; -1 before the first wake opens."""
     question: bool = False
+
+
+class CarriedForce(Model):
+    """One force as the season left it (SNC): whose, of what kind, how strong, where."""
+
+    feature_id: FeatureId
+    side: EntityId | None = None
+    piece: Label | None = None
+    tier: int = Field(ge=0, le=5)
+    places: tuple[EntityId, ...] = Field(min_length=1)
+
+
+class Carry(Model):
+    """What a season hands its successor, fixed from the state just before the reveal
+    (SNC). An allowlist: each nation's forces, office holders, posts, territory holders,
+    laws passed, arrangements, signed agreements and pools, and the ties between persons.
+    Aims, agenda, cursors, seats and every reveal grant stay behind. ``left`` counts what
+    was pending and is not carried, by kind. Engine only: it holds every side's forces."""
+
+    source: CampaignId
+    tick: int = Field(ge=0)
+    day: date | None = None
+    """The world's last day in the source season; None in a game with no world date."""
+    forces: tuple[CarriedForce, ...] = ()
+    offices: dict[AssetId, EntityId] = Field(default_factory=dict)
+    """Each office and the person or body holding it."""
+    posts: dict[AssetId, Post] = Field(default_factory=dict)
+    ties: dict[RelationshipId, Relationship] = Field(default_factory=dict)
+    """Each relationship between two persons."""
+    holders: dict[EntityId, Holding] = Field(default_factory=dict)
+    laws: tuple[Label, ...] = ()
+    """The key of each declared law passed."""
+    arrangements: dict[EntityId, Arrangement] = Field(default_factory=dict)
+    agreements: dict[Label, Agreement] = Field(default_factory=dict)
+    """Each agreement made; an offer still open is not one."""
+    pools: dict[EntityId, Pools] = Field(default_factory=dict)
+    """Each nation's pools, its service envelopes in them: a balance is carried once."""
+    left: dict[Label, int] = Field(default_factory=dict)
+    """How many of each kind of pending thing stayed behind: orders, offers, questions,
+    loans."""
 
 
 class _World(Model):
@@ -459,6 +573,89 @@ class State(_World):
     incident_choices: dict[Label, Verdict] = Field(default_factory=dict, exclude_if=lambda v: not v)
     """Each open incident's sealed answer by its superior's seat (``incident_choice_filed``,
     DFY), until the due day lands it. Engine only: nobody else learns that it was given."""
+    political_acts: dict[str, PoliticalAct] = Field(
+        default_factory=dict, exclude_if=lambda v: not v
+    )
+    """With ``political_actions`` on, each filed political act by its seat and key
+    (``political_act_filed``, GRM). Engine only: sealed to the seat that filed it."""
+    raising_plans: dict[EntityId, RaisingPlan] = Field(
+        default_factory=dict, exclude_if=lambda v: not v
+    )
+    """With ``service_raising`` on, each nation's raising plan (``cards_declared``, RAI)."""
+    service_raisings: dict[str, Raising] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    """With ``service_raising`` on, each raising by a service by its id (``raising_set``,
+    RAI). Engine only: told to the seats of its chain."""
+    loan_terms: dict[EntityId, LoanTerms] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    """With ``force_loans`` on, each nation's loan terms (``cards_declared``, LON)."""
+    force_loans: dict[str, Loan] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    """With ``force_loans`` on, each force loan by its id (``loan_set``, LON). Engine only:
+    told to its offices."""
+    publication_reviews: dict[EntityId, Review] = Field(
+        default_factory=dict, exclude_if=lambda v: not v
+    )
+    """With ``publication`` on, each nation's review of publications (``cards_declared``,
+    PWH)."""
+    publications: dict[str, Publication] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    """With ``publication`` on, each publication by its id (``publication_set``, PWH).
+    Engine only: told to the seats it names."""
+    censor_choices: dict[str, CensorChoice] = Field(
+        default_factory=dict, exclude_if=lambda v: not v
+    )
+    """With ``publication`` on, each censor's sealed choice by publication and seat
+    (``censor_choice_cast``, PWH). Engine only: sealed to the censor's seat."""
+    delegations: dict[str, Delegation] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    """With ``delegations`` on, each grant by its id (``delegation_set``, DLG). Engine only:
+    told to the seats of its maker and of the person lent it."""
+    narratives: dict[str, NarrativeBlock] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    """With ``wake_narrative`` on, each written block by its key (``wake_narrative_written``).
+    The news is public; a seat's own account is told to that seat alone."""
+    cabinet_aims: dict[str, CabinetAim] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    """With ``cabinet_command`` on, each force's cabinet aim by its id (``cabinet_aim_set``,
+    CMR). Engine only."""
+    cabinet_tasks: dict[str, CabinetTask] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    """With ``cabinet_command`` on, each aim's latest task by the aim's id
+    (``cabinet_task_set``, CMR). Engine only."""
+    crises: dict[str, Crisis] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    """With ``cabinet_crisis`` on, the world's crisis by its key (``cards_declared``, CRS)."""
+    crisis_runs: dict[str, CrisisRun] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    """With ``cabinet_crisis`` on, each started crisis as it stands by its key
+    (``crisis_set``, CRS). Engine only."""
+    crisis_choices: dict[str, CrisisChoice] = Field(
+        default_factory=dict, exclude_if=lambda v: not v
+    )
+    """With ``cabinet_crisis`` on, each role's sealed choice by its round's slot
+    (``crisis_choice_filed``, CRS). Sealed to the seat that chose."""
+    carry: Carry | None = Field(default=None, exclude_if=lambda v: v is None)
+    """With ``season_carry`` on, what the season hands its successor, fixed before the
+    reveal (``season_carried``, SNC). None until the season ends. Engine only."""
+    continuation: Label | None = Field(default=None, exclude_if=lambda v: v is None)
+    """With ``season_carry`` on, the world the next season is compiled from, set once by
+    ``campaign_created``; None: no successor. Engine only."""
+    continued_from: CampaignId | None = Field(default=None, exclude_if=lambda v: v is None)
+    """The season this one continues (``season_continued``); None in a first season, the
+    only kind that may have a successor. Engine only."""
+    political_round: date | None = Field(default=None, exclude_if=lambda v: v is None)
+    """With ``political_rounds`` on, the last round closed (``political_round_closed``,
+    QDY): no act is filed for it or any round before it. None until the first day walked."""
+    questions: dict[str, Question] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    """With ``political_rounds`` on, each nation's questions by key (``cards_declared``,
+    QDY), moved by ``question_set``."""
+    question_choices: dict[str, QuestionChoice] = Field(
+        default_factory=dict, exclude_if=lambda v: not v
+    )
+    """Each member's sealed choice on a question, by ``question.choice_slot``
+    (``question_choice_cast``); read only when the question is decided."""
+    arrangements: dict[EntityId, Arrangement] = Field(
+        default_factory=dict, exclude_if=lambda v: not v
+    )
+    """With ``arrangements`` on, each nation's arrangement by the nation (``cards_declared``,
+    ARG), moved by ``arrangement_set``."""
+    remits: dict[AssetId, Remit] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    """With ``office_remits`` on, each office's remit by its post (``cards_declared``,
+    VSC), declared with the cards. The view reads only the seat's own remit."""
+    programs: dict[str, Program] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    """With ``political_programs`` on, each program by its key (``cards_declared``, PMG),
+    its measures moved by ``measure_enacted``. Engine only: no person's aim is in it."""
     chosen: dict[OrderId, dict[SeatId, bool]] = Field(
         default_factory=dict, exclude_if=lambda v: not v
     )
@@ -574,6 +771,9 @@ class View(_World):
     """Realism: the card of the person the viewer embodies, without its AI policy."""
     documents: dict[DocumentId, DocumentView] = Field(default_factory=dict)
     """Pages in scope that have arrived by today. Never a ``DocumentTruth``."""
+    narratives: tuple[NarrativeBlock, ...] = Field(default=(), exclude_if=lambda v: not v)
+    """With ``wake_narrative`` on, the news of every wake and the viewer's own accounts, in
+    wake order, the news first."""
     orders: dict[OrderId, Order] = Field(default_factory=dict)
     """The viewer's own orders only."""
     quantities: dict[QuantityId, Quantity] = Field(default_factory=dict)

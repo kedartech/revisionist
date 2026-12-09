@@ -287,7 +287,8 @@ test('the threats switch sits in the Military layer and is a pressed button', as
   assert.equal(r.ui.theatre.threats, true);
   assert.equal(r.view.querySelectorAll('button').find((b) => b.classList.contains('rl-rp-threats')).getAttribute('aria-pressed'), 'true');
   assert.ok(r.view.querySelectorAll('.rl-rp-threat').length > 0);
-  const econ = territoryView(rmap(), SHAPES, { layer: 'economy', threats: true, today: TODAY, px: DESK });
+  const econ = territoryView(rmap(), SHAPES, { layer: 'economy', heat: fixture.economy.heat, threats: true, today: TODAY, px: DESK });
+  assert.equal(econ.querySelectorAll('[aria-label="Layer"] button').find((b) => b.getAttribute('aria-pressed') === 'true').textContent, 'Economy');
   assert.equal(econ.querySelectorAll('button').find((b) => b.classList.contains('rl-rp-threats')), undefined);
   assert.equal(econ.querySelectorAll('g.rl-rp-mark').length, 0, 'reports are drawn in the Military layer only');
 });

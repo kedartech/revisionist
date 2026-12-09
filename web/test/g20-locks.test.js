@@ -158,6 +158,21 @@ test('a picked piece marks the lit move the server says is locked, with a padloc
   ], 'one check per lit move, each as the order would be filed');
 });
 
+test('the answers to a picked piece\'s checks redraw the map once, not once per answer', async () => {
+  const calls = stubApi();
+  const r = await room(seat());
+  r.ui.piece = { kind: 'force', name: LEVY };
+  const view = r.draw();
+  const fig = view.querySelector('figure.rl-map-figure');
+  let redraws = 0;
+  const replace = fig.replaceChildren.bind(fig);
+  fig.replaceChildren = (...nodes) => { redraws += 1; return replace(...nodes); };
+  await settle();
+  assert.equal(checks(calls).length, 2, 'both lit moves were checked');
+  assert.equal(redraws, 1, 'one redraw for the answers that came in together');
+  assert.ok(litArea(view, 'isle').classList.contains('locked'), 'and it shows the lock');
+});
+
 test('the piece sheet lists the piece\'s locked move with who can allow it, and no allowed one', async () => {
   stubApi();
   const rv = seat();
@@ -176,6 +191,20 @@ test('the piece sheet lists the piece\'s locked move with who can allow it, and 
   const none = piecePanel(rv, { kind: 'force', name: LEVY }, () => {}, {});
   await settle();
   assert.equal(none.querySelectorAll('.rl-piece-moves li').length, 0, 'none locked: nothing listed');
+});
+
+test('the piece sheet\'s locked moves are listed once all its checks are in, not once per answer', async () => {
+  stubApi();
+  const rv = seat();
+  locks.forgetChecks();
+  const panel = piecePanel(rv, { kind: 'force', name: LEVY }, () => {}, {});
+  const box = panel.querySelector('.rl-piece-moves');
+  let lists = 0;
+  const replace = box.replaceChildren.bind(box);
+  box.replaceChildren = (...nodes) => { lists += 1; return replace(...nodes); };
+  await settle();
+  assert.equal(lists, 1, 'one list for the answers that came in together');
+  assert.deepEqual(box.querySelectorAll('li').map((li) => li.getAttribute('data-area')), ['isle']);
 });
 
 test('with locks off a picked piece asks nothing and draws as today', async () => {

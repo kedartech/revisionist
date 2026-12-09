@@ -52,12 +52,16 @@ from revisionist.core.realism import (
     answering,
     apply,
     battle,
+    cabinet_command,
+    cabinet_crisis,
     conference,
     contests,
     defiance,
+    delegation,
     detect,
     economy,
     elections,
+    force_loan,
     groups,
     holders,
     ladder,
@@ -66,8 +70,18 @@ from revisionist.core.realism import (
     offers,
     office,
     opponents,
+    opposition,
+    political_action,
+    political_round,
     posts,
     process,
+    program,
+    publication,
+    remits,
+    service_budget,
+    service_raising,
+    territory,
+    war_rules,
 )
 from revisionist.core.realism.advance import Wake, next_wake
 from revisionist.core.realism.agenda import Ask
@@ -75,6 +89,7 @@ from revisionist.core.realism.arrivals import arrivals
 from revisionist.core.realism.card import Lever, ParamKind, ParamSpec, ParamValue, PostCause
 from revisionist.core.realism.document import DocumentView, Feed
 from revisionist.core.realism.effect import (
+    ActRequest,
     Appointment,
     Deal,
     Effect,
@@ -98,6 +113,7 @@ from revisionist.core.realism.pipelines import (
     waiting_on_human,
 )
 from revisionist.core.realism.press import news_pages
+from revisionist.core.realism.remits import Channel
 from revisionist.core.realism.resolvers import (
     ON_DAY,
     ON_ORDER,
@@ -110,16 +126,24 @@ from revisionist.core.realism.route import NOBODY, due_executions, held, route
 from revisionist.core.realism.war import polity_of
 from revisionist.core.realism.war_rules import contacts, order_refusal
 from revisionist.core.resolution import TickStage
-from revisionist.core.state import QuestionCause, State
+from revisionist.core.state import QuestionCause, Rule, State
 from revisionist.core.visibility import PUBLIC, Scope, Visibility, private_to
 from revisionist.core.world_compile import card_policy, object_id
 from revisionist.engine import campaign as cmp
 from revisionist.engine import season, session_zero
+from revisionist.engine import wake_narrative as narration
 from revisionist.engine.emit import Emitter, tail
 from revisionist.engine.estimate import aide_orders, estimate, reads_groups
 from revisionist.engine.ids import new_id
 from revisionist.engine.llm import Transport, TransportError
-from revisionist.engine.prose import ProseWriter, accepted, author_of, prose_prompt_version
+from revisionist.engine.prose import (
+    NarrativeWriter,
+    ProseWriter,
+    accepted,
+    author_of,
+    narrative_prompt_version,
+    prose_prompt_version,
+)
 from revisionist.engine.store import EventStore, load_state
 from revisionist.engine.tick import NotInPlayError, TickResult
 
@@ -189,11 +213,14 @@ def run_realism_tick(
     stop_after: TickStage | None = None,
     prose: ProseWriter | None = None,
     estimator: Transport | None = None,
+    narrator: NarrativeWriter | None = None,
 ) -> RealismTickResult:
     """Run (or resume) one realism tick. Safe to call again after a crash at any point.
 
     ``prose`` writes the pages; with none, the tick has no PROSE stage. ``estimator``
-    rules on parts no code rule covers; with none, the tick has no ESTIMATE stage."""
+    rules on parts no code rule covers; with none, the tick has no ESTIMATE stage.
+    ``narrator`` writes the wake's narrative with ``wake_narrative`` on; with none, each
+    block is the plain account built from its facts."""
     versions = versions or cmp.versions()
     state = load_state(store, campaign_id)
     if state.phase is not Phase.PLAY:
@@ -291,12 +318,53 @@ def run_realism_tick(
         if stopped(TickStage.PROSE):
             return finish(TickStage.PROSE)
 
+    _narrate(em, before + timedelta(days=1), new_today, narrator)
     digest = state_hash(em.state)
     em.commit([em.event(ev.TickClosed(state_hash=digest, costs=tuple(costs)))])
     em.store.save_snapshot(em.state)
     if season.due(em.state):
         season.end_season(em.store, campaign_id)
     return result.model_copy(update={"state_hash": digest})
+
+
+def _narrate(em: Emitter, since: date, until: date, writer: NarrativeWriter | None) -> None:
+    """The wake's narrative, with ``wake_narrative`` on: the news, public, and each played
+    seat's account, scoped to that seat alone. Each seat's blocks land as one batch with
+    their cost, so a resumed tick finds them by key and calls nobody again."""
+    if Rule.WAKE_NARRATIVE not in em.state.rules:
+        return
+    from revisionist.engine.web import limits  # the web package imports this module
+
+    events = list(em.store.read(em.state.campaign_id))
+    spent = sum(
+        c.usd
+        for e in events
+        if e.tick == em.state.tick
+        and isinstance(e.payload, ev.CostLogged)
+        and e.payload.purpose in limits.PLAYER_PURPOSES
+        for c in e.payload.costs
+    )
+    allowance = narration.Allowance(left_usd=max(limits.CEILING_USD - spent, 0.0))
+
+    def commit(built: narration.Built, seat: SeatId) -> None:
+        batch = [
+            em.event(
+                narration.event_for(b),
+                scope=PUBLIC if b.seat_id is None else private_to(b.seat_id),
+            )
+            for b in built.written
+        ]
+        if built.costs:
+            purpose = narration.PURPOSE
+            batch.append(
+                em.event(ev.CostLogged(seat_id=seat, purpose=purpose, costs=tuple(built.costs)))
+            )
+        em.commit(batch)
+        built.costs.clear()
+
+    narration.narrate(
+        em.state, events, since, until, writer, narrative_prompt_version(), allowance, commit
+    )
 
 
 def _estimate(em: Emitter, transport: Transport) -> None:
@@ -415,6 +483,32 @@ def _scope_of(state: State, payload: ev.Payload) -> Scope:
         return office.scope_of(state, payload.question)  # OFQ: the holder's nation's seats
     if isinstance(payload, ev.OfficeChoiceFiled):
         return office.choice_scope(payload.seat_id)  # OFQ: sealed to the seat that chose
+    if isinstance(payload, ev.PoliticalActFiled):
+        return political_action.scope(payload.act)  # GRM: sealed to the seat that acted
+    if isinstance(payload, ev.QuestionSet):
+        return political_round.question_scope(state, payload.question)  # QDY: its nation
+    if isinstance(payload, ev.QuestionChoiceCast):
+        return private_to(payload.choice.seat)  # QDY: sealed to the member's seat
+    if isinstance(payload, ev.ArrangementSet):  # ARG: its nation's seats
+        return political_action.arrangement_scope(state, payload.arrangement.nation)
+    if isinstance(payload, ev.BudgetSet):  # BGT: sealed to the splitting office's seat
+        return service_budget.scope(state, payload.budget.nation)
+    if isinstance(payload, ev.RaisingSet):  # RAI: the seats of its chain
+        return service_raising.scope(state, payload.raising)
+    if isinstance(payload, ev.LoanSet):  # LON: its offices
+        return force_loan.scope(state, payload.loan)
+    if isinstance(payload, ev.PublicationSet):  # PWH: the seats it names
+        return publication.scope(state, payload.publication)
+    if isinstance(payload, ev.DelegationSet):  # DLG: its maker's and its holder's seats
+        return delegation.scope(state, payload.delegation)
+    if isinstance(payload, ev.CensorChoiceCast):  # PWH: sealed to the censor's seat
+        return publication.choice_scope(payload.choice)
+    if isinstance(payload, ev.CabinetAimSet | ev.CabinetTaskSet):  # CMR: engine only
+        return cabinet_command.scope(state)
+    if isinstance(payload, ev.CrisisSet):  # CRS: engine only
+        return cabinet_crisis.scope(state)
+    if isinstance(payload, ev.CrisisChoiceFiled):  # CRS: sealed to the seat that chose
+        return private_to(payload.choice.seat_id)
     if isinstance(payload, ev.DocumentIssued):
         return payload.document.scope
     if isinstance(payload, ev.RelationshipSet):
@@ -452,16 +546,18 @@ def _scope_of(state: State, payload: ev.Payload) -> Scope:
     if isinstance(payload, ev.OrderDrafted) and payload.order.issuer not in actors.readers(state):
         return private_to(payload.order.issuer)
     if isinstance(payload, ev.PieceStepped):
-        return _nation_scope(state, payload.nation)
+        return _remit_scope(state, payload.nation, Channel.FORCES, _marked(state, payload))
     if isinstance(payload, ev.EconomySet):
-        return _nation_scope(state, payload.polity)
+        return _remit_scope(state, payload.polity, Channel.ECONOMY)
     if isinstance(payload, ev.GroupMoved):
-        return _nation_scope(state, payload.polity)  # true support: the nation's seats (GRP)
+        # true support: the nation's seats (GRP)
+        return _remit_scope(state, payload.polity, Channel.GROUPS)
     if isinstance(payload, ev.OfferMade):
-        return _nation_scope(state, payload.offer.nation)  # PRC: the bloc's nation's seats
+        # PRC: the bloc's nation's seats
+        return _remit_scope(state, payload.offer.nation, Channel.OFFERS)
     if isinstance(payload, ev.OfferSettled):
         settled = next(o for o in state.offers if o.offer_id == payload.offer_id)
-        return _nation_scope(state, settled.nation)
+        return _remit_scope(state, settled.nation, Channel.OFFERS)
     if isinstance(payload, ev.GroupProposed | ev.LossesHeld):
         # Engine only: the writing in waiting, the battle losses held (LSS).
         held = SeatId(derived_id(state.campaign_id, "engine-only", "groups"))
@@ -469,7 +565,7 @@ def _scope_of(state: State, payload: ev.Payload) -> Scope:
     if isinstance(payload, ev.ContestMoved | ev.ContestDecided):
         return state.contests[payload.contest_id].scope  # CON: the contest's own audience
     if isinstance(payload, ev.StepRefused):
-        return _nation_scope(state, payload.nation)
+        return _remit_scope(state, payload.nation, Channel.FORCES, _marked(state, payload))
     if isinstance(payload, ev.AgreementOffered):
         return agreement.parties_scope(state, payload.offer.parties)
     if isinstance(payload, ev.AgreementMade):
@@ -487,14 +583,14 @@ def _scope_of(state: State, payload: ev.Payload) -> Scope:
         return private_to(payload.seat_id)  # CNF: the voter's alone
     if isinstance(payload, ev.TradeSet):
         # True figures: sealed to the seats of the two nations the line joins.
-        a = _nation_scope(state, payload.line.exporter).known_by
-        b = _nation_scope(state, payload.line.importer).known_by
+        a = _remit_scope(state, payload.line.exporter, Channel.ECONOMY).known_by
+        b = _remit_scope(state, payload.line.importer, Channel.ECONOMY).known_by
         return Scope(visibility=Visibility.RESTRICTED, known_by=a | b)
     if isinstance(payload, ev.YieldChanged):
         # True figures: sealed to the holder's seats, or to no seat if it has none.
         owner = economy.holder(state, payload.area)
         if owner is not None:
-            return _nation_scope(state, owner)
+            return _remit_scope(state, owner, Channel.ECONOMY)
         held = SeatId(derived_id(state.campaign_id, "engine-only", "yield"))
         return Scope(visibility=Visibility.RESTRICTED, known_by=frozenset({held}))
     if isinstance(payload, ev.CaptureCounted):
@@ -510,6 +606,10 @@ def _scope_of(state: State, payload: ev.Payload) -> Scope:
         # Engine only: it names the true piece and whether the report is wrong (DET). A
         # seat gets the report in its view once it arrives, and on its source's page.
         held = SeatId(derived_id(state.campaign_id, "engine-only", "report"))
+        return Scope(visibility=Visibility.RESTRICTED, known_by=frozenset({held}))
+    if isinstance(payload, ev.MeasureEnacted):
+        # Engine only, like the program it moves (PMG): a seat learns of the outcome itself.
+        held = SeatId(derived_id(state.campaign_id, "engine-only", "program"))
         return Scope(visibility=Visibility.RESTRICTED, known_by=frozenset({held}))
     if isinstance(payload, ev.BattleOpened | ev.BattleRound | ev.BattleEnded):
         # Engine only: both sides' true strengths and the draws (BTL). Sealed to a seat
@@ -534,6 +634,31 @@ def _nation_scope(state: State, nation: EntityId) -> Scope:
     )
     held = seats or frozenset({SeatId(derived_id(state.campaign_id, "nation-seats", nation))})
     return Scope(visibility=Visibility.RESTRICTED, known_by=held)
+
+
+def _remit_scope(
+    state: State, nation: EntityId, channel: Channel, own: frozenset[SeatId] = frozenset()
+) -> Scope:
+    """``_nation_scope`` narrowed, with ``office_remits`` on (VSC), to the seats whose remit
+    or live grant opens ``channel`` and to ``own`` (the seats the fact is theirs)."""
+    seats = _nation_scope(state, nation).known_by
+    kept = remits.readers(state, seats, channel) | (own & seats)
+    if kept == seats:
+        return _nation_scope(state, nation)
+    held = kept or frozenset({SeatId(derived_id(state.campaign_id, "nation-seats", nation))})
+    return Scope(visibility=Visibility.RESTRICTED, known_by=held)
+
+
+def _marked(state: State, payload: ev.PieceStepped | ev.StepRefused) -> frozenset[SeatId]:
+    """The seats that command the piece the step names by its mark."""
+    if not remits.on(state):
+        return frozenset()
+    return frozenset(
+        s
+        for f in state.features.values()
+        if territory.mark_key(state, payload.nation, f) == payload.mark
+        for s, _ in war_rules.commanders(state, f.feature_id)
+    )
 
 
 def _amend(em: Emitter, events: Sequence[Event]) -> list[Event]:
@@ -610,7 +735,12 @@ def _walk(em: Emitter, events: Sequence[Event], before: date, until: date) -> li
         state = replay(batch, initial=state)
         out.extend(batch)
 
-    add(actors.unseated(state, [*answering.answerers(state), *answering.askable(state)]))
+    add(
+        actors.unseated(
+            state,
+            [*answering.answerers(state), *answering.askable(state), *opposition.people(state)],
+        )
+    )
     begun: State | None = state  # moves the carried-in orders start begin on the first day
     wake_start = dict(state.opponents)
     walk_from, walk_mark = state, len(out)  # CON: each move reads from the last read on
@@ -631,11 +761,21 @@ def _walk(em: Emitter, events: Sequence[Event], before: date, until: date) -> li
         day_from, day_mark = state, len(out)  # GRP: the day's happenings are read from here
         for move_id in ladder.due(state):  # LDR: changes ordered a wake ago land
             add(ladder.land(state, move_id, day))
+        add(political_action.settle(state, day))  # ARG: a change decided before today
+        add(delegation.walk(state, day))  # DLG: a grant that no longer authorizes closed
+        for act in political_action.due(state, day):  # GRM: a round's acts, in fixed order
+            add(political_action.resolve(state, act, day))
         for question_id in office.due(state, day):  # OFQ: a sitting on its day decides
             add(office.sit(state, question_id, day))
         add(office.arising(state, day))  # OFQ: an order's or a term's question opens
         add(elections.walk(state, day))  # ELE: a post's election told, put, and chambers redrawn
         add(posts.walk(state, day))  # PPP: a vacant post to its successor, before any step
+        add(political_round.walk(state, day))  # QDY: the day's round closed, its acts resolved
+        add(opposition.walk(state, day))  # OPM: an unplayed opponent files for a later round
+        add(service_budget.walk(state, day))  # BGT: requests opened, the month split
+        add(service_raising.walk(state, day))  # RAI: a silent answer's default, pieces stand
+        add(force_loan.walk(state, day))  # LON: a silent step's default, end days
+        add(publication.walk(state, day))  # PWH: a publication decided on its due day
         add(offers.batch(state, day))  # PRC: the wake's offers, settled before a vote
         for incident in defiance.due(state, day):  # DFY: the sealed choice, else the card
             found = state.incidents[incident]
@@ -689,6 +829,7 @@ def _walk(em: Emitter, events: Sequence[Event], before: date, until: date) -> li
         add(groups.drift(state, day))  # GRP: on a Monday, toward the baseline
         add(office.turning(state, day))  # TUR: a base under its line warns, then asks
         add(offers.walk(state, day))  # PRC: a measure decided, a promise on its due day
+        add(program.walk(state, day))  # PMG: a program's measure whose outcome holds
         read = [e.payload for e in out[walk_mark:]]
         add(contests.moves(state, walk_from, read, day - timedelta(days=1), day))  # CON
         walk_from, walk_mark = state, len(out)
@@ -707,6 +848,10 @@ def _walk(em: Emitter, events: Sequence[Event], before: date, until: date) -> li
         out.extend(docs)
         add(mandates.settle_due(state, day))
         add(mandates.issue_due(state, day))
+        for task in cabinet_command.due(state, day):  # CMR: a due task, in fixed order
+            add(cabinet_command.resolve(state, task, day))
+        add(cabinet_command.walk(state, day))  # CMR: each new aim's task, sealed
+        add(cabinet_crisis.walk(state, day))  # CRS: started, a round fixed, or drawn
         planned = answering.plan(state, day, since=before, between=between)
         add(planned)
         while made := answering.make(state, day):
@@ -866,6 +1011,25 @@ def send_anyway(
     return sent
 
 
+def choose_crisis(
+    store: EventStore,
+    campaign_id: CampaignId,
+    seat: SeatId,
+    crisis: str,
+    role: str,
+    choice: str,
+) -> ev.CrisisChoiceFiled:
+    """The seat's sealed choice for its role in the crisis's current round (CRS), dated
+    today; a later one replaces it. Raises ``ValueError`` with the seat's words."""
+    state = load_state(store, campaign_id)
+    today = state.in_world_date
+    if today is None:
+        raise ValueError(cabinet_crisis.REFUSAL)
+    filed = cabinet_crisis.choose(state, seat, crisis, role, choice, today)
+    _append_all(store, state, [(filed, _scope_of(state, filed))], seat)
+    return filed
+
+
 def answer_incident(
     store: EventStore, campaign_id: CampaignId, seat: SeatId, incident_id: str, verdict: str
 ) -> ev.IncidentChoiceFiled:
@@ -920,6 +1084,19 @@ def choose_office(
     _append_all(store, state, [(chosen, office.choice_scope(seat))], seat)
 
 
+def cabinet_action(
+    store: EventStore, campaign_id: CampaignId, seat: SeatId, request: ActRequest
+) -> None:
+    """The seat's political act filed as a sealed intent for its round (GRM); a retry
+    under the same key files nothing. Raises ``political_action.ActRefusedError``."""
+    state = load_state(store, campaign_id)
+    today = state.in_world_date
+    if today is None:
+        raise political_action.ActRefusedError
+    filed = political_action.cabinet_action(state, seat, request, today)
+    _append_all(store, state, [(p, _scope_of(state, p)) for p in filed], seat)
+
+
 def open_office_question(
     store: EventStore, campaign_id: CampaignId, post: AssetId, cause: QuestionCause
 ) -> ev.OfficeQuestionOpened:
@@ -963,7 +1140,8 @@ def make_offer(
     if today is None:
         raise ValueError(offers.NOT_ON)
     made = offers.offer(state, seat, bloc, measure, price, today)
-    _append_all(store, state, [(made, _nation_scope(state, made.offer.nation))], seat)
+    sealed = _remit_scope(state, made.offer.nation, Channel.OFFERS, frozenset({seat}))
+    _append_all(store, state, [(made, sealed)], seat)
     return made.offer
 
 
@@ -1113,10 +1291,19 @@ def _fits(spec: ParamSpec, raw: str) -> ParamValue:
 
 
 def _place(state: State, spec: ParamSpec, raw: str) -> str:
-    """A destination: one of the form's own choices, or any place with a position."""
-    if raw in spec.choices or place_named(state, raw) is not None:
+    """A destination: one of the form's own choices, any place with a position, or with
+    territories on, any area of the board."""
+    if raw in spec.choices or place_named(state, raw) is not None or _board_area(state, raw):
         return raw
     raise ValueError(f"{spec.name}: {raw!r} is not a place on the map")
+
+
+def _board_area(state: State, key: str) -> bool:
+    """Whether ``key`` names a territory or sea zone of the board, with ``territories`` on."""
+    if not territory.on(state):
+        return False
+    assert state.map is not None
+    return key in {t.key for t in state.map.territories} | {z.key for z in state.map.sea_zones}
 
 
 def _force(state: State, spec: ParamSpec, raw: str) -> str:

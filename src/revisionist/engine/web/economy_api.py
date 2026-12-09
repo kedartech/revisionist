@@ -19,25 +19,36 @@ it would arrive and the pools after, and the raising check's words when it may n
 filed now (``production.raise_refusal``, the check filing runs); and ``raising``: every
 piece the nation is raising, with its place and its day. Both are of the seat's own nation
 only: no other nation's place, cost or raising reaches the payload.
+
+``heat`` (EHV) is the economy heat layer, made by ``economy_heat`` from the seat's ``View``
+and whether it is held to its post: the band edges, public and fixed (``HEAT_SCALE``), and
+every land territory with the output it yields a month and the seat's reading day, both
+None for a territory the seat does not know. It knows its own nation's territories only,
+and none when held to its post, which is what the block's own territories already carry.
+A board printing no output has no layer.
 """
 
+from collections.abc import Sequence
 from datetime import date, timedelta
 from typing import Literal
 
 from revisionist.core.ids import EntityId, OrderId, PipelineId, SeatId, derived_id
 from revisionist.core.ontology import EntityKind
-from revisionist.core.project import at_post
+from revisionist.core.project import at_post, held_to
 from revisionist.core.realism import battle, economy, holders, territory, trade
 from revisionist.core.realism import resolvers as rs
 from revisionist.core.realism.card import Lever
 from revisionist.core.realism.kinds import PieceKind, Role
 from revisionist.core.realism.pipeline import Order, OrderStatus
+from revisionist.core.realism.remits import Channel
 from revisionist.core.realism.resolvers import production
 from revisionist.core.realism.war import at_war, polity_of
 from revisionist.core.state import State, View
 from revisionist.engine.web.realism_api import (
     EconomyBlock,
     EconomyFigure,
+    EconomyHeat,
+    EconomyHeatEntry,
     EconomyIncome,
     EconomyOwn,
     EconomyPools,
@@ -314,9 +325,9 @@ def _figures_of(state: State, kind: PieceKind) -> PieceFigures | None:
 
 def places(state: State, view: View, own: EntityId, today: date) -> list[RaisePlace]:
     """Each place where the seat's own forms can raise, by key; none for a seat held to
-    its post, whose pools are its government's books."""
+    its post or whose remit shuts the economy, whose pools are its government's books."""
     seat = view.viewer
-    if at_post(state, seat):
+    if held_to(state, seat, Channel.ECONOMY):
         return []
     pools = view.economy.pools.get(own, economy.Pools())
     due = _raising(state, own, today)
@@ -340,15 +351,54 @@ def places(state: State, view: View, own: EntityId, today: date) -> list[RaisePl
     return [out[k] for k in sorted(out)]
 
 
+HEAT_SCALE: tuple[float, ...] = (0.0, 1.0, 5.0, 10.0, 20.0)
+"""The heat layer's five band edges, in output a month; the last band is open-ended.
+[proposed] placeholders, not edges set from the spread of the 1941 world's output."""
+
+
+def economy_heat(
+    view: View, day: date, scale: Sequence[float], *, post: bool
+) -> EconomyHeat | None:
+    """The heat layer as ``view`` knows it on ``day``, with the band edges ``scale``; None
+    when no territory of the board prints an output yield. With ``post`` (the seat held to
+    its post or shut out of the economy by its remit, ``project.held_to``, which the view
+    does not carry) it knows no territory."""
+    board = view.map
+    kinds = view.kinds
+    output = frozenset(
+        k
+        for k, r in (kinds.resources.items() if kinds is not None else ())
+        if r.role is Role.OUTPUT
+    )
+    if board is None or not any(output & t.yields.keys() for t in board.territories):
+        return None
+    own = None if post else own_nation(view)
+    entries: list[EconomyHeatEntry] = []
+    for t in sorted(board.territories, key=lambda t: t.key):
+        if own is None or economy.holder(view, t.area) != own:
+            entries.append(EconomyHeatEntry(territory_key=t.key, value=None, as_of=None))
+            continue
+        made = sum(v for k, v in economy.working(view, t.area, day).items() if k in output)
+        share = economy.factor(view, t.area, Role.OUTPUT, day)
+        entries.append(
+            EconomyHeatEntry(
+                territory_key=t.key, value=round(made * share, 6), as_of=day.isoformat()
+            )
+        )
+    return EconomyHeat(scale=[float(edge) for edge in scale], entries=entries)
+
+
 def block(state: State, view: View) -> EconomyBlock | None:
-    """The ``economy`` block; None with ``economy`` off. A commander held to his post gets
-    of his own nation its fuel stock and months of fuel only: its income, other pools and
-    territories' yields are his government's books."""
+    """The ``economy`` block; None with ``economy`` off. A commander held to his post, or a
+    seat whose remit and live grants do not open the economy, gets of his own nation its
+    fuel stock and months of fuel only: its income, other pools, territories' yields and
+    raising places are his government's books, and the seat shut out by its remit does not
+    read the raisings either."""
     day = view.in_world_date
     if not economy.on(state) or day is None:
         return None
     own = own_nation(view)
-    post = at_post(state, view.viewer)
+    post = held_to(state, view.viewer, Channel.ECONOMY)
     mine: EconomyOwn | None = None
     if own is not None:
         mine = EconomyOwn(
@@ -360,8 +410,26 @@ def block(state: State, view: View) -> EconomyBlock | None:
         )
         if production.raising_on(state):
             mine["places"] = places(state, view, own, day)
-            mine["raising"] = raising_lines(state, own, day)
-    return EconomyBlock(day=day.isoformat(), figures=_figures(state, view, own), own=mine)
+            # a commander held to his post still reads his nation's raisings; a seat
+            # whose remit shuts the economy does not
+            shut = post and not at_post(state, view.viewer)
+            mine["raising"] = [] if shut else raising_lines(state, own, day)
+    return EconomyBlock(
+        day=day.isoformat(),
+        figures=_figures(state, view, own),
+        own=mine,
+        heat=economy_heat(view, day, HEAT_SCALE, post=post),
+    )
 
 
-__all__ = ["Holdings", "area_key", "block", "nation", "own_nation", "places", "raising_lines"]
+__all__ = [
+    "HEAT_SCALE",
+    "Holdings",
+    "area_key",
+    "block",
+    "economy_heat",
+    "nation",
+    "own_nation",
+    "places",
+    "raising_lines",
+]

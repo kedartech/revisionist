@@ -26,7 +26,7 @@ from revisionist.core.realism import bases, territory
 from revisionist.core.realism.groups import ABANDONED_TIMES
 from revisionist.core.state import MODEL_READ_RULES, Rule
 from revisionist.core.world import CardDecl, WorldFile
-from revisionist.core.world_compile import compile_world, resolve_keys
+from revisionist.core.world_compile import GOVERNMENT_NEEDS, compile_world, resolve_keys
 from revisionist.engine import campaign as cmp
 from revisionist.engine import session_zero
 from revisionist.engine.store import MemoryStore, load_state
@@ -44,9 +44,14 @@ UNBUILT = {Rule.AIDE_NOTE, Rule.PEACE, Rule.POST_VIEW}
 PIECE_RULES = {Rule.KINDS_IN_BATTLE, Rule.WEATHER, Rule.RAISING}
 """The three piece rules: the world names its kinds, weather and raising places (KSC), and
 whether they are switched on is the playable report's."""
-RULES = set(Rule) - {Rule.PLAYABLE_RULE} - set(MODEL_READ_RULES) - UNBUILT - PIECE_RULES
+GOVERNMENT = set(GOVERNMENT_NEEDS)
+"""The government table's switches: a world names one only once its handler is built."""
+RULES = (
+    set(Rule) - {Rule.PLAYABLE_RULE} - set(MODEL_READ_RULES) - UNBUILT - PIECE_RULES - GOVERNMENT
+)
 """Every rule on except the playable rule, whose report goes to Josh first, the three read
-by a live model, those no code reads yet, and the three piece rules."""
+by a live model, those no code reads yet, the three piece rules and the government
+table's switches."""
 KINDS = {
     "infantry": ("land", "infantry"),
     "cavalry": ("land", "cavalry"),

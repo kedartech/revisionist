@@ -1,13 +1,13 @@
 // The map-first room gives the map the screen (RMT), one test or more per rule, on a seat built
-// here with 21 nations: 1. everything above the map is one bar (the date, the wake's clock with
+// here with 21 nations: 1. everything above the map is one bar (the identity chip, the date, the wake's clock with
 // the players done, the three aim marks, one Nations control, the sheet tabs, Done and the game
 // menu); 2. the nations' figures and bands, the come-back line and the first-day card are not
-// above the map: the Nations control opens the chips in a sheet, the come-back line heads "What
-// needs you" and the first-day card is its first row; 3. the status line sits over the map's
+// above the map: the Nations control opens the chips in a sheet, the come-back line is not drawn
+// in the map-first room and the first-day card is the first row of "What needs you"; 3. the status line sits over the map's
 // lower edge and takes no row; 4. the map keeps a floor of 320 px and the room scrolls under it;
 // 5. what the room puts over the map is measured by the browser smoke; 6. the room hands the map
 // `overlay` and `onFull`; 7. an aim mark shows its status by shape and opens the aims; 8. a line
-// of the list is one row that opens in place. Keeps: the Classic layout is drawn as today.
+// of the list is one row that opens in place, with its action beside it. Keeps: the Classic layout is drawn as today.
 // Mutants: the chips left above the map; the map squeezed under its floor instead of the room
 // scrolling; the first-day card unreachable after the move.
 // Run: node --test web/test/
@@ -87,9 +87,10 @@ test('everything above the map in the map-first room is one bar', () => {
   assert.equal(root.querySelector('.rl-strip'), null, 'nor the status strip');
 });
 
-test('the bar holds the date, the clock with the players done, the aims, the group tabs, the chat button, Done and the menu', () => {
+test('the bar holds the identity chip, the date, the clock with the players done, the aims, the group tabs, the chat button, Done and the menu', () => {
   const { root } = room(seat());
   const bar = root.querySelector('.rl-roombar');
+  assert.ok(bar.firstElementChild.classList.contains('rl-chip'), 'the identity chip, first');
   assert.ok(words(bar.querySelector('.rl-bar-date')).includes('1941'), 'the date');
   const clock = bar.querySelector('.rl-bar-clock');
   assert.ok(clock, 'the clock for the wake\'s close');
@@ -116,7 +117,10 @@ test('what the page header held is reachable from the game menu', () => {
   const menu = root.querySelector('dialog.rl-menu');
   const names = menu.querySelectorAll('button').map(words);
   assert.ok(names.includes('Autumn 1941'), 'the campaign\'s name opens the setting');
-  assert.ok(names.includes('Franklin D. Roosevelt'), 'the seat\'s name opens the dossier');
+  assert.ok(!names.includes('Franklin D. Roosevelt'), 'the seat\'s name is the bar\'s chip, not a menu button');
+  const chip = root.querySelector('.rl-roombar .rl-chip');
+  assert.equal(chip.getAttribute('aria-haspopup'), 'dialog');
+  assert.match(chip.getAttribute('aria-label'), /^Franklin D\. Roosevelt, .*: open the dossier$/, 'the chip opens the dossier');
   assert.ok(names.includes('Report'));
   assert.ok(names.includes('Sign out'));
   assert.ok(words(menu).includes('Signed in as josh'));
@@ -150,14 +154,13 @@ test('with neither an economy nor a reading at home World has no Nations part', 
   assert.deepEqual(now().querySelectorAll('.rl-over .rl-parts button').map((b) => b.getAttribute('data-sheet')), ['diplomacy']);
 });
 
-test('the come-back line heads What needs you', () => {
+test('the come-back line is not drawn in the map-first room: What needs you opens on its heading and lines', () => {
   const { root } = room(seat());
   const list = root.querySelector('.rl-needs');
-  const line = list.querySelector('.rl-comeback');
-  assert.ok(line, 'the come-back line is in the list');
-  assert.ok(words(line).startsWith('When you come back'));
+  assert.equal(root.querySelectorAll('.rl-comeback').length, 0, 'no come-back line anywhere in the room');
+  assert.ok(!words(list).includes('When you come back'));
   const kids = list.children;
-  assert.ok(kids[0].classList.contains('rl-needs-head') && kids[1] === line, 'right under the list\'s heading');
+  assert.ok(kids[0].classList.contains('rl-needs-head') && kids[1].classList.contains('rl-needs-lines'), 'the lines right under the list\'s heading');
 });
 
 test('the first-day card is the first row of What needs you, opens in place and can be dismissed', () => {
@@ -265,7 +268,7 @@ test('every shape the marks draw is set apart: met, at risk and failed', () => {
 
 // rule 8: a line is one row that opens in place
 
-test('a line of What needs you is one row: its kind\'s mark, its title and its due day; it opens to the detail and its action', () => {
+test('a line of What needs you is one row: its kind\'s mark, its title and its due day, its action beside it; it opens to the detail', () => {
   const rv = seat((r) => { r.agenda = { ...r.agenda, items: [{ id: 'A1', kind: 'Order', text: 'A matter.', issuer: 'The President', issued: '1941-10-01', deadline: '1941-10-20', options: [] }] }; });
   const { root, now } = room(rv);
   const row = root.querySelectorAll('.rl-needs .rl-need').find((r) => r.getAttribute('data-need') === 'A1');
@@ -275,13 +278,14 @@ test('a line of What needs you is one row: its kind\'s mark, its title and its d
   assert.equal(words(head.querySelector('.rl-need-what')), 'A matter.');
   assert.ok(words(head.querySelector('.rl-need-due')).startsWith('Due'));
   assert.ok(row.querySelector('.rl-need-detail').hasAttribute('hidden'), 'the detail is folded');
+  assert.equal(row.querySelector('.rl-need-act').parentNode, head.parentNode, 'the action beside the row, not folded');
   head.click();
   const open = now().querySelectorAll('.rl-needs .rl-need').find((r) => r.getAttribute('data-need') === 'A1');
   assert.equal(open.querySelector('.rl-need-row').getAttribute('aria-expanded'), 'true', 'kept over the redraw');
   const detail = open.querySelector('.rl-need-detail');
   assert.equal(detail.hasAttribute('hidden'), false);
   assert.ok(words(detail).includes('From The President'));
-  assert.ok(detail.querySelector('.rl-need-act'), 'its action');
+  assert.ok(open.querySelector('.rl-need-act'), 'its action');
 });
 
 // keeps: the Classic layout as today

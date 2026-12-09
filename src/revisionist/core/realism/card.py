@@ -23,6 +23,7 @@ from revisionist.core._base import Label, Model
 from revisionist.core.ids import AssetId, EntityId, FeatureId, FeedId, PipelineId
 from revisionist.core.realism.answer import Answer, ParamValue
 from revisionist.core.realism.effect import EffectKind
+from revisionist.core.realism.opposition import Opposition
 from revisionist.core.realism.quantity import ResolverKey
 
 if TYPE_CHECKING:
@@ -360,6 +361,9 @@ class SeatCard(Desk):
     """What this person is set against."""
     answers: tuple[Answer, ...] = Field(default=(), max_length=8, exclude_if=lambda v: not v)
     """What this person does back when someone acts, while nobody plays them."""
+    opposition: Opposition | None = Field(default=None, exclude_if=lambda v: v is None)
+    """With ``political_opposition`` on, how this person moves against the government's
+    questions while nobody plays them (OPM). None: not an opponent."""
     addressed_as: Address | None = Field(default=None, exclude_if=lambda v: v is None)
     """How a letter to this person opens ("Mr. President"). Read by the prose model only."""
     wants: tuple[Label, ...] = Field(default=(), exclude_if=lambda v: not v)

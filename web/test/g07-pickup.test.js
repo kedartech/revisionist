@@ -213,11 +213,11 @@ test('tapping a lit area\'s own shape chooses it, as its ring does', async () =>
   assert.match(words(chip(r.view)), /to The Isle/);
 });
 
-test('an area the form cannot send to is not lit', async () => {
+test('an area the form lists no destination for is still lit when the server offers it', async () => {
   const narrow = { ...MOVE, params: [MOVE.params[0], { ...MOVE.params[1], choices: [{ value: 'isle', label: 'The Isle' }] }] };
   const r = await room(seat((rv) => { rv.desk.levers = [narrow]; }));
   pickLevy(r);
-  assert.deepEqual(lit(r.view).map((g) => g.getAttribute('data-area')), ['isle']);
+  assert.deepEqual(lit(r.view).map((g) => g.getAttribute('data-area')).sort(), ['isle', 'sudland_coast']);
 });
 
 test('a piece no form moves lights nothing', async () => {

@@ -11,7 +11,7 @@ import { contingencyPicker } from './realism-battle.js';
 import { concealSwitch } from './realism-reports.js';
 import { moveOrder, pieceMoves, theatreBoard } from './realism-theatre.js';
 import { daysLabel } from './realism-forms.js';
-import { heldOn, heldStatus, isLocked, lockCheck, lockTag, locksOn } from './realism-locks.js';
+import { heldOn, heldStatus, isLocked, lockCheck, lockChecks, lockTag, locksOn } from './realism-locks.js';
 import { pieceCard } from './realism-piece.js';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
@@ -149,7 +149,7 @@ function pieceLocks(rv, mark) {
         h('span', { class: 'rl-move-to' }, `${mv.area.name}, ${daysLabel(mv.days)}`), ' ', lockTag(c.who)))),
     ] : []));
   };
-  for (const mv of p.moves) lockCheck(rv, moveOrder(p, mv), (changed) => { if (changed) show(); });
+  lockChecks(rv, p.moves.map((mv) => moveOrder(p, mv)), (changed) => { if (changed) show(); });
   show();
   return box;
 }

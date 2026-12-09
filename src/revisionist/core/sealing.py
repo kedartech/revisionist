@@ -13,7 +13,9 @@ Pure; the cryptography lives in ``engine/seal.py``. Two tiers of key:
 
 ``play_style_set`` is private to its seat but folded, so it takes the campaign
 key; it counts as an admin read, as does the estimator's ruling (engine-only
-effects and the sealed rationale) and a routed order.
+effects and the sealed rationale) and a routed order. A seat's wake narrative
+(``wake_narrative_written``) is private to its seat but folded likewise, so it takes the
+campaign key too.
 """
 
 from typing import Any
@@ -61,9 +63,9 @@ def needs_admin_read(event: Event) -> bool:
 
     The envelope is not enough: ``delta_applied`` is logged Public even when its
     delta creates a covert fact. Realism truth has no seat to be scoped to, so a
-    document's truth half, a card's AI policy, an engine-only quantity, and the
-    stances, opponents and answers the engine works out count as private whatever their
-    envelope says.
+    document's truth half, a card's AI policy, an engine-only quantity, the stances,
+    opponents and answers the engine works out, and its cabinet aims and tasks count as
+    private whatever their envelope says.
     """
     if seal_holder(event) is not None:
         return True
@@ -74,7 +76,11 @@ def needs_admin_read(event: Event) -> bool:
         return True
     if isinstance(p, ev.StanceChanged | ev.OpponentsRanked):
         return True
-    if isinstance(p, ev.CardAmended | ev.AnswerPlanned | ev.AnswerMade):
+    if isinstance(p, ev.CardAmended | ev.AnswerPlanned | ev.AnswerMade | ev.MeasureEnacted):
+        return True
+    if isinstance(p, ev.CabinetAimSet | ev.CabinetTaskSet | ev.CrisisSet | ev.SeasonCarried):
+        return True
+    if isinstance(p, ev.SeasonContinued):
         return True
     if isinstance(p, ev.QuantitySet) and p.quantity.scope is None:
         return True

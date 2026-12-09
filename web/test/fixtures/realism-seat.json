@@ -1856,7 +1856,8 @@
         "on": "31 October 1941",
         "what": "USS Reuben James is sunk."
       }
-    ]
+    ],
+    "opening_paragraphs": []
   },
   "dossier": {
     "bio": "Franklin Delano Roosevelt, thirty-second President, in his third term. Crippled by polio at thirty-nine, he governs from a wheelchair the public rarely sees.",
@@ -1869,7 +1870,8 @@
     "source": "Fireside chat, 29 December 1940",
     "fact": "He held 337 press conferences in his first term.",
     "portrait": null,
-    "credit": null
+    "credit": null,
+    "opening_paragraphs": []
   },
   "proposal": {
     "person": "Harold R. Stark",
@@ -3302,6 +3304,37 @@
             "supply": 1.0,
             "prestige": 1.0
           }
+        }
+      ]
+    },
+    "heat": {
+      "scale": [
+        0.0,
+        1.0,
+        5.0,
+        10.0,
+        20.0
+      ],
+      "entries": [
+        {
+          "territory_key": "isle",
+          "value": 0.0,
+          "as_of": "1900-04-02"
+        },
+        {
+          "territory_key": "norra_hills",
+          "value": 4.0,
+          "as_of": "1900-04-02"
+        },
+        {
+          "territory_key": "norra_plain",
+          "value": 6.0,
+          "as_of": "1900-04-02"
+        },
+        {
+          "territory_key": "sudland_coast",
+          "value": null,
+          "as_of": null
         }
       ]
     }
@@ -5393,6 +5426,37 @@
           "day": "1900-04-22",
           "fixed": true,
           "picture": null
+        }
+      ]
+    },
+    "heat": {
+      "scale": [
+        0.0,
+        1.0,
+        5.0,
+        10.0,
+        20.0
+      ],
+      "entries": [
+        {
+          "territory_key": "isle",
+          "value": null,
+          "as_of": null
+        },
+        {
+          "territory_key": "norra_hills",
+          "value": 0.0,
+          "as_of": "1900-04-02"
+        },
+        {
+          "territory_key": "norra_plain",
+          "value": 10.0,
+          "as_of": "1900-04-02"
+        },
+        {
+          "territory_key": "sudland_coast",
+          "value": null,
+          "as_of": null
         }
       ]
     }

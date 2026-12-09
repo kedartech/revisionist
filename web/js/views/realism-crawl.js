@@ -1,9 +1,10 @@
 // The opening crawl (split out of realism-intro.js): the scene-setting paragraphs, typed
 // out letter by letter while the host's Begin runs and to every other player on first
-// entry, and the phrases that say what Begin is doing.
+// entry, and the phrases that say what Begin is doing. After Begin the seat's own opening
+// paragraphs join the crawl (`extendCrawl`).
 
 import { h } from '../dom.js';
-import { motionMs, reducedMotion, timers } from '../motion.js';
+import { fadeIn, motionMs, reducedMotion, timers } from '../motion.js';
 
 const CRAWL_MAX = 3;
 
@@ -14,6 +15,15 @@ export function crawlParagraphs(setting) {
   return lines(setting?.crawl).slice(0, CRAWL_MAX);
 }
 
+/**
+ * Opening paragraphs `list` (the server's `opening_paragraphs`): trimmed, empty ones dropped, at
+ * most three; `fallback` when none is left.
+ */
+export function openingParagraphs(list, fallback = []) {
+  const found = lines(list).slice(0, CRAWL_MAX);
+  return found.length ? found : fallback;
+}
+
 // The typing pace, from the room's motion sheet. [proposed] until Josh has read a crawl at this pace.
 export const CHARS_PER_SECOND = 1000 / motionMs('crawl-char');
 export const PAUSE_MS = motionMs('crawl-pause');
@@ -22,60 +32,92 @@ const realTimers = timers;
 
 // A paragraph is three spans: the whole text for a screen reader, then the typed part and
 // the part still to type, both hidden from it. The part still to type keeps its place unseen,
-// so lines do not reflow and nothing below moves while the text comes in.
-function paragraph(text, whole) {
-  const typed = h('span', { class: 'rl-intro-typed', 'aria-hidden': 'true' }, whole ? text : '');
-  const rest = h('span', { class: 'rl-intro-untyped', 'aria-hidden': 'true' }, whole ? '' : text);
-  const el = h('p', {}, h('span', { class: 'rl-intro-said sr-only' }, text), typed, rest);
+// so lines do not reflow and nothing below moves while the text comes in. `cls` names the
+// spans (`<cls>-said`, `<cls>-typed`, `<cls>-untyped`): the crawl's, or the wake narrative's.
+export function typedParagraph(text, whole, cls = 'rl-intro') {
+  const typed = h('span', { class: `${cls}-typed`, 'aria-hidden': 'true' }, whole ? text : '');
+  const rest = h('span', { class: `${cls}-untyped`, 'aria-hidden': 'true' }, whole ? '' : text);
+  const el = h('p', {}, h('span', { class: `${cls}-said sr-only` }, text), typed, rest);
   return { el, chars: [...text], typed, rest };
 }
 
-// Types each paragraph a character per timer at CHARS_PER_SECOND, with PAUSE_MS between
-// paragraphs; one timer is out at a time. `skip()` finishes the paragraph being typed and
-// starts the pause; `stop()` drops the pending timer.
-function typist(paras, timers) {
-  let i = 0;
-  let n = 0;
+const paragraph = (text, whole) => typedParagraph(text, whole);
+
+/**
+ * Types each paragraph of `paras` (`typedParagraph`s) a character per timer, `charMs` apart
+ * (the crawl's pace by default), with `pauseMs` between paragraphs; one timer is out at a time,
+ * set through `timers`. `at` ({ i, n }: the paragraph and the characters of it typed) is where
+ * typing stands and is kept up to date, so a sheet drawn again goes on from there. Before each
+ * step `hold()` may answer 'stop' (nothing more is typed) or 'wait' (ask again after a pause).
+ * `skip()` finishes the paragraph being typed and starts the pause; `all()` shows every
+ * paragraph whole at once; `stop()` drops the pending timer; `add(more)` types `more` after
+ * the rest. `onEnd()` is called once the last paragraph is whole.
+ */
+export function typist(paras, timers, { charMs = 1000 / CHARS_PER_SECOND, pauseMs = PAUSE_MS, at = { i: 0, n: 0 }, hold, onEnd } = {}) {
   let timer = null;
-  let typing = false;
+  let typing = at.n > 0;
   const later = (fn, ms) => {
     timer = timers.set(() => {
       timer = null;
-      fn();
+      const held = hold?.();
+      if (held === 'stop') return;
+      if (held === 'wait') later(fn, pauseMs);
+      else fn();
     }, ms);
   };
   const stop = () => {
     if (timer !== null) timers.clear(timer);
     timer = null;
   };
-  const show = () => {
-    const { chars, typed, rest } = paras[i];
-    typed.textContent = chars.slice(0, n).join('');
-    rest.textContent = chars.slice(n).join('');
+  const show = (p, n) => {
+    p.typed.textContent = p.chars.slice(0, n).join('');
+    p.rest.textContent = p.chars.slice(n).join('');
   };
   const next = () => {
     typing = false;
-    i += 1;
-    n = 0;
-    if (i < paras.length) later(type, PAUSE_MS);
+    at.i += 1;
+    at.n = 0;
+    if (at.i < paras.length) later(type, pauseMs);
+    else onEnd?.();
   };
   function type() {
     typing = true;
-    n += 1;
-    show();
-    if (n < paras[i].chars.length) later(type, 1000 / CHARS_PER_SECOND);
+    at.n += 1;
+    show(paras[at.i], at.n);
+    if (at.n < paras[at.i].chars.length) later(type, charMs);
     else next();
   }
   const skip = () => {
     if (!typing) return;
     stop();
-    n = paras[i].chars.length;
-    show();
+    at.n = paras[at.i].chars.length;
+    show(paras[at.i], at.n);
     next();
   };
-  if (paras.length) later(type, 1000 / CHARS_PER_SECOND);
-  return { skip, stop };
+  const all = () => {
+    const left = at.i < paras.length;
+    stop();
+    typing = false;
+    for (const p of paras) show(p, p.chars.length);
+    at.i = paras.length;
+    at.n = 0;
+    if (left) onEnd?.();
+  };
+  const add = (more) => {
+    const idle = at.i >= paras.length && timer === null;
+    paras.push(...more);
+    if (idle && more.length) later(type, pauseMs);
+  };
+  paras.forEach((p, k) => {
+    if (k < at.i) show(p, p.chars.length);
+    else if (k === at.i) show(p, at.n);
+  });
+  if (at.i < paras.length) later(type, charMs);
+  return { skip, all, stop, add };
 }
+
+// Each open crawl's typist, for `extendCrawl`.
+const typists = new WeakMap();
 
 const SKIP_KEYS = new Set(['Enter', ' ']);
 
@@ -117,7 +159,26 @@ export function introCrawl({ title, paragraphs = [], ready = true, onDone, timer
     h('div', { class: 'rl-intro-crawl' }, paras.map((p) => p.el)),
     h('p', { class: 'rl-intro-status', role: 'status', 'aria-live': 'polite' }),
     h('button', { type: 'button', class: 'rl-intro-continue', disabled: !ready, onclick: finish }, 'Continue'));
+  if (typing) typists.set(dialog, typing);
   return dialog;
+}
+
+/**
+ * Adds `paragraphs` the crawl `dialog` does not already hold to its end: each fades in and types
+ * after the ones before it (whole at once under reduced motion). Answers how many were added.
+ */
+export function extendCrawl(dialog, paragraphs) {
+  const box = dialog?.querySelector('.rl-intro-crawl');
+  if (!box) return 0;
+  const held = new Set([...box.querySelectorAll('.rl-intro-said')].map((s) => s.textContent));
+  const typing = typists.get(dialog);
+  const added = lines(paragraphs).filter((t) => !held.has(t)).map((t) => paragraph(t, !typing));
+  for (const p of added) {
+    box.append(p.el);
+    fadeIn(p.el);
+  }
+  typing?.add(added);
+  return added.length;
 }
 
 /** Begin has finished: enable Continue, say so in the status line, and drop the phrases. */

@@ -21,8 +21,8 @@ The rules every motion keeps:
   once, with its words. The column below says what stands in its place.
 - **It takes its time from the module.** A view never calls `animate`, sets a timer or a frame
   for a motion, or reads the reduced-motion setting itself: it calls `play`, `runCount`,
-  `stepLeft`, `slideIn` or `slideOut` with a motion's name from this list. A name not on the list
-  is an error.
+  `stepLeft`, `slideIn`, `slideOut`, `fadeIn` or `fadeToBlack` with a motion's name from this
+  list. A name not on the list is an error.
 - **Its colour is the theme's.** Amber for what is due or live, red for what is hostile or lost,
   neutral for the rest; the step a meter left is drawn by outline and place, not by a hue.
 
@@ -56,9 +56,9 @@ Built before this sheet; their times now come from the module.
 | `offer-in` | An offer filed draws its part of the track in from the bloc that takes it. | 600 ms, once | The part stands on the track. | js/views/realism-capital.js |
 | `promise-due` | A promise that came due flashes once on the board and on the timeline. | 900 ms, once | The promise is drawn as due, with no flash. | js/views/realism-capital.js, realism-timeline.js |
 
-## The wake's playback and the opening's crawl
+## The wake's playback, the opening's crawl and the wake's narrative
 
-Built before this sheet; their clocks now come from the module.
+The playback and the crawl were built before this sheet; their clocks now come from the module. The wake's narrative types with the crawl's typist, at its own two rows.
 
 | Motion | The change it shows | How long | Under reduced motion | Where |
 |---|---|---|---|---|
@@ -66,6 +66,27 @@ Built before this sheet; their clocks now come from the module.
 | `wake-cap` | The longest a wake's playback runs; a longer wake runs its clock faster. | 20000 ms at most | As above. | js/views/realism-playback.js |
 | `crawl-char` | The setting's crawl types itself, a character at a time (forty a second), as the game is set up. | 25 ms a character | Every paragraph is whole at once. | js/views/realism-crawl.js |
 | `crawl-pause` | The pause between two paragraphs of the crawl. | 600 ms, once | No pause. | js/views/realism-crawl.js |
+| `wake-char` | A new wake's narrative types itself, a character at a time (forty a second): the news, then the seat's own account. Show all and To the desk work while it types. | 25 ms a character | Every paragraph is whole at once. | js/views/realism-wake-narrative.js |
+| `wake-pause` | The pause between two paragraphs of the wake's narrative. | 600 ms, once | No pause. | js/views/realism-wake-narrative.js |
+
+## The opening after Begin
+
+New with the opening that does not flash the cast. Their times are `[proposed]`: 600 ms each, the
+splash's fade (`--rl-intro-fade`), since no fade to black was built before.
+
+| Motion | The change it shows | How long | Under reduced motion | Where |
+|---|---|---|---|---|
+| `opening-black` | After Begin the page fades to black: the opening's black ground comes up over the cast once. | 600 ms, once | The black ground is there at once. | js/views/realism-cast.js, through fadeToBlack |
+| `opening-in` | The opening's words fade in out of the black once it is black, and the seat's own paragraphs fade in as they arrive. | 600 ms, once | The words are there at once. | js/views/realism-cast.js, js/views/realism-crawl.js, through fadeIn and fadeToBlack |
+
+## The room's notices
+
+A timer, not a motion: nothing moves. It is listed here because the room keeps every timer that
+changes what the seat sees on this sheet.
+
+| Motion | The change it shows | How long | Under reduced motion | Where |
+|---|---|---|---|---|
+| `notice-out` | A success notice on the room's status line goes five seconds after the room shows it; Dismiss takes it at once. An error stays until it is dismissed. | 5000 ms, once | The notice goes at the same time, with no fade. | js/views/realism-room.js |
 
 ## The stylesheets' animations
 

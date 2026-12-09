@@ -74,7 +74,7 @@ let pickerSeq = 0;
 function placePicker(item, param, forceLabel, onPlaces) {
   const select = item.querySelector(`select[name="${param.name}"]`);
   if (!select) return;
-  const force = item.querySelector(`select[name="${FORCE}"]`);
+  const force = item.querySelector(`[name="${FORCE}"]`);
   const id = `rl-places-${pickerSeq++}`;
   const field = h('input', { type: 'hidden', id: select.id, name: param.name, value: '' });
   const hint = h('p', { class: 'rl-places-hint' },

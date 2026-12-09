@@ -106,7 +106,7 @@ def test_the_opening_is_every_claimable_person_by_nation_and_path(
         for path in nations["United States"]["paths"]
     }
     assert usa == {"political": ["Franklin D. Roosevelt"], "military": ["Ernest J. King"]}
-    assert [path["path"] for path in nations["United States"]["paths"]] == ["political", "military"]
+    assert [path["path"] for path in nations["United States"]["paths"]] == ["military", "political"]
     assert list(nations) == sorted(nations)
     assert people(opening)["Franklin D. Roosevelt"] == {
         "name": "Franklin D. Roosevelt",

@@ -226,7 +226,8 @@ test('each line says what it is, from whom and by when, and has one action', asy
     assert.match(words(line.querySelector('.rl-need-what')), new RegExp(what.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), `${kind}: what`);
     assert.match(words(line.querySelector('.rl-need-from')), new RegExp(from), `${kind}: from whom`);
     assert.equal(words(line.querySelector('.rl-need-due')), due, `${kind}: by when`);
-    assert.deepEqual(line.querySelector('.rl-need-detail').querySelectorAll('button').map(words), [action], `${kind}: one action`);
+    assert.deepEqual(line.querySelectorAll('button.rl-need-act').map(words), [action], `${kind}: one action`);
+    assert.equal(line.querySelector('.rl-need-detail').querySelectorAll('button').length, 0, `${kind}: none folded in the detail`);
   }
 });
 

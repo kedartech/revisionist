@@ -338,11 +338,14 @@ def _names_his_force(state: "State", seat: SeatId, own: EntityId, agreement: Agr
 
 
 def parties_scope(state: "State", parties: Sequence[EntityId]) -> "Scope":
-    """Sealed to the seats of the parties' nations."""
+    """Sealed to the seats of the parties' nations that read agreements (all of them with
+    ``office_remits`` off)."""
+    from revisionist.core.realism import remits
     from revisionist.core.realism.holders import holding_seats
     from revisionist.core.visibility import Scope, Visibility
 
-    seats = frozenset(s for p in parties for s in holding_seats(state, p))
+    every = (s for p in parties for s in holding_seats(state, p))
+    seats = remits.readers(state, every, remits.Channel.AGREEMENTS)
     if not seats:
         seats = frozenset({SeatId(derived_id(state.campaign_id, "engine-only", "agreements"))})
     return Scope(visibility=Visibility.RESTRICTED, known_by=seats)
@@ -662,13 +665,18 @@ def papers(
 ) -> list["Payload"]:
     """A paper to every seat of each of ``parties``. One ``about`` an offer or an agreement
     skips a seat held to his post that would not see it (``seen_by`` with ``post``)."""
-    from revisionist.core.project import at_post
+    from revisionist.core.project import held_to
     from revisionist.core.realism.holders import holding_seats
+    from revisionist.core.realism.remits import Channel
 
     out: list[Payload] = []
     for party in parties:
         for seat in holding_seats(state, party):
-            if about is not None and at_post(state, seat) and not _post_sees(state, seat, about):
+            if (
+                about is not None
+                and held_to(state, seat, Channel.AGREEMENTS)
+                and not _post_sees(state, seat, about)
+            ):
                 continue
             paper = _paper(state, seat, key, day, title, rows)
             if paper is not None:

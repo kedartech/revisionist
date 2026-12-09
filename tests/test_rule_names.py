@@ -111,8 +111,9 @@ SHIPPED_ON: dict[str, frozenset[str]] = {
         }
     ),
 }
+SHIPPED_ON["autumn-1941-cabinet"] = SHIPPED_ON["autumn-1941"]
 """The names a shipped world's own lane has switched on, by world; each one whose reader
-has been built."""
+has been built. The government table's world keeps the 1941 world's (RSW)."""
 
 BASELINE_1941 = "a35bcc5d7987fd21bda0748624201dc8"
 """The 1941 scripted run's digest (``run_digest``) with every third-run switch off, recorded

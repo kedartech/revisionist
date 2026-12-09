@@ -20,8 +20,8 @@ starts the ready-made 1941 game as its host and plays Franklin D. Roosevelt. The
   and lists three icons, each of which answers as a PNG of its stated size, and the page marks
   itself as a tab or as the app;
 - the map is panned and pinched for ten seconds with the processor slowed four times, and the
-  time between frames is read: on the phone run the 95th percentile must be at or under 33.4 ms,
-  two frame intervals (a frame's time comes in steps of 16.7 ms);
+  time between frames is read: on the phone run the 95th percentile must be at or under 50.1 ms,
+  three frame intervals (a frame's time comes in steps of 16.7 ms);
 - the offline shell, in a context of its own with the same session: the room loads once and its
   service worker takes control; the worker's stores hold the page and the map object by its hash
   and nothing under `/api/`; with the network cut a reload opens the shell with its one offline
@@ -31,7 +31,8 @@ starts the ready-made 1941 game as its host and plays Franklin D. Roosevelt. The
   at six shares of their days: each is drawn at its share between its two areas with its tag
   and the part travelled; the playback's clock carries all six to the areas they enter, and on
   the phone run the 95th percentile frame time while they move is at or under the same line; a
-  move sent from the keyboard draws its line from the piece to its goal, whole within 600 ms; and
+  move sent from the keyboard draws its line from the piece to its goal (the server's reply is
+  waited for up to 20 s), whole within 600 ms of its first frame; and
   under reduced motion the same pieces stand at their shares with their tags and nothing moves;
 - what the Android wrapper needs of the web side (`deploy/android/README.md`): the manifest the
   page links, the worker in control, the 512 px icon, and the asset-links address, which answers
@@ -59,8 +60,14 @@ from playwright.sync_api import CDPSession, Page, sync_playwright
 BASE, CODE, OUT = rs.BASE, rs.CODE, rs.OUT
 PHONE, SIZE = rs.PHONE, rs.SIZE
 SLOWDOWN = 4
-FRAME_LINE_MS = 33.4
-"""The phone run's 95th percentile frame time while the map moves, slowed four times. [proposed]"""
+FRAME_LINE_MS = 50.1
+"""The phone run's 95th percentile frame time while the map moves, slowed four times: three frames.
+
+Two frames (33.4 ms) sat on the CI runner's own frame time, so one slow frame
+failed it (Josh, 4 Dec).
+"""
+REPLY_WAIT_MS = 20_000
+"""How long a sent move's line may take to appear (the CI phone run's reply took 8.5 to 10 s)."""
 RUN_MS = 10_000
 MAP = "main.rl-mapfirst svg.rl-tm-svg, svg.rl-tm-svg"
 
@@ -196,7 +203,7 @@ def start(page: Page) -> None:
     page.get_by_role("heading", name="Join a game").wait_for()
     if CODE == "new":
         page.get_by_role("link", name="Start a new game").click()
-        page.get_by_role("button", name="Start Autumn 1941").click()
+        page.get_by_role("button", name="Start Autumn 1941", exact=True).click()
         page.get_by_role("heading", name="Choose who you will play").wait_for(timeout=30_000)
         rs.show_everyone(page)
         rs.play_from_dossier(page, {}, "Franklin D. Roosevelt")
@@ -343,13 +350,18 @@ OWN_JS = """() => {
 
 LIT_JS = """() => {
   // a lit area's ring the pointer can reach, the piece held over the map
+  const held = document.querySelector('.rl-tm-lifted')?.getBoundingClientRect();
   for (const t of document.querySelectorAll('.rl-map-target:not([aria-disabled=true])')) {
     const r = t.querySelector('circle').getBoundingClientRect();
-    const x = r.left + r.width / 2; const y = r.top + r.height / 2;
-    if (x < 8 || y < 8 || x > innerWidth - 8 || y > innerHeight - 8) continue;
-    const on = document.elementFromPoint(x, y);
-    if (on && t.contains(on)) {
-      return { x, y, area: t.getAttribute('data-area'), label: t.getAttribute('aria-label') };
+    if (held && Math.hypot(r.left + r.width / 2 - held.left - held.width / 2,
+      r.top + r.height / 2 - held.top - held.height / 2) < 40) continue;
+    for (const [fx, fy] of [[0, 0], [0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6]]) {
+      const x = r.left + r.width * (0.5 + fx / 2); const y = r.top + r.height * (0.5 + fy / 2);
+      if (x < 8 || y < 8 || x > innerWidth - 8 || y > innerHeight - 8) continue;
+      const on = document.elementFromPoint(x, y);
+      if (on && t.contains(on)) {
+        return { x, y, area: t.getAttribute('data-area'), label: t.getAttribute('aria-label') };
+      }
     }
   }
   return null;
@@ -362,7 +374,7 @@ UNLIT_JS = """(sel) => {
   const targets = [...document.querySelectorAll('.rl-map-target')];
   const lit = new Set(targets.map((t) => t.getAttribute('data-area')));
   const rings = targets.map((t) => t.querySelector('circle').getBoundingClientRect());
-  const phone = innerWidth < 600; const gap = phone ? 30 : 60; const away = phone ? 48 : 80;
+  const phone = innerWidth < 600; const gap = phone ? 30 : 60; const away = phone ? 28 : 80;
   const left = Math.max(b.left, 0) + gap; const right = Math.min(b.right, innerWidth) - gap;
   const top = Math.max(b.top, 0) + gap; const bottom = Math.min(b.bottom, innerHeight) - gap;
   for (let y = top; y < bottom; y += 23) {
@@ -1088,7 +1100,7 @@ MOVE_JS = """async (ms) => {
 
 WATCH_JS = """() => {
   // the length of each order line drawn after now, in every frame for 2.5 s from the line's
-  // first frame (the server's reply comes first, within the 10 s the caller waits for it)
+  // first frame (the server's reply comes first, within the 20 s the caller waits for it)
   // an order is new when its piece and goal are: a piece sent again keeps its order id and
   // takes a new goal, and an order's holder may change in the same reply
   const said = (g) => g.getAttribute('aria-label').split(':')[0];
@@ -1105,7 +1117,7 @@ WATCH_JS = """() => {
       window.__drawn.push([Math.round(t), Math.round(length * 100) / 100]);
     }
     const first = window.__drawn[0]?.[0] ?? t;
-    if (t - first < 2500 && t < 10000) requestAnimationFrame(step);
+    if (t - first < 2500 && t < 20000) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }"""
@@ -1254,7 +1266,8 @@ def under_way(browser: object, state: dict, url: str, report: dict) -> None:
             page.wait_for_timeout(300)
         page.evaluate(WATCH_JS)
         send.first.press("Enter")
-        for _ in range(100):  # the page's policy forbids eval, so wait_for_function cannot run
+        # the page's policy forbids eval, so wait_for_function cannot run
+        for _ in range(REPLY_WAIT_MS // 100):
             if page.evaluate("() => (window.__drawn ?? []).length > 0"):
                 break
             page.wait_for_timeout(100)

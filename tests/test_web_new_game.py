@@ -49,7 +49,12 @@ def started(web: Web) -> tuple[Client, Client]:  # noqa: F811
 def test_the_ready_made_game_is_offered(cast_web: Web) -> None:
     client, _ = cast_web.signed_up("ada")
     assert new(client, "worlds")["worlds"] == [
-        {"key": "autumn-1941", "name": "Autumn 1941", "start": "Washington, September 1941"}
+        {"key": "autumn-1941", "name": "Autumn 1941", "start": "Washington, September 1941"},
+        {
+            "key": "autumn-1941-cabinet",
+            "name": "Autumn 1941, the cabinet",
+            "start": "Washington, September 1941",
+        },
     ]
 
 

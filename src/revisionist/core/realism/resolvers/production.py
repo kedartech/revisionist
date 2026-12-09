@@ -616,6 +616,14 @@ def _piece(
     state: State, order: Order, nation: EntityId, kind: PieceKind, at: EntityId, today: date
 ) -> Feature:
     """The piece ``order`` raises, standing at ``at``."""
+    return raised_piece(state, raised_id(state, order.order_id), nation, kind, at, today)
+
+
+def raised_piece(
+    state: State, fid: FeatureId, nation: EntityId, kind: PieceKind, at: EntityId, today: date
+) -> Feature:
+    """A raised piece of ``kind`` under id ``fid``, standing at ``at``, named after the
+    nation's others of its kind."""
     pattern = re.compile(rf"{re.escape(kind.name)} (\d+)")
     used = [
         int(m.group(1))
@@ -623,7 +631,7 @@ def _piece(
         if territory.nation(state, f.side) == nation and (m := pattern.fullmatch(f.name))
     ]
     return Feature(
-        feature_id=raised_id(state, order.order_id),
+        feature_id=fid,
         kind=FeatureKind.PIECE,
         name=f"{kind.name} {max(used, default=0) + 1}",
         side=nation,
@@ -639,17 +647,26 @@ def _site(
 ) -> tuple[Base | None, str | None]:
     """The base the order's place is and why nothing is raised there (None when it can
     be): no base takes the kind, it is not the nation's own, or it is out of supply."""
+    own, why = own_base(state, nation, kind, place_id(state, order.params[PLACE]))
+    if own is None:
+        return None, why
+    piece = _piece(state, order, nation, kind, own.place, today)
+    if shipping.supplied(state, piece, today) is False:
+        return None, NO_SUPPLY
+    return own, None
+
+
+def own_base(
+    state: State, nation: EntityId, kind: PieceKind, place: EntityId
+) -> tuple[Base | None, str | None]:
+    """The nation's own base at ``place`` that raises ``kind``, or why there is none."""
     assert state.map is not None and kind.raised_at is not None
-    place = place_id(state, order.params[PLACE])
     bases = [b for b in state.map.bases if b.place == place and kind.raised_at in b.domains]
     if not bases:
         return None, NO_BASE
     own = [b for b in bases if _own(state, nation, b)]
     if not own:
         return None, NOT_YOURS
-    piece = _piece(state, order, nation, kind, own[0].place, today)
-    if shipping.supplied(state, piece, today) is False:
-        return None, NO_SUPPLY
     return own[0], None
 
 

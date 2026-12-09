@@ -138,6 +138,22 @@ def test_the_fixed_list_of_rule_names() -> None:
         "kinds_in_battle",
         "weather",
         "raising",
+        "office_remits",
+        "political_actions",
+        "political_rounds",
+        "political_programs",
+        "arrangements",
+        "delegations",
+        "group_actions",
+        "publication",
+        "service_budgets",
+        "service_raising",
+        "force_loans",
+        "political_opposition",
+        "cabinet_command",
+        "cabinet_crisis",
+        "wake_narrative",
+        "season_carry",
     ]
 
 

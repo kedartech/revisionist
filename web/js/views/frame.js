@@ -39,11 +39,14 @@ export function header({ me, game, role, extra = [], refresh, signOut, identity 
       h('span', { class: 'muted' }, 'Signed in as ', me.account.handle),
       game ? h('button', {
         type: 'button', class: 'icon-btn', 'aria-label': 'Report a bug, an idea or something confusing', title: 'Report a bug, an idea or something confusing',
-        onclick: () => bugDialog.showModal(),
+        onclick: () => openPanel(bugDialog),
       }, icon('bug', 16)) : null,
       h('button', { type: 'button', class: 'ghost', onclick: signOut }, icon('out', 14), 'Sign out')),
     bugDialog);
 }
+
+// What the seat has typed into the report form and not filed: kept over a close and a redraw.
+let reportDraft = '';
 
 const KINDS = [['bug', 'A bug'], ['idea', 'An idea'], ['confusing', 'Something confusing']];
 const KIND_NAME = { bug: 'Bug', idea: 'Idea', confusing: 'Confusing' };
@@ -68,10 +71,12 @@ function reportRow(r, extra = []) {
 export function reportDialog() {
   const out = h('div', { role: 'status' });
   const notes = h('textarea', { id: 'bug-notes', rows: 5, maxlength: 4000, required: true });
+  notes.value = reportDraft;
+  notes.addEventListener('input', () => { reportDraft = notes.value; });
   const radios = KINDS.map(([value]) => h('input', { type: 'radio', name: 'report-kind', value, checked: value === 'bug' }));
   const kinds = KINDS.map(([, label], i) => h('label', { class: 'rl-report-kind' }, radios[i], ` ${label}`));
   const mine = h('ul', { class: 'rl-reports' });
-  const dialog = h('dialog', { class: 'sheet', 'aria-labelledby': 'bug-title' });
+  const dialog = dismissible(h('dialog', { class: 'sheet', 'aria-labelledby': 'bug-title' }));
   const loadMine = async () => {
     mine.replaceChildren('Loading…');
     try {
@@ -104,6 +109,7 @@ export function reportDialog() {
       out.replaceChildren(reply(r.reply));
       if (!r.refused) {
         notes.value = '';
+        reportDraft = '';
         if (listed) await loadMine();
       }
     } catch (ex) {
@@ -148,4 +154,61 @@ export function reportInbox() {
   const nodes = h('section', { class: 'rl-inbox', 'aria-labelledby': 'rl-inbox-h' },
     h('h3', { id: 'rl-inbox-h' }, 'Reports from players'), list, out);
   return { nodes, load };
+}
+
+// The control each open panel was opened from, to give the keyboard back to when it closes.
+const openers = new WeakMap();
+
+/**
+ * Marks `dialog` as a panel a click outside it closes: a press and its release both on the
+ * backdrop, outside the panel's box. A click inside, on the panel's own edge or a drag that
+ * started in a field leaves it open. Closing sends nothing and keeps what its fields hold.
+ * A panel not marked (one that holds the wake or the opening) closes only by its own controls.
+ */
+export function dismissible(dialog) {
+  dialog.setAttribute('data-dismiss', 'outside');
+  const outside = (e) => {
+    if (e.target !== dialog) return false;
+    const r = dialog.getBoundingClientRect?.();
+    if (!r || !Number.isFinite(e.clientX)) return true;
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  let pressed = false;
+  dialog.addEventListener('pointerdown', (e) => { pressed = outside(e); });
+  dialog.addEventListener('click', (e) => {
+    const close = pressed && outside(e);
+    pressed = false;
+    if (close && dialog.open) dialog.close();
+  });
+  return dialog;
+}
+
+/** Opens `dialog` as a modal panel; when it closes the keyboard goes back to where it was. */
+export function openPanel(dialog) {
+  if (!dialog) return;
+  if (!openers.has(dialog)) dialog.addEventListener('close', () => giveBack(dialog));
+  openers.set(dialog, document.activeElement);
+  dialog.showModal();
+}
+
+/** The keyboard back to `dialog`'s opener, unless a panel opened since holds it. */
+function giveBack(dialog) {
+  const back = liveTwin(openers.get(dialog));
+  const holder = document.activeElement?.closest?.('dialog');
+  if (holder && holder !== dialog && holder.open && back?.closest?.('dialog') !== holder) return;
+  back?.focus();
+}
+
+/**
+ * `el` while it is in the page; once a redraw has replaced it, the control drawn in its place
+ * (same tag, classes, label and words) under `scope`; else null. Never a control gone from the page.
+ */
+export function liveTwin(el, scope = document.body) {
+  if (!el?.tagName || el === document.body) return null;
+  if (el.isConnected) return el;
+  const kind = String(el.className ?? '').split(/\s+/).filter((c) => c && c !== 'rl-working');
+  const same = (x) => x.textContent === el.textContent && x.getAttribute('aria-label') === el.getAttribute('aria-label');
+  const escape = (c) => globalThis.CSS?.escape?.(c) ?? c;
+  const like = scope?.querySelectorAll?.(`${el.tagName.toLowerCase()}${kind.map((c) => `.${escape(c)}`).join('')}`) ?? [];
+  return [...like].find(same) ?? null;
 }

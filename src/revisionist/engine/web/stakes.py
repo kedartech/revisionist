@@ -41,11 +41,12 @@ from revisionist.core.ontology import (
     Controller,
     Phase,
 )
-from revisionist.core.project import at_post, project
+from revisionist.core.project import held_to, project
 from revisionist.core.realism import economy, groups, holders
 from revisionist.core.realism.agenda import MandateStatus
 from revisionist.core.realism.agreement import ClauseStatus
 from revisionist.core.realism.card import words
+from revisionist.core.realism.remits import Channel
 from revisionist.core.realism.war import at_war
 from revisionist.core.state import State, View
 from revisionist.engine import realism_tick, season
@@ -132,8 +133,9 @@ def own_goals(state: State, seat: SeatId) -> list[Goal]:
 def _hidden(state: State, goal: Goal, rule: AimRule | None) -> list[bool]:
     """For each check of ``goal``'s condition, whether it reads a fact hidden from the
     seat: as the card's rule says, every check when the rule is lost, none once the
-    season is over and everything has been revealed. A commander held to his post does
-    not see his own nation's facts (``goals.post_sees``)."""
+    season is over and everything has been revealed. A commander held to his post, or a
+    seat whose remit and live grants do not open the aims, does not see his own nation's
+    facts (``goals.post_sees``)."""
     count = len(gl.leaves(goal.condition))
     if state.phase is Phase.SEASON_OVER:
         return [False] * count
@@ -141,7 +143,7 @@ def _hidden(state: State, goal: Goal, rule: AimRule | None) -> list[bool]:
         return [True] * count
     sees = rule.sees
     seat = gl.holder_seat(state, goal)
-    if seat is not None and at_post(state, seat):
+    if seat is not None and held_to(state, seat, Channel.AIMS):
         sees = gl.post_sees(goal.condition, sees)
     return [s is Exposure.HIDDEN for s in sees]
 

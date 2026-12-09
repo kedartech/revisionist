@@ -74,6 +74,7 @@ ACTIONS: dict[str, Barred | str] = {
     "offer": Barred.BLOC_OFFER,
     "move": Barred.APPOINT,
     "office-vote": Barred.OFFICE_VOTE,
+    "cabinet-act": "a political act on the cabinet board: the aide files none",
     # the game menu
     "pause": OWN_STEP,
     "resume": OWN_STEP,
@@ -83,6 +84,7 @@ ACTIONS: dict[str, Barred | str] = {
     "handover-list": HARMLESS,
     "handover": OWN_STEP,
     "reveal": HARMLESS,
+    "sequel": OWN_STEP,
     "notice-address": OWN_STEP,
     # a new game
     "worlds": HARMLESS,

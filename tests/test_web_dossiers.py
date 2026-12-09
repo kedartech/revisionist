@@ -79,6 +79,7 @@ def person(**over: Any) -> dict[str, Any]:
         "fact": None,
         "portrait": None,
         "credit": None,
+        "opening_paragraphs": [],
     } | over
 
 

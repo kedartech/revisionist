@@ -35,7 +35,7 @@ draws it. "Not built" names the value the server would have to send first.
 | 8 | A piece's strength | Pips, on the piece's mark | |
 | 9 | A report's strength range | Pips, filled and open | |
 | 10 | The days a move's step takes, on a lit area | Words | A time a move would take, with no limit sent; the map is the surface lane's file |
-| 11 | A territory's printed yields (economy layer) | Pips, one to three, the numbers on a tap | |
+| 11 | A territory's output a month (economy layer) | A fill in one of five fixed bands from the server's heat block; the number in the area's name, the layer's key and its list | |
 | 12 | A battle's day | Words, in the battle mark's name | A day count with no span |
 
 ## The aims sheet (the stakes strip)

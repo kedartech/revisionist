@@ -255,16 +255,18 @@ test('the frame is identical before and after a sheet opens: a moving form opene
   assert.equal(box(withForm), before);
 });
 
-test('the picker walks the tree: whole map, the trail to the frame, the regions under it', async () => {
+test('Jump to lists the whole map and every region in the tree\'s order, the frame chosen', async () => {
   const picks = [];
   const { view } = await drawn(seat(), ui({ frame: 'mainland' }), { pick: (p) => picks.push(p) });
-  const g = group(view, 'Region');
-  assert.deepEqual(g.querySelectorAll('button').map(words), ['Whole map', 'The Mainland', 'The North', 'The South']);
-  assert.deepEqual(pressed(g), ['The Mainland']);
-  buttons(g, 'The North')[0].click();
+  const jump = group(view, 'Region').querySelector('select.rl-tm-jump');
+  assert.deepEqual(jump.querySelectorAll('option').map(words), ['Whole map', 'The Mainland', 'The North', 'The South', 'The Waters']);
+  assert.deepEqual(jump.querySelectorAll('option[selected]').map(words), ['The Mainland']);
+  jump.dispatchEvent({ type: 'change', target: { value: 'north' } });
   assert.equal(picks.at(-1).theatre.frame, 'north');
+  jump.dispatchEvent({ type: 'change', target: { value: 'waters' } });
+  assert.equal(picks.at(-1).theatre.frame, 'waters', 'a region off the trail is one step away');
   const top = board(seat(), ui());
-  assert.deepEqual(group(top, 'Region').querySelectorAll('button').map(words), ['Whole map', 'The Mainland', 'The Waters']);
+  assert.deepEqual(group(top, 'Region').querySelectorAll('option[selected]').map(words), ['Whole map']);
 });
 
 test('the poll keeps the picker: the room\'s theatre state survives a redraw of the same game', () => {

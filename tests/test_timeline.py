@@ -125,7 +125,7 @@ def test_the_list_offers_each_world_at_its_own_name_and_date(world_of_1862: None
 
 
 def test_the_list_holds_only_the_offered_worlds(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert {p["world"] for p in new_game_api.timeline() if p["world"]} == {"autumn-1941"}
+    assert {p["world"] for p in new_game_api.timeline() if p["world"]} == set(server.OFFERED)
     monkeypatch.setattr(server, "OFFERED", ())
     assert not any(p["world"] for p in new_game_api.timeline())
     assert {p.world for p in tl.start_points() if p.world} == set(server.READY)

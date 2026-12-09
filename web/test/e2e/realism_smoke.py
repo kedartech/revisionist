@@ -143,14 +143,29 @@ def advance(page: Page, name: str, button: str = "Done for today") -> None:
     after = world_day(page)
     check(f"{name}: the day moves on", after != before, f"{before} -> {after}")
     check(f"{name}: the overlay is gone", page.locator(".rl-ovl").count() == 0)
-    sheet = page.locator("dialog.rl-hap[open]")
+    sheet = page.locator(WAKE_SHEET)
     sheet.wait_for(timeout=5_000)
     check(f"{name}: What happened opens", "what happened" in sheet.inner_text().lower())
+    one_wake_sheet(page, name)
     shoot(page, f"{name}-happened")
     axe(page, f"{name} what happened")
     sheet.get_by_role("button", name="To the desk").click()
     page.wait_for_timeout(300)
-    check(f"{name}: What happened closes", page.locator("dialog.rl-hap[open]").count() == 0)
+    check(f"{name}: What happened closes", page.locator(WAKE_SHEET).count() == 0)
+
+
+# A new wake opens with its narrative (NAC) or, for a wake with none, the What happened
+# window: never both.
+WAKE_SHEET = "dialog.rl-wn[open], dialog.rl-hap[open]"
+WAKE_BUTTONS = "dialog.rl-wn button, dialog.rl-hap button"
+
+
+def one_wake_sheet(page: Page, name: str) -> None:
+    """Exactly one of the wake's two sheets is drawn; with the narrative, no What happened."""
+    told = page.locator("dialog.rl-wn").count()
+    window = page.locator("dialog.rl-hap:not(.rl-missed)").count()
+    seen = f"narrative {told}, window {window}"
+    check(f"{name}: one wake sheet, never both", told + window == 1, seen)
 
 
 def world_day(page: Page) -> str:
@@ -239,7 +254,7 @@ def main() -> int:
         elif host:
             page.get_by_role("link", name="Start a new game").click()
             keep_one_path_nation(page, report)
-            page.get_by_role("button", name="Start Autumn 1941").click()
+            page.get_by_role("button", name="Start Autumn 1941", exact=True).click()
             page.get_by_role("heading", name="Choose who you will play").wait_for(timeout=30_000)
             opening_steps(page, report, "Franklin D. Roosevelt")
             page.unroute("**/api/new/opening")
@@ -584,7 +599,8 @@ def room_top(page: Page, report: dict[str, object]) -> None:
     page.wait_for_timeout(300)
 
 
-# The season on one timeline (STL): a strip at the map's foot, 44 px closed; open, a list over
+# The season on one timeline (STL): a strip at the map's foot, 40 px closed (32 px on a phone);
+# open, a list over
 # at most 40 percent of the map with the map's controls above it; a row opens its item.
 TL_SHARE = 0.40  # [proposed]
 TL_MEASURE = """() => {
@@ -631,8 +647,8 @@ def season_timeline(page: Page, report: dict[str, object]) -> None:
         str(closed),
     )
     check(
-        "closed, the strip is 44 px tall",
-        abs(closed["head"]["height"] - 44) < 1,
+        "closed, the strip is 40 px tall (32 px on a phone)",
+        abs(closed["head"]["height"] - (32 if PHONE else 40)) < 1,
         str(closed["head"]),
     )
     check(
@@ -736,8 +752,8 @@ def groups_walk(page: Page, report: dict[str, object]) -> None:
         sheet_close(page, word)
     report["shg_parts"] = seen
     report["shg_drawn"] = drawn
-    # on Beginner a quiet part (the Court, Home, Diplomacy) is left out of its group while
-    # nothing in it waits; the game menu's All sheets reaches it
+    # on Beginner a quiet part (the Court, Home, Diplomacy) stays in its group, dimmed, while
+    # nothing in it waits, so the walk above reaches it there
     check(
         "every part drawn in the four groups was reached",
         len(seen) == 4 and seen == drawn,
@@ -755,23 +771,38 @@ def groups_walk(page: Page, report: dict[str, object]) -> None:
 
 
 def quiet_parts(page: Page, report: dict[str, object]) -> None:
-    """A part left out of its group on Beginner (the Court, Home, Diplomacy) opens from the game
-    menu's All sheets, which names it by its group."""
+    """A quiet part on Beginner (the Court, Home, Diplomacy) is a dimmed tab in its own group,
+    which opens it; the game menu has no All sheets."""
     opened = []
-    for name in ("People: Court", "World: Home", "World: Diplomacy"):
+    press(page, "button", "Game")
+    menu = page.locator("dialog.rl-menu[open]")
+    menu.wait_for(timeout=10_000)
+    check("the game menu has no All sheets", menu.get_by_text("All sheets").count() == 0)
+    page.keyboard.press("Escape")
+    for group, key, name in (
+        ("People", "court", "Court"),
+        ("World", "home", "Home"),
+        ("World", "diplomacy", "Diplomacy"),
+    ):
         page.wait_for_timeout(300)
-        press(page, "button", "Game")
-        menu = page.locator("dialog.rl-menu[open]")
-        menu.wait_for(timeout=10_000)
-        if menu.get_by_role("button", name=name).count() == 0:
-            page.keyboard.press("Escape")
+        if not check_open(
+            page, press(page, ".rl-roombar .rl-sheettab", group), f"the {group} group"
+        ):
             continue
-        check(f"All sheets opens {name}", press(page, "dialog.rl-menu button", name))
-        over(page).wait_for(timeout=10_000)
+        tab = over(page).locator(f".rl-parts button[data-sheet='{key}']")
+        if tab.count() == 0:
+            sheet_close(page, group)
+            continue
+        quiet = "rl-part-quiet" in (tab.get_attribute("class") or "")
+        report[f"shg_quiet_{key}"] = quiet
+        check(
+            f"{group}: the {name} tab opens {name}", press(page, ".rl-over .rl-parts button", name)
+        )
         page.wait_for_timeout(300)
-        key = over(page).get_attribute("data-sheet") or ""
-        opened.append(key)
-        shoot(page, f"41-shg-{name.split(':')[0].lower()}-{key}")
+        got = over(page).get_attribute("data-sheet") or ""
+        if got == key:
+            opened.append(key)
+        shoot(page, f"41-shg-{group.lower()}-{key}")
         sheet_close(page, name)
     report["shg_quiet_parts"] = opened
 
@@ -2187,14 +2218,16 @@ def over(page: Page) -> Locator:
 
 
 def sheet_open(page: Page, word: str) -> None:
-    """Open a sheet of the room from the Game menu's list of every sheet, which is the quiet
-    route to each on Beginner."""
+    """Open a sheet of the room, named "Group: Part", from its group's tab and then its part's
+    tab, which on Beginner is drawn dimmed while nothing in it waits."""
+    group, part = word.split(": ")
     page.wait_for_timeout(300)
-    press(page, "button", "Game")
-    menu = page.locator("dialog.rl-menu[open]")
-    menu.wait_for(timeout=10_000)
-    check(f"the Game menu lists the {word} sheet", press(page, "dialog.rl-menu button", word))
+    if page.locator(".rl-over").count():
+        sheet_close(page, "open")
+    check(f"the {group} group opens", press(page, ".rl-roombar .rl-sheettab", group))
     over(page).wait_for(timeout=10_000)
+    if (over(page).get_attribute("data-sheet") or "") != part.lower():
+        check(f"the {group} group lists {part}", press(page, ".rl-over .rl-parts button", part))
     page.wait_for_timeout(500)
 
 
@@ -2313,13 +2346,14 @@ def salt_day(page: Page, play: Second, name: str) -> None:
     before = world_day(page)
     check(f"{name}: Done for today can be reached", press(page, "button", "Done for today"))
     page.locator(".rl-status.said").filter(has_text="calendar moves").wait_for(timeout=WAKE_MS)
-    sheet = page.locator("dialog.rl-hap[open]")
+    sheet = page.locator(WAKE_SHEET)
     sheet.wait_for(timeout=10_000)
+    one_wake_sheet(page, name)
     check(f"{name}: the day moves on", world_day(page) != before, before)
     shoot(page, f"{name}-happened")
-    check(f"{name}: To the desk can be reached", press(page, "dialog.rl-hap button", "To the desk"))
+    check(f"{name}: To the desk can be reached", press(page, WAKE_BUTTONS, "To the desk"))
     page.wait_for_timeout(500)
-    check(f"{name}: What happened closes", page.locator("dialog.rl-hap[open]").count() == 0)
+    check(f"{name}: What happened closes", page.locator(WAKE_SHEET).count() == 0)
     page.wait_for_timeout(600)
     playback_closed(page)
 
@@ -2738,9 +2772,9 @@ def salt_raise(browser: object, play: Second, report: dict[str, object]) -> None
         page.wait_for_timeout(300)
         through_intro(page, report)
         # the days the walk ran come back to this seat as a sheet of what happened, then the player
-        hap = page.locator("dialog.rl-hap[open]")
+        hap = page.locator(WAKE_SHEET)
         if hap.count():
-            press(page, "dialog.rl-hap button", "To the desk")
+            press(page, WAKE_BUTTONS, "To the desk")
             page.wait_for_timeout(500)
         playback_closed(page)
         check("the area can be opened on the map", press(page, ".rl-area", f"{RAISE_AREA}:"))

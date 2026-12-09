@@ -584,9 +584,9 @@ def _opening(
     war with no armistice between them (PEA). The attacker is the nation of the first piece
     (in id order) that stepped in today with an enemy there that did not; with none, the
     first nation (in id order) at war with the area's holder, else the nation of the first
-    piece. The defender is the nation of the first enemy piece that stood there, else of the
-    first enemy piece. Each side takes the pieces of nations at war with the other side and
-    not with it."""
+    piece with an enemy there. The defender is the nation of the first enemy piece that stood
+    there, else of the first enemy piece. Each side takes the pieces of nations at war
+    with the other side and not with it."""
     from revisionist.core.realism import territory
     from revisionist.core.realism.war import hostile
 
@@ -613,7 +613,8 @@ def _opening(
         held = territory.holder(state, area)
         able = {nation[f.feature_id] for f in here if can[f.feature_id]}
         foes = sorted(n for n in able if held is not None and hostile(state, n, held))
-        lead = next((f for f in here if can[f.feature_id]), None)
+        fights = {n for n in nation.values() if any(hostile(state, n, m) for m in nation.values())}
+        lead = next((f for f in here if can[f.feature_id] and nation[f.feature_id] in fights), None)
         if foes:
             attacker = foes[0]
         elif lead is not None:

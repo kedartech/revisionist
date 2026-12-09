@@ -62,6 +62,7 @@ from revisionist.engine.web import (
     agenda_api,
     agreements_api,
     battles_api,
+    cabinet_api,
     catchup_api,
     conferences_api,
     court,
@@ -79,6 +80,7 @@ from revisionist.engine.web import (
     reports,
     results,
     reveal,
+    season_api,
     snapshot,
     stakes,
     wake_api,
@@ -100,9 +102,9 @@ from revisionist.engine.web.handlers import NOT_LINKED, WebHandlers
 log = logging.getLogger("revisionist.web")
 
 COOKIE = guard.COOKIE
-READY = ("autumn-1941", "engine-v2-slice-1941")
+READY = ("autumn-1941", "engine-v2-slice-1941", "autumn-1941-cabinet")
 """[proposed] The ready-made realism worlds a web account may start."""
-OFFERED = ("autumn-1941",)
+OFFERED = ("autumn-1941", "autumn-1941-cabinet")
 """[proposed] Those the new-game screen lists: the slice is started by name only."""
 MODEL_DOWN = "The model cannot be reached just now. Try again in a minute."
 BUSY = "The game is busy with another change. Try again in a moment."
@@ -126,6 +128,7 @@ SEALED_BY_COMMIT = frozenset(
         "move",
         "office-vote",
         "send-anyway",
+        "cabinet-act",
     }
 )
 """Actions that file or change an order, or answer another seat's request: held for the
@@ -138,8 +141,9 @@ HOST_ONLY: dict[str, dict[str, Any]] = {
     "handover": {"code": None, "from_wake": None},
 }
 """The rest of a host-only action's reply shape, when someone else asks."""
-GAME_OPEN = ("reveal", "notice-address")
-"""Game-menu actions for any signed-in account, with a seat in a game in play or not."""
+GAME_OPEN = ("reveal", "notice-address", "sequel")
+"""Game-menu actions for any signed-in account, with a seat in a game in play or not.
+``sequel`` checks the named game's own host record."""
 NEW_GAME_ACTIONS = (
     "worlds",
     "timeline",
@@ -195,6 +199,7 @@ REALISM_ACTIONS = (
     "offer",
     "office-vote",
     "send-anyway",
+    "cabinet-act",
 )
 """Every ``/api/realism/<action>``: ``App.realism`` answers any other as no such call."""
 
@@ -297,6 +302,7 @@ class App:
                 "live": [],
                 "finished": [
                     {"id": s.campaign_id, "name": sch.campaign_name(store, s.campaign_id)}
+                    | season_api.offer(store, account.account_id, s.campaign_id)
                     for s in WebSeats(store.conn).finished_for(account.account_id)
                 ],
             }
@@ -364,9 +370,10 @@ class App:
                     state, log_now, link.seat_id
                 )
                 seat_view["realism"]["setting"] = dossiers.setting(state, log_now)
+                own = state.seats[link.seat_id].embodies
                 seat_view["realism"]["dossier"] = dossiers.for_people(state, log_now).get(
-                    state.seats[link.seat_id].embodies, dossiers.empty_dossier()
-                )
+                    own, dossiers.empty_dossier()
+                ) | {"opening_paragraphs": dossiers.opening_for(state, log_now, own)}
                 now_open = state.wake.number if state.wake and not state.wake.closed else None
                 game["held"] = held_orders.listing(store, link.campaign_id, link.seat_id, now_open)
             out["game"] = game | {"view": seat_view}
@@ -442,6 +449,10 @@ class App:
                     )
                     out = stakes.aim_reply(found, setting=action == "aim-set")
                     return snapshot.checked(state, seat, out)
+                if action == "cabinet-act":
+                    return snapshot.checked(
+                        state, seat, cabinet_api.reply(store, state, seat, body)
+                    )
                 if action == "odds":  # files nothing, so never held by a commit (ODS)
                     return snapshot.checked(state, seat, odds.reply(self.odds, state, seat, body))
                 if action == "read":
@@ -821,7 +832,8 @@ class App:
         as ``/retire`` does on Discord: it never ticks again, and the log is kept, but
         every seat stays as finished, for the reveal. Leaving unlinks only the player's
         own seat; the person stays in the game, run by the code from the next wake.
-        ``reveal`` reads a game that has ended;
+        ``reveal`` reads a game that has ended; ``sequel`` opens an ended game's one
+        successor, for its host only;
         ``notice-address`` reads or sets where the account's wake notices go. A
         refusal is a reply, not an error."""
         store = self.open()
@@ -831,6 +843,10 @@ class App:
                 return refused
             if action == "reveal":  # the game is over: no seat in play to look up
                 return self._reveal(store, account, _text(body, "game", 64))
+            if action == "sequel":  # the game is over too; its host record decides
+                return season_api.create(
+                    store, account.account_id, CampaignId(_text(body, "game", 64)), self.clock()
+                )
             if action == "notice-address":  # the account's own, in a game or not
                 return notice.address_action(store.conn, account.account_id, body)
             link = self.handlers._game_of(store, account.account_id, "report")
@@ -955,7 +971,7 @@ class App:
                 if state.ruleset != "realism" or state.phase is not Phase.SESSION_ZERO:
                     raise ApiError(HTTPStatus.BAD_REQUEST, "This game is not choosing its people.")
                 world = dossiers.world_key(store.read(link.campaign_id))
-                return {
+                out = {
                     "reply": "",
                     "refused": False,
                     "opening": new_game_api.opening(state),
@@ -963,6 +979,10 @@ class App:
                     "world": world,
                     "nation_keys": realism_snapshot.nation_keys(state, world),
                 }
+                sequel = season_api.preview(store, state, link.seat_id)
+                if sequel is not None:
+                    out["sequel"] = sequel
+                return out
             # The scheduler's per-game lock: no other choice, release or Begin lands between
             # Begin's check for waiting players and its last write, and no pass runs a tick
             # on a game half begun.
@@ -992,7 +1012,14 @@ class App:
         if state.ruleset != "realism" or state.phase is not Phase.SESSION_ZERO:
             raise ApiError(HTTPStatus.BAD_REQUEST, "This game is not choosing its people.")
         if action == "pick":
-            return self._pick(store, state, seat, _text(body, "name", 120))
+            name = _text(body, "name", 120)
+            waits = season_api.held(store, state, seat, name, self.clock())
+            if waits is not None:
+                return {"reply": waits, "refused": True}
+            out = self._pick(store, state, seat, name)
+            if not out["refused"]:
+                season_api.claimed(store, load_state(store, cid))
+            return out
         if action == "unpick":
             named = _text(body, "name", 120, required=False)
             return self._unpick(store, state, account, seat, named)
@@ -1276,6 +1303,8 @@ def _held_args(
         return conferences_api.vote_args(state, seat, body)
     if action == "office-vote":
         return agenda_api.office_vote_args(state, seat, body)
+    if action == "cabinet-act":
+        return cabinet_api.act_args(state, seat, body)
     if action == "ask":
         order_id = _text(body, "order_id", 64)
         return {"order_id": order_id}, locks_api.ask_label(state, seat, order_id)

@@ -162,6 +162,9 @@ class PieceKind(Model):
     """Days from the order to raise to the new piece."""
     raised_at: BaseDomain | None = None
     """The domain of base a place needs to raise one."""
+    eligible_services: tuple[Label, ...] = ()
+    """With ``service_raising`` on, the services that may raise one, by budget service key;
+    apart from its domain (RAI)."""
 
     late_fields: ClassVar[frozenset[str]] = frozenset(
         {
@@ -177,6 +180,7 @@ class PieceKind(Model):
             "cost",
             "lead_days",
             "raised_at",
+            "eligible_services",
         }
     )
 

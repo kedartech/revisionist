@@ -32,6 +32,7 @@ from revisionist.core.ids import (
     QuantityId,
     SeatId,
 )
+from revisionist.core.realism.service_budget import Purse, Share
 
 DISPOSITION_CAP = 2
 """The most one order may move a disposition, either way (spec §8.3)."""
@@ -723,6 +724,164 @@ class RoutedOrder(Model):
         )
 
 
+class ActObject(StrEnum):
+    """The six kinds of thing a political act works on (``political_actions``)."""
+
+    QUESTION = "question"
+    POST = "post"
+    PERSON = "person"
+    HOLDING = "holding"
+    AGREEMENT = "agreement"
+    GROUP = "group"
+
+
+class ActVerb(StrEnum):
+    """Every verb of the political grammar; ``political_action.MATRIX`` says which kind
+    of thing takes which."""
+
+    RAISE = "raise"
+    SCHEDULE = "schedule"
+    HOLD_BACK = "hold_back"
+    AMEND = "amend"
+    FORCE_DECISION = "force_decision"
+    DECIDE = "decide"
+    VOTE = "vote"
+    APPOINT = "appoint"
+    DISMISS = "dismiss"
+    HAND_OVER = "hand_over"
+    TAKE_BACK = "take_back"
+    ASK = "ask"
+    OFFER = "offer"
+    PRESS = "press"
+    THREATEN = "threaten"
+    ALLOCATE = "allocate"
+    ORDER = "order"
+    PUBLISH = "publish"
+    WITHHOLD = "withhold"
+    PROPOSE = "propose"
+    SIGN = "sign"
+    BREAK = "break"
+    APPEAL = "appeal"
+    CONCEDE = "concede"
+    SUPPRESS = "suppress"
+
+
+MAX_LENT_VERBS = 8
+
+
+class Handover(Model):
+    """``hand_over`` on a post: the part of its holder's authority lent, on one thing, and
+    the last day it authorizes (DLG)."""
+
+    object: ActObject
+    object_id: str = Field(min_length=1, max_length=80)
+    verbs: frozenset[ActVerb] = Field(min_length=1, max_length=MAX_LENT_VERBS)
+    until: date
+    report: bool = False
+    """Whether the person lent it reads the thing as its acts have left it."""
+
+
+class ActParams(Model):
+    """What a political act names besides its object; each verb reads only its own."""
+
+    person: EntityId | None = None
+    """``appoint``, ``dismiss``: the person given or taken off the post."""
+    choice: bool | None = None
+    """``decide``, ``vote``: True to remove the holder the question is about."""
+    effect: Effect | None = None
+    """``order``: the typed order to the holding; ``propose``: the agreement offered."""
+    words: str = Field(default="", max_length=300)
+    """``ask``, ``offer``, ``press``, ``threaten``: what is said to the person."""
+    cost: int | None = Field(default=None, ge=0, le=100)
+    """``ask``, ``offer``, ``press``, ``threaten``: the cost the seat declares it will bear."""
+    day: date | None = None
+    """``schedule``: the day the question is to be decided."""
+    ask: Purse | None = None
+    """``allocate`` on a nation's budget by a service's office: its request (BGT)."""
+    shares: dict[Label, Share] = Field(default_factory=dict)
+    """``allocate`` on a nation's budget by its splitting office: the month's split (BGT)."""
+    kind: Label | None = None
+    """``order`` on a nation's budget: the piece kind a service raises (RAI)."""
+    place: Label | None = None
+    """``order`` on a nation's budget: the world key of the place it is raised at (RAI)."""
+    service: Label | None = None
+    """``order`` on a nation's budget: the service that raises and pays (RAI)."""
+    raising: Label | None = None
+    """``order`` on a nation's budget: the raising answered or called off (RAI)."""
+    loan: Label | None = None
+    """``order`` on a post: the loan answered, appealed, ended or taken back (LON)."""
+    task: Label | None = None
+    """``order`` on a post: the task a loan is asked for (LON); its end day is ``day``."""
+    force: Label | None = None
+    """``order`` on a post: the class of force a loan is asked for, land, sea or air (LON)."""
+    piece_id: FeatureId | None = None
+    """``order`` on a post: the piece its lender lends (LON)."""
+    fields: tuple[Label, ...] = Field(default=(), max_length=40)
+    """``publish`` on a paper: the labels of the lines it releases (PWH)."""
+    handover: Handover | None = None
+    """``hand_over`` on a post: what is lent to ``person`` (DLG)."""
+    delegation: str | None = Field(default=None, max_length=60)
+    """``take_back`` on a post: the delegation revoked (DLG)."""
+    measure: Label | None = None
+    """``order`` on a nation's budget: the program measure a cabinet aim serves (CMR)."""
+    late_fields: ClassVar[frozenset[str]] = frozenset(
+        {
+            "day",
+            "ask",
+            "shares",
+            "kind",
+            "place",
+            "service",
+            "raising",
+            "fields",
+            "handover",
+            "delegation",
+            "loan",
+            "task",
+            "force",
+            "piece_id",
+            "measure",
+        }
+    )
+
+
+class ActRequest(Model):
+    """A seat's political act as it files it: what it believes of its own holder, grant
+    and round, so a request made on an old view is refused, and a key that makes a retry
+    harmless."""
+
+    key: Label = Field(min_length=1)
+    verb: ActVerb
+    object: ActObject
+    object_id: str = Field(min_length=1, max_length=80)
+    params: ActParams = ActParams()
+    holder: EntityId
+    """The person the seat believes it plays."""
+    round: date
+    """The round the seat believes it files for."""
+    grant: Label | None = None
+    """The grant the seat acts under; None for its own authority."""
+
+
+class PoliticalAct(Model):
+    """A filed political act: sealed to its seat, resolved at its round in the order of
+    ``political_action.order_key``."""
+
+    request: ActRequest
+    actor: SeatId
+    filed: date
+
+    @property
+    def slot(self) -> str:
+        """Where the state keeps it: its seat and key. The same key from another seat is
+        another act."""
+        return act_slot(self.actor, self.request.key)
+
+
+def act_slot(actor: SeatId, key: str) -> str:
+    return f"{actor}/{key}"
+
+
 __all__ = [
     "DISPOSITION_CAP",
     "ESTIMATED_ONLY",
@@ -730,9 +889,14 @@ __all__ = [
     "FIGURE_CAP",
     "GROUP_DAY_CAP",
     "IRREVERSIBLE",
+    "MAX_LENT_VERBS",
     "MAX_PARTIES",
     "PEACE_CLAUSES",
     "REFUSAL_LOYALTY",
+    "ActObject",
+    "ActParams",
+    "ActRequest",
+    "ActVerb",
     "AgreementClause",
     "Allocate",
     "Appointment",
@@ -755,6 +919,7 @@ __all__ = [
     "FidelityInputs",
     "Forecast",
     "GroupNudge",
+    "Handover",
     "IntelOrder",
     "Investigate",
     "MakeStatement",
@@ -762,6 +927,7 @@ __all__ = [
     "MoveForce",
     "PartRef",
     "PartView",
+    "PoliticalAct",
     "Posture",
     "ProposeMeasure",
     "Risks",
@@ -773,4 +939,5 @@ __all__ = [
     "RulingEffect",
     "SetEngagement",
     "ShiftDisposition",
+    "act_slot",
 ]

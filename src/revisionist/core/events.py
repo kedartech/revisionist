@@ -22,7 +22,9 @@ VoteSealed, ConferenceTallied, LocksDeclared, LawsDeclared, OrderHeld, HeldOrder
 OrderAsked, AskAnswered, OrderDefied, IncidentOpened, IncidentAnswered, IncidentChoiceFiled,
 MatterChosen, AimPatternsDeclared, OwnAimSet, OfferMade, OfferSettled, LossesHeld, PostChanged,
 OfficeQuestionOpened, OfficeChoiceFiled, OfficeQuestionDecided, SeatsRedrawn,
-WarEnded``, and
+WarEnded, PoliticalRoundClosed, QuestionSet,
+QuestionChoiceCast, ArrangementSet, BudgetSet, PublicationSet, CensorChoiceCast,
+DelegationSet, WakeNarrativeWritten, SeasonCarried, SeasonContinued``, and
 under engine v2 ``OrderRouted, OrderExecuted,
 EffectsEstimated, EffectsApplied, InfluenceDecided, MandateIssued, MandateSettled, WakeOpened,
 WakeCommitted, WakeClosed, PlayStyleSet, SeatHandover, RequestAnswered, StepChosen``.
@@ -84,7 +86,11 @@ from revisionist.core.realism.agenda import (
 )
 from revisionist.core.realism.agreement import Agreement, AgreementOffer, ClauseStatus
 from revisionist.core.realism.answer import Answer
+from revisionist.core.realism.arrangement import Arrangement
 from revisionist.core.realism.battle import Battle, Decision, Ending
+from revisionist.core.realism.cabinet_command import Aim as CabinetAim
+from revisionist.core.realism.cabinet_command import Task as CabinetTask
+from revisionist.core.realism.cabinet_crisis import Crisis, CrisisChoice, CrisisRun
 from revisionist.core.realism.card import (
     Address,
     ChannelKind,
@@ -96,10 +102,19 @@ from revisionist.core.realism.card import (
 )
 from revisionist.core.realism.conference import Conference, Tally, Vote
 from revisionist.core.realism.defiance import Defied, Incident, Verdict
+from revisionist.core.realism.delegation import Delegation
 from revisionist.core.realism.detect import Agent, Intelligence, Report, Shift
 from revisionist.core.realism.document import DocumentTruth, DocumentView, Feed
 from revisionist.core.realism.economy import Amount, Pools
-from revisionist.core.realism.effect import EffectKind, EstimatedEffect, Fidelity, RoutedOrder
+from revisionist.core.realism.effect import (
+    EffectKind,
+    EstimatedEffect,
+    Fidelity,
+    PoliticalAct,
+    RoutedOrder,
+)
+from revisionist.core.realism.force_loan import Loan
+from revisionist.core.realism.force_loan import Terms as LoanTerms
 from revisionist.core.realism.geography import Feature
 from revisionist.core.realism.groups import Cause as GroupCause
 from revisionist.core.realism.groups import (
@@ -122,14 +137,29 @@ from revisionist.core.realism.pipeline import (
     StepAction,
     StepOutcome,
 )
+from revisionist.core.realism.program import Program
+from revisionist.core.realism.publication import CensorChoice, Publication, Review
 from revisionist.core.realism.quantity import Quantity
+from revisionist.core.realism.question import Question, QuestionChoice
+from revisionist.core.realism.remits import Remit
+from revisionist.core.realism.service_budget import Budget
+from revisionist.core.realism.service_raising import Plan as RaisingPlan
+from revisionist.core.realism.service_raising import Raising
 from revisionist.core.realism.stance import Standing
 from revisionist.core.realism.territory import StepCause, WorldMap
 from revisionist.core.realism.trade import TradeLine
 from revisionist.core.realism.war import NewsEvent, Outlet, War
 from revisionist.core.resolution import FeasibilityBand, OutcomeTier, RejectionReason, TickStage
 from revisionist.core.settings import Settings
-from revisionist.core.state import Ladder, OfficeQuestion, PostMove, Rule, Ruleset
+from revisionist.core.state import (
+    Carry,
+    Ladder,
+    NarrativeBlock,
+    OfficeQuestion,
+    PostMove,
+    Rule,
+    Ruleset,
+)
 from revisionist.core.visibility import Scope
 
 
@@ -152,8 +182,11 @@ class CampaignCreated(Model):
     """Which rules resolve this campaign. Left out of a legacy log, so it hashes as before."""
     rules: frozenset[Rule] = frozenset()
     """The territory rules the world switches on. Left out when none, as in every stored log."""
+    continuation: str | None = None
+    """With ``season_carry`` on, the world the next season is compiled from. Left out when
+    None, as in every stored log."""
 
-    late_fields: ClassVar[frozenset[str]] = frozenset({"ruleset", "rules"})
+    late_fields: ClassVar[frozenset[str]] = frozenset({"ruleset", "rules", "continuation"})
 
 
 class SettingsSet(Model):
@@ -408,6 +441,26 @@ class SeasonEnded(Model):
     revealed: int = Field(ge=0)
 
 
+class SeasonCarried(Model):
+    """With ``season_carry`` on, what the season hands its successor (SNC): logged once,
+    as the season ends, ahead of the reveal's grants, so it holds nothing the reveal
+    adds. Engine only: it holds every side's forces. Never fed."""
+
+    kind: Literal["season_carried"] = "season_carried"
+    carry: Carry
+
+
+class SeasonContinued(Model):
+    """The first event of a successor season after its world: the source season's carry,
+    its references renamed to this campaign's ids, laid over the world as compiled. Only
+    in a campaign created from an ended season with ``season_carry`` on; once. Engine
+    only: it holds every side's forces. Never fed."""
+
+    kind: Literal["season_continued"] = "season_continued"
+    carry: Carry
+    """``source`` names the season carried from."""
+
+
 # --- Goals ---------------------------------------------------------------------
 
 
@@ -598,8 +651,41 @@ class CardsDeclared(Model):
     """Each polity's newspaper, for the press to word public news in."""
     topics: tuple[Topic, ...] = ()
     """What people want and hold to, for the cards to name."""
+    remits: tuple[Remit, ...] = ()
+    """With ``office_remits`` on, each office's remit (VSC)."""
+    programs: tuple[Program, ...] = ()
+    """With ``political_programs`` on, each nation's programs and their measures (PMG)."""
+    questions: tuple[Question, ...] = ()
+    """With ``political_rounds`` on, each nation's questions (QDY)."""
+    arrangements: tuple[Arrangement, ...] = ()
+    """With ``arrangements`` on, each nation's arrangement and the changes it may take (ARG)."""
+    budgets: tuple[Budget, ...] = ()
+    """With ``service_budgets`` on, each nation's budget, before any month (BGT)."""
+    raisings: tuple[RaisingPlan, ...] = ()
+    """With ``service_raising`` on, each nation's raising plan (RAI)."""
+    loans: tuple[LoanTerms, ...] = ()
+    """With ``force_loans`` on, each nation's loan terms (LON)."""
+    reviews: tuple[Review, ...] = ()
+    """With ``publication`` on, each nation's review of publications (PWH)."""
+    crises: tuple[Crisis, ...] = ()
+    """With ``cabinet_crisis`` on, the world's one crisis and its outcome table (CRS)."""
 
-    late_fields: ClassVar[frozenset[str]] = frozenset({"templates", "outlets", "topics"})
+    late_fields: ClassVar[frozenset[str]] = frozenset(
+        {
+            "templates",
+            "outlets",
+            "topics",
+            "remits",
+            "programs",
+            "questions",
+            "arrangements",
+            "budgets",
+            "raisings",
+            "loans",
+            "reviews",
+            "crises",
+        }
+    )
 
 
 class DocumentIssued(Model):
@@ -823,6 +909,158 @@ class IncidentChoiceFiled(Model):
     incident_id: Label
     seat_id: SeatId
     verdict: Verdict
+    on: date
+
+
+class PoliticalActFiled(Model):
+    """A seat's political act, checked against its own authority and filed as a sealed
+    intent dated for its round (GRM). Sealed to that seat and never fed: the act's effect
+    is what others may come to see, at its round."""
+
+    kind: Literal["political_act_filed"] = "political_act_filed"
+    act: PoliticalAct
+
+
+class QuestionSet(Model):
+    """A question as it now stands (QDY): raised, rescheduled, held back, amended, brought
+    forward, or decided on its due round. Told to its nation's seats. Never fed."""
+
+    kind: Literal["question_set"] = "question_set"
+    question: Question
+
+
+class QuestionChoiceCast(Model):
+    """A member's choice on a question, at the round his act names (QDY). Sealed to his
+    seat; the question reads it on its due round. Never fed."""
+
+    kind: Literal["question_choice_cast"] = "question_choice_cast"
+    choice: QuestionChoice
+
+
+class PoliticalRoundClosed(Model):
+    """The political round of ``on`` is over: its acts are resolved and no act is filed
+    for it or any earlier round (QDY). One a world day with ``political_rounds`` on,
+    from the first day walked; the round cursor. Never fed: a seat learns of a round
+    from what its acts do."""
+
+    kind: Literal["political_round_closed"] = "political_round_closed"
+    on: date
+
+
+class BudgetSet(Model):
+    """A nation's budget as it now stands (BGT): a service's request filed, the requests
+    opened on the request round, or the month's split set or taken on the split round.
+    Sealed to the seat holding the splitting office. Never fed."""
+
+    kind: Literal["budget_set"] = "budget_set"
+    budget: Budget
+    on: date
+
+
+class RaisingSet(Model):
+    """A raising by a service as it now stands (RAI): filed, asked upward, answered, paid
+    for, refused, called off or done. Told to the seats of its chain. Never fed."""
+
+    kind: Literal["raising_set"] = "raising_set"
+    raising: Raising
+    on: date
+
+
+class LoanSet(Model):
+    """A force loan as it now stands (LON): asked, lent, refused, appealed, ordered, done,
+    taken back, expired or closed. Told to its offices. Never fed."""
+
+    kind: Literal["loan_set"] = "loan_set"
+    loan: Loan
+    on: date
+
+
+class PublicationSet(Model):
+    """A publication as it now stands (PWH): put out, waiting on its censors, or
+    decided. Told to the seats it names. Never fed."""
+
+    kind: Literal["publication_set"] = "publication_set"
+    publication: Publication
+    on: date
+
+
+class DelegationSet(Model):
+    """A grant as it now stands (DLG): handed over, told its revocation, or closed. Told
+    to the seats of its maker and of the person lent it. Never fed."""
+
+    kind: Literal["delegation_set"] = "delegation_set"
+    delegation: Delegation
+    on: date
+
+
+class CensorChoiceCast(Model):
+    """A censor's sealed choice on a waiting publication (PWH). Sealed to the censor's
+    seat; read on the publication's due day. Never fed."""
+
+    kind: Literal["censor_choice_cast"] = "censor_choice_cast"
+    choice: CensorChoice
+
+
+class WakeNarrativeWritten(Model):
+    """One block of a closed wake's narrative (``wake_narrative``): the public news, or
+    one seat's private account, scoped ``private_to`` that seat alone (never its nation).
+    Folded, so it takes the campaign key. Never fed."""
+
+    kind: Literal["wake_narrative_written"] = "wake_narrative_written"
+    block: NarrativeBlock
+
+
+class CabinetAimSet(Model):
+    """A cabinet aim for one force as it now stands (CMR): set by its service's secretary
+    or by the President over him. Engine only: a seat learns of it from its papers."""
+
+    kind: Literal["cabinet_aim_set"] = "cabinet_aim_set"
+    aim: CabinetAim
+    on: date
+
+
+class CabinetTaskSet(Model):
+    """An aim's task for an unplayed commander as it now stands (CMR): set sealed for
+    its due round, then ordered, refused or lapsed. Engine only. Never fed."""
+
+    kind: Literal["cabinet_task_set"] = "cabinet_task_set"
+    task: CabinetTask
+
+
+class CrisisSet(Model):
+    """The cabinet crisis as it now stands (CRS): started, a round's due day fixed, or a
+    round drawn. Engine only: a seat learns of a round from its dated paper. Never fed."""
+
+    kind: Literal["crisis_set"] = "crisis_set"
+    run: CrisisRun
+
+
+class CrisisChoiceFiled(Model):
+    """A seat's sealed choice for its role in the crisis's current round (CRS); a later
+    one replaces it. Sealed to the seat that chose. Never fed."""
+
+    kind: Literal["crisis_choice_filed"] = "crisis_choice_filed"
+    choice: CrisisChoice
+
+
+class ArrangementSet(Model):
+    """A nation's arrangement as it now stands (ARG): a change raised, its ``question``
+    opened for the consent holders of today, or a change settled at the round after its
+    question was decided, taken whole or void. Told to its nation's seats. Never fed."""
+
+    kind: Literal["arrangement_set"] = "arrangement_set"
+    arrangement: Arrangement
+    proposal: Label
+    question: Question | None = None
+
+
+class MeasureEnacted(Model):
+    """A program's measure is enacted: its outcome holds on ``on`` (PMG). Once per
+    measure. Engine only, like the program it moves."""
+
+    kind: Literal["measure_enacted"] = "measure_enacted"
+    program: Label
+    measure: Label
     on: date
 
 
@@ -1688,6 +1926,8 @@ Payload = Annotated[
     | CharacterReleased
     | SessionZeroClosed
     | SeasonEnded
+    | SeasonCarried
+    | SeasonContinued
     | GoalSet
     | GoalProgressed
     | GoalMet
@@ -1726,6 +1966,23 @@ Payload = Annotated[
     | IncidentOpened
     | IncidentAnswered
     | IncidentChoiceFiled
+    | PoliticalActFiled
+    | PoliticalRoundClosed
+    | QuestionSet
+    | QuestionChoiceCast
+    | ArrangementSet
+    | BudgetSet
+    | RaisingSet
+    | LoanSet
+    | PublicationSet
+    | CensorChoiceCast
+    | DelegationSet
+    | WakeNarrativeWritten
+    | CabinetAimSet
+    | CabinetTaskSet
+    | CrisisSet
+    | CrisisChoiceFiled
+    | MeasureEnacted
     | MatterChosen
     | OfferMade
     | OfferSettled
@@ -1821,6 +2078,8 @@ MUTATING_KINDS: frozenset[str] = frozenset(
         "character_released",
         "session_zero_closed",
         "season_ended",
+        "season_carried",
+        "season_continued",
         "goal_set",
         "goal_progressed",
         "goal_met",
@@ -1851,6 +2110,23 @@ MUTATING_KINDS: frozenset[str] = frozenset(
         "incident_opened",
         "incident_answered",
         "incident_choice_filed",
+        "political_act_filed",
+        "political_round_closed",
+        "question_set",
+        "question_choice_cast",
+        "arrangement_set",
+        "budget_set",
+        "raising_set",
+        "loan_set",
+        "publication_set",
+        "censor_choice_cast",
+        "delegation_set",
+        "wake_narrative_written",
+        "cabinet_aim_set",
+        "cabinet_task_set",
+        "crisis_set",
+        "crisis_choice_filed",
+        "measure_enacted",
         "matter_chosen",
         "offer_made",
         "offer_settled",

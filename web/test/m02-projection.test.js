@@ -1,4 +1,4 @@
-// A proper projection: a longitude-latitude map is drawn in Equal Earth, centred on its own
+// A proper projection: a longitude-latitude map is drawn in Miller, centred on its own
 // box, with a forward and an inverse; a tap is turned back by the inverse; frames are the box
 // around what is projected; nothing is cut at the map's edge longitude.
 
@@ -56,20 +56,20 @@ test('forward then inverse returns the point, to four decimals, over a grid of t
   assert.ok(n > 1000);
 });
 
-// The Accept line asks for half: that is the figure of a projection true along its parallels.
-// Equal Earth keeps area instead, so a degree's cell at 60 north is half the equator's, and its
-// width is Equal Earth's own 0.753 of the equator's.
-test('the high north is not drawn too big: a degree at 60 north covers half the equator\'s, within 5 percent', () => {
+// Miller keeps every parallel at the equator's width, and stretches a degree of latitude by
+// 1 / cos(0.8 * latitude): at 60 north a degree's cell is 1.4945 times as tall as the equator's.
+test('Miller geometry: a degree is as wide at 60 north as at the equator and 1 / cos(0.8 lat) as tall', () => {
   const proj = territoryProjection('lonlat', BOX);
   const mid = (BOX.west + BOX.east) / 2;
   const cell = (lat) => {
     const [a, b, c] = [proj.point([mid - 0.5, lat - 0.5]), proj.point([mid + 0.5, lat - 0.5]), proj.point([mid - 0.5, lat + 0.5])];
-    return { w: b[0] - a[0], area: Math.abs((b[0] - a[0]) * (c[1] - a[1])) };
+    return { w: b[0] - a[0], h: a[1] - c[1] };
   };
-  const area = cell(60).area / cell(0).area;
-  assert.ok(Math.abs(area - 0.5) <= 0.025, `a degree's cell at 60 north is ${area.toFixed(3)} of one at the equator`);
-  const width = cell(60).w / cell(0).w;
-  assert.ok(Math.abs(width - 0.7534) <= 0.0377, `a degree at 60 north is ${width.toFixed(3)} as wide as one at the equator`);
+  const wide = cell(60).w / cell(0).w;
+  assert.ok(Math.abs(wide - 1) <= 1e-9, `a degree at 60 north is ${wide.toFixed(4)} as wide as one at the equator`);
+  const tall = cell(60).h / cell(0).h;
+  const want = 1 / Math.cos(0.8 * (60 * Math.PI) / 180);
+  assert.ok(Math.abs(tall - want) <= 0.01, `a degree at 60 north is ${tall.toFixed(4)} as tall; Miller gives ${want.toFixed(4)}`);
 });
 
 test('the map is centred on the middle longitude of its own box', () => {
@@ -78,7 +78,26 @@ test('the map is centred on the middle longitude of its own box', () => {
   assert.ok(near(proj.point([mid, 0])[0], proj.width / 2, 1e-9), 'the middle meridian is the middle of the drawing');
   const [w, e] = [proj.point([BOX.west, 0])[0], proj.point([BOX.east, 0])[0]];
   assert.ok(near(w, 0, 0.01) && near(e, proj.width, 0.01), 'the edges at the equator are the drawing\'s edges');
-  assert.ok(proj.point([BOX.west, BOX.north])[0] > proj.point([BOX.west, 0])[0], 'the meridians lean in towards the pole');
+  assert.equal(proj.point([BOX.west, BOX.north])[0], proj.point([BOX.west, 0])[0], 'the meridians are straight and upright');
+});
+
+test('forward then inverse returns the point at high latitudes, to four decimals', () => {
+  const proj = territoryProjection('lonlat', BOX);
+  for (const lat of [-80, -70, 65, 75, 80, 85]) {
+    for (const lon of [BOX.west, 0, 60, BOX.east]) {
+      const [x, y] = proj.invert(proj.point([lon, lat]));
+      assert.ok(near(x, lon) && near(y, lat), `${lon}, ${lat} came back as ${x}, ${y}`);
+    }
+  }
+});
+
+test('a tap on a drawn point selects the place drawn there, not a neighbour', () => {
+  const proj = territoryProjection('lonlat', BOX);
+  for (const [lon, lat] of [[-30, 40], [150, -20], [200, 55]]) {
+    const [px, py] = proj.point([lon, lat]);
+    const [x, y] = proj.invert([px + 0.001, py - 0.001]);
+    assert.ok(Math.abs(x - lon) < 0.01 && Math.abs(y - lat) < 0.01, `${lon}, ${lat} inverts to ${x}, ${y}`);
+  }
 });
 
 test('a flat map is a plain scale, with an inverse, and is never curved', () => {
@@ -92,9 +111,9 @@ test('a flat map is a plain scale, with an inverse, and is never curved', () => 
 
 // --- Rule 5: three functions, one constant -------------------------------------------------
 
-test('the three functions the spike proved stay in the module, each with an inverse; one constant picks Equal Earth', () => {
+test('the three functions the spike proved stay in the module, each with an inverse; one constant picks Miller', () => {
   assert.deepEqual(Object.keys(PROJECTIONS).sort(), ['equal-earth', 'miller', 'natural-earth']);
-  assert.equal(MAP_PROJECTION, 'equal-earth');
+  assert.equal(MAP_PROJECTION, 'miller');
   for (const [name, f] of Object.entries(PROJECTIONS)) {
     for (const [l, p] of [[0, 0], [120, 45], [-170, -60], [33.3, 71.5], [179, 10]]) {
       const [x, y] = f.inverse(...f.forward(l, p));
@@ -103,25 +122,25 @@ test('the three functions the spike proved stay in the module, each with an inve
   }
   const proj = territoryProjection('lonlat', BOX);
   const mid = (BOX.west + BOX.east) / 2;
-  const [x0, y0] = PROJECTIONS['equal-earth'].forward(100, 40);
-  const [x1, y1] = PROJECTIONS['equal-earth'].forward(0, 0);
+  const [x0, y0] = PROJECTIONS.miller.forward(100, 40);
+  const [x1, y1] = PROJECTIONS.miller.forward(0, 0);
   const [px, py] = proj.point([mid + 100, 40]);
   const [qx, qy] = proj.point([mid, 0]);
   assert.ok(near(px - qx, x0 - x1, 1e-9) && near(qy - py, y0 - y1, 1e-9), 'the drawing uses the constant\'s function');
 });
 
-// --- Long edges are curves, not chords -----------------------------------------------------
+// --- Long edges are cut, then projected -----------------------------------------------------
 
 test('an edge longer than a degree is cut into one-degree steps before it is projected', () => {
   const proj = territoryProjection('lonlat', BOX);
   const line = trace(proj, [[60, 60], [120, 60]]);
   assert.equal(line.length, 61);
   const chordY = (line[0][1] + line.at(-1)[1]) / 2;
-  assert.ok(Math.abs(line[30][1] - chordY) < 1e-9, 'a parallel stays straight in Equal Earth');
+  assert.ok(Math.abs(line[30][1] - chordY) < 1e-9, 'a parallel stays straight in Miller');
   const meridian = trace(proj, [[200, -10], [200, 70]]);
   const [a, b, m] = [meridian[0], meridian.at(-1), meridian[40]];
   const chordX = a[0] + ((b[0] - a[0]) * (m[1] - a[1])) / (b[1] - a[1]);
-  assert.ok(Math.abs(m[0] - chordX) > 0.5, 'a far meridian is drawn as the curve it is');
+  assert.ok(Math.abs(m[0] - chordX) < 1e-9 && near(a[0], b[0], 1e-9), 'a far meridian is drawn straight and upright in Miller');
 });
 
 // --- Rule 3: frames, labels and marks at their projected places ----------------------------

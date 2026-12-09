@@ -15,6 +15,52 @@ def pg_cluster() -> Iterator[pg.Cluster]:
     yield from pg.cluster_fixture()
 
 
+def pytest_addoption(parser: pytest.Parser) -> None:
+    parser.addoption(
+        "--ci-part",
+        action="append",
+        default=[],
+        metavar="FILE:K/N",
+        help="keep only part K of N of FILE's tests (scripts/ci_shard.py prints these)",
+    )
+
+
+def _part(spec: str) -> tuple[str, int, int]:
+    path, sep, frac = spec.rpartition(":")
+    k, slash, n = frac.partition("/")
+    if not (sep and slash and k.isdigit() and n.isdigit() and 1 <= int(k) <= int(n)):
+        raise pytest.UsageError(f"--ci-part wants FILE:K/N with 1 <= K <= N, not {spec!r}")
+    return path, int(k), int(n)
+
+
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    """A CI part of a split file keeps every N-th of the file's tests, from the K-th on.
+
+    The file is collected whole in each of its shards, in the same order, so the N parts
+    together hold each of its tests exactly once.
+    """
+    parts = [_part(s) for s in config.getoption("--ci-part")]
+    if not parts:
+        return
+    keep: list[pytest.Item] = []
+    dropped: list[pytest.Item] = []
+    seen = {path: 0 for path, _, _ in parts}
+    for item in items:
+        path = item.nodeid.split("::", 1)[0]
+        if path not in seen:
+            keep.append(item)
+            continue
+        _, k, n = next(p for p in parts if p[0] == path)
+        index = seen[path]
+        seen[path] += 1
+        (keep if index % n == k - 1 else dropped).append(item)
+    if missing := [path for path, count in seen.items() if not count]:
+        raise pytest.UsageError(f"--ci-part names files with no collected tests: {missing}")
+    if dropped:
+        config.hook.pytest_deselected(items=dropped)
+        items[:] = keep
+
+
 @pytest.fixture
 def pg_db(pg_cluster: pg.Cluster) -> Iterator[pg.PgDb]:
     yield from pg.db_fixture(pg_cluster)

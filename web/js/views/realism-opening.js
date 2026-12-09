@@ -7,11 +7,17 @@ import { api } from '../api.js';
 import { h } from '../dom.js';
 import { flagBadge, loadFlagIndex } from '../flags.js';
 import { portraitNode } from './realism-dossier.js';
+import { revealLinkLabel } from './realism-reveal.js';
 
 export const EVERYONE = 'Show everyone';
 export const EVERYONE_OPEN = 'Hide everyone';
 export const STEPS_LEAD = 'Choose a nation, then a path, then the person you will play.';
 export const NOBODY_LEFT = 'Nobody in this game is left to play.';
+export const SEQUEL_TITLE = 'A new season begins';
+export const BASELINE = 'Everyone starts this season from what is written here: the public record, not what each seat knew at the end of the last one.';
+export const GAP = 'Time has passed since the last season ended. The account below covers the gap between the two.';
+export const CANNOT_FORGET = 'Nobody is asked to forget the last season: its reveal stays open to everyone who played it.';
+export const heldLine = (name) => `Last season you played ${name}.`;
 export const UNLISTED = 'A nation with nobody to play is not listed; it appears the day its data gives it one.';
 
 const STEPS = ['Nation', 'Path', 'Person'];
@@ -203,6 +209,32 @@ function everyoneToggle(flat) {
  * steps, the lead line `lead` saying so, and the flat cast `flat` hidden behind "Show everyone". A pitched game, a refusal or
  * a failure leaves `flat` as the only view and calls `onPitched`, as the cast screen was before.
  */
+/**
+ * What a second season starts from (the server's `sequel`): the baseline everyone shares, the
+ * written gap and its public text, who the caller played last season, and a way back to the
+ * ended game's reveal when the server names it. Text only; it offers no further season.
+ */
+export function sequelView(sequel) {
+  const held = typeof sequel?.held_for_you === 'string' && sequel.held_for_you ? sequel.held_for_you : null;
+  const source = sequel?.source?.id ? sequel.source : null;
+  const back = source ? h('a', {
+    href: `#reveal/${source.id}`,
+    onclick: (e) => {
+      // the shell reads its route at load: go there by the address, as a bookmark would
+      e.preventDefault();
+      globalThis.location.hash = `reveal/${source.id}`;
+      globalThis.location.reload();
+    },
+  }, revealLinkLabel(source.name ?? '')) : null;
+  return h('section', { class: 'rl-sequel', 'aria-labelledby': 'rl-sequel-title' },
+    h('h2', { id: 'rl-sequel-title' }, SEQUEL_TITLE),
+    h('p', { class: 'rl-sequel-base' }, BASELINE),
+    h('p', { class: 'rl-sequel-gap' }, GAP),
+    sequel?.text ? h('p', { class: 'rl-sequel-text' }, sequel.text) : null,
+    held ? h('p', {}, heldLine(held)) : null,
+    h('p', { class: 'muted' }, CANNOT_FORGET, back ? ' ' : null, back));
+}
+
 export async function openingInto(holder, flat, { roster, lead = null, onTake, onRead, onPitched }) {
   const flags = loadFlagIndex();
   let r = null;
@@ -211,8 +243,9 @@ export async function openingInto(holder, flat, { roster, lead = null, onTake, o
   } catch {
     r = null;
   }
+  const sequel = r && !r.refused && r.sequel ? sequelView(r.sequel) : null;
   if (!r || r.refused || !r.opening || r.ready_made !== true) {
-    holder.replaceChildren();
+    holder.replaceChildren(...(sequel ? [sequel] : []));
     flat.removeAttribute('hidden');
     onPitched?.();
     return;
@@ -221,6 +254,7 @@ export async function openingInto(holder, flat, { roster, lead = null, onTake, o
   flat.setAttribute('hidden', '');
   if (lead) lead.textContent = STEPS_LEAD;
   holder.replaceChildren(
+    ...(sequel ? [sequel] : []),
     openingView({ opening: r.opening, roster, world: r.world ?? null, nationKeys: r.nation_keys ?? {}, onTake, onRead }),
     everyoneToggle(flat));
 }

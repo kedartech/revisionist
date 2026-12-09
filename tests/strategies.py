@@ -63,26 +63,56 @@ from revisionist.core.realism import agenda as ra
 from revisionist.core.realism import agreement as ragr
 from revisionist.core.realism import answer as rans
 from revisionist.core.realism import battle as rb
+from revisionist.core.realism import cabinet_crisis as crisis
 from revisionist.core.realism import card as rc
 from revisionist.core.realism import conference as rconf
 from revisionist.core.realism import defiance as rdef
+from revisionist.core.realism import delegation as rdlg
 from revisionist.core.realism import detect as rdet
 from revisionist.core.realism import document as rd
 from revisionist.core.realism import economy as econ
 from revisionist.core.realism import effect as rx
+from revisionist.core.realism import force_loan as fl
 from revisionist.core.realism import geography as rg
 from revisionist.core.realism import groups as rgrp
 from revisionist.core.realism import holders as rh
 from revisionist.core.realism import kinds as rk
 from revisionist.core.realism import offers as roff
 from revisionist.core.realism import pipeline as rp
+from revisionist.core.realism import program as rprog
+from revisionist.core.realism import publication as rpub
+from revisionist.core.realism import remits as rrm
+from revisionist.core.realism import service_raising as sr
 from revisionist.core.realism import stance as rs
 from revisionist.core.realism import territory as tm
+from revisionist.core.realism.arrangement import (
+    Arrangement,
+    ArrangementDelta,
+    Permission,
+    Proposal,
+)
+from revisionist.core.realism.cabinet_crisis import CrisisChoice
 from revisionist.core.realism.quantity import RESOLVER_KEYS, Quantity
+from revisionist.core.realism.question import (
+    Question,
+    QuestionChoice,
+    QuestionStatus,
+    QuestionWay,
+)
+from revisionist.core.realism.service_budget import Budget, Floor, Purse, Service
 from revisionist.core.realism.trade import TradeLine
 from revisionist.core.realism.war import War, war_id_for
 from revisionist.core.settings import Settings
-from revisionist.core.state import Ladder, OfficeQuestion, PostMove, QuestionCause, Rule
+from revisionist.core.state import (
+    CarriedForce,
+    Carry,
+    Ladder,
+    NarrativeBlock,
+    OfficeQuestion,
+    PostMove,
+    QuestionCause,
+    Rule,
+)
 from revisionist.core.visibility import Scope, Visibility
 
 CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
@@ -544,6 +574,55 @@ topics = st.builds(
     words=st.lists(labels, max_size=2).map(tuple),
 )
 
+
+def _remit(
+    post: AssetId,
+    acts: tuple[rrm.Acts, ...],
+    channels: frozenset[rrm.Channel],
+    lend: list[tuple[str, EntityId, date]],
+) -> rrm.Remit:
+    grants = tuple(
+        rrm.Grant(key=k, to=to, acts=acts[:1], channels=channels, until=until)
+        for k, to, until in dict((k, (k, to, u)) for k, to, u in lend).values()
+    )
+    return rrm.Remit(post=post, acts=acts, channels=channels, grants=grants)
+
+
+remits = st.builds(
+    _remit,
+    post=asset_ids,
+    acts=st.lists(
+        st.builds(
+            rrm.Acts,
+            object=st.sampled_from(list(rx.ActObject)),
+            verbs=st.frozensets(st.sampled_from(list(rx.ActVerb)), min_size=1, max_size=2),
+        ),
+        max_size=2,
+    ).map(tuple),
+    channels=st.frozensets(st.sampled_from(rrm.Channel), max_size=3),
+    lend=st.lists(st.tuples(labels, entity_ids, in_world_dates), max_size=2),
+)
+
+programs = st.builds(
+    rprog.Program,
+    key=labels,
+    nation=entity_ids,
+    public_summary=st.text(min_size=1, max_size=60),
+    measures=st.lists(
+        st.builds(
+            rprog.Measure,
+            key=labels,
+            outcome_condition=conditions.filter(
+                lambda c: not any(isinstance(x, rprog.UNCOUNTED) for x in g.leaves(c))
+            ),
+            status=st.sampled_from(rprog.MeasureStatus),
+        ),
+        min_size=1,
+        max_size=2,
+        unique_by=lambda m: m.key,
+    ).map(tuple),
+)
+
 biases = st.builds(
     rd.Bias,
     skew_pct=st.integers(-100, 100),
@@ -884,7 +963,24 @@ def nation_groups(draw: st.DrawFn) -> rgrp.NationGroups:
             unique_by=lambda t: t.key,
         )
     )
-    return rgrp.NationGroups(nation=draw(entity_ids), groups=tuple(found), themes=tuple(themes))
+    acts = draw(
+        st.lists(
+            st.sampled_from(keys).flatmap(
+                lambda k: st.builds(
+                    rgrp.GroupAct,
+                    group=st.just(k),
+                    verb=st.sampled_from(sorted(rgrp.GROUP_VERBS)),
+                    posts=st.tuples(labels),
+                    moves=moves.map(lambda m: {**m, k: m.get(k, 1)}),
+                )
+            ),
+            max_size=2,
+            unique_by=lambda a: (a.group, a.verb),
+        )
+    )
+    return rgrp.NationGroups(
+        nation=draw(entity_ids), groups=tuple(found), themes=tuple(themes), acts=tuple(acts)
+    )
 
 
 priced_offers = st.builds(
@@ -1294,6 +1390,240 @@ resources = st.builds(
     rk.Resource, key=labels, name=labels, unit=labels, role=st.sampled_from(rk.Role)
 )
 
+
+@st.composite
+def _questions(draw: st.DrawFn) -> Question:
+    """A whole question (QDY) in any of its states."""
+    way = draw(st.sampled_from(list(QuestionWay)))
+    people = st.frozensets(entity_ids, min_size=1, max_size=4)
+    deciders = frozenset({draw(entity_ids)}) if way is QuestionWay.PERSON else draw(people)
+    due = draw(in_world_dates.filter(lambda d: d.year < 2025))
+    status = draw(st.sampled_from(list(QuestionStatus)))
+    outcome = draw(st.booleans()) if status is QuestionStatus.DECIDED else None
+    return Question(
+        key=draw(labels),
+        nation=draw(entity_ids),
+        title=draw(st.text(min_size=1, max_size=40)),
+        text=draw(st.text(min_size=1, max_size=40)),
+        managers=draw(people),
+        deciders=deciders,
+        way=way,
+        notice_days=draw(st.integers(1, 60)),
+        due=due,
+        hold_until=due + timedelta(days=draw(st.integers(0, 30))),
+        default=draw(st.booleans()),
+        status=status,
+        raised_on=None if status is QuestionStatus.PENDING else due,
+        held=draw(st.booleans()),
+        version=draw(st.integers(0, 5)),
+        outcome=outcome,
+        decided_on=due if outcome is not None else None,
+    )
+
+
+_purses = st.builds(
+    Purse,
+    output=st.floats(0, 1e6, allow_nan=False, allow_infinity=False),
+    manpower=st.floats(0, 1e6, allow_nan=False, allow_infinity=False),
+)
+
+
+@st.composite
+def _raisings(draw: st.DrawFn) -> sr.Raising:
+    """A raising by a service (RAI) at some point of its course."""
+    filed = draw(in_world_dates)
+    return sr.Raising(
+        raising_id=draw(labels),
+        nation=draw(entity_ids),
+        service=draw(labels),
+        kind=draw(labels),
+        place=draw(entity_ids),
+        raiser=draw(seat_ids),
+        raiser_post=draw(asset_ids),
+        level=draw(st.sampled_from(sr.Level)),
+        status=draw(st.sampled_from(sr.Status)),
+        filed=filed,
+        due=filed,
+        office=draw(st.none() | asset_ids),
+        purse=draw(_purses),
+        post=draw(st.none() | asset_ids),
+        person=draw(st.none() | entity_ids),
+        commander=draw(st.none() | entity_ids),
+        piece_id=draw(feature_ids),
+    )
+
+
+@st.composite
+def _loans(draw: st.DrawFn) -> fl.Loan:
+    """A force loan (LON) at some point of its course."""
+    filed = draw(in_world_dates)
+    return fl.Loan(
+        loan_id=draw(labels),
+        nation=draw(entity_ids),
+        borrower=draw(seat_ids),
+        borrower_post=draw(asset_ids),
+        lender_post=draw(asset_ids),
+        task=draw(labels),
+        force=draw(st.sampled_from(sorted(rk.FIGHTS))),
+        ends=filed,
+        status=draw(st.sampled_from(fl.Status)),
+        filed=filed,
+        due=filed,
+        piece_id=draw(st.none() | feature_ids),
+        superior=draw(st.none() | asset_ids),
+        charged=draw(st.booleans()),
+    )
+
+
+@st.composite
+def _publications(draw: st.DrawFn) -> rpub.Publication:
+    """A publication (PWH) at some point of its course."""
+    put_out = draw(in_world_dates)
+    return rpub.Publication(
+        publication_id=draw(labels),
+        nation=draw(entity_ids),
+        publisher=draw(seat_ids),
+        source=draw(document_ids),
+        page=draw(document_views()),
+        censors=draw(st.frozensets(entity_ids, max_size=3)),
+        status=draw(st.sampled_from(rpub.Status)),
+        round=put_out,
+        due=put_out,
+    )
+
+
+@st.composite
+def _delegations(draw: st.DrawFn) -> rdlg.Delegation:
+    """A grant (DLG) at some point of its course; its dates and holders tied by its own
+    rule, so built rather than filtered."""
+    starts = draw(in_world_dates)
+    ends = starts + timedelta(days=draw(st.integers(0, rdlg.MAX_DAYS)))
+    grantor, grantee = draw(st.lists(entity_ids, min_size=2, max_size=2, unique=True))
+    told = draw(st.none() | st.dates(min_value=starts, max_value=ends))
+    return rdlg.Delegation(
+        delegation_id=draw(st.text(min_size=1, max_size=60)),
+        nation=draw(entity_ids),
+        grantor_post=draw(asset_ids),
+        grantor=grantor,
+        grantee=grantee,
+        object=draw(st.sampled_from(list(rx.ActObject))),
+        object_id=draw(st.text(min_size=1, max_size=80)),
+        verbs=draw(
+            st.frozensets(st.sampled_from(list(rx.ActVerb)), min_size=1, max_size=rx.MAX_LENT_VERBS)
+        ),
+        starts=starts,
+        ends=ends,
+        report=draw(st.booleans()),
+        told=told,
+        revoked_on=None if told is None else told + timedelta(days=rdlg.NOTICE_DAYS),
+        closed=draw(st.none() | st.dates(min_value=starts)),
+    )
+
+
+@st.composite
+def _crisis_runs(draw: st.DrawFn) -> crisis.CrisisRun:
+    """A started crisis (CRS) at some step: its results counted from its round and step,
+    which the run's validator ties together."""
+    status = draw(st.sampled_from(crisis.CrisisStatus))
+    round_ = draw(st.integers(1, crisis.MAX_ROUNDS))
+    done = round_ if status is crisis.CrisisStatus.CLOSED else round_ - 1
+    results = tuple(
+        crisis.CrisisResult(round=n, outcome=draw(labels), on=draw(in_world_dates))
+        for n in range(1, done + 1)
+    )
+    return crisis.CrisisRun(
+        crisis=draw(labels),
+        round=round_,
+        status=status,
+        ready=draw(st.integers(0, 50)),
+        due=draw(in_world_dates) if status is crisis.CrisisStatus.OPEN else None,
+        results=results,
+    )
+
+
+@st.composite
+def _budgets(draw: st.DrawFn) -> Budget:
+    """A nation's budget (BGT) at some point of a month."""
+    request_day = draw(st.integers(2, 21))
+    services = []
+    for key in draw(st.lists(labels, min_size=1, max_size=3, unique=True)):
+        members = draw(st.frozensets(asset_ids, min_size=1, max_size=3))
+        services.append(
+            Service(
+                key=key,
+                office=draw(asset_ids),
+                members=members,
+                share=draw(st.sampled_from([0.0, 0.1, 0.25])),
+                floors=tuple(
+                    Floor(rank=r, floor=draw(_purses)) for r in draw(st.sets(st.integers(0, 5)))
+                ),
+                envelope=draw(_purses),
+                allotted={
+                    m: draw(_purses) for m in draw(st.sets(st.sampled_from(sorted(members))))
+                },
+                request=draw(st.none() | _purses),
+                asked=draw(st.none() | in_world_dates),
+                added=draw(_purses),
+                held=draw(st.booleans()),
+                shortfall=draw(_purses),
+            )
+        )
+    return Budget(
+        nation=draw(entity_ids),
+        splitter=draw(asset_ids),
+        request_day=request_day,
+        split_day=draw(st.integers(request_day + 7, 28)),
+        services=tuple(services),
+        split={s.key: 0.25 for s in services if draw(st.booleans())},
+        split_on=draw(st.none() | in_world_dates),
+        month=draw(st.none() | in_world_dates),
+    )
+
+
+@st.composite
+def _arrangements(draw: st.DrawFn) -> Arrangement:
+    """A whole arrangement (ARG), its changes raised and settled or not."""
+    way = draw(st.sampled_from(list(QuestionWay)))
+    offices = st.frozensets(asset_ids, max_size=3)
+    consent = (
+        frozenset({draw(asset_ids)})
+        if way is QuestionWay.PERSON
+        else draw(st.frozensets(asset_ids, min_size=1, max_size=3))
+    )
+    proposals = []
+    for key in draw(st.lists(labels, max_size=3, unique=True)):
+        give = draw(offices)
+        take = draw(offices) - give
+        if not give and not take:
+            give = frozenset({draw(asset_ids)})
+        against = draw(st.none() | st.integers(0, 3))
+        proposals.append(
+            Proposal(
+                key=key,
+                title=draw(st.text(min_size=1, max_size=40)),
+                text=draw(st.text(min_size=1, max_size=40)),
+                delta=ArrangementDelta(
+                    permission=draw(st.sampled_from(list(Permission))), give=give, take=take
+                ),
+                notice_days=draw(st.integers(1, 60)),
+                hold_days=draw(st.integers(0, 30)),
+                default=draw(st.booleans()),
+                against=against,
+                settled=against is not None and draw(st.booleans()),
+            )
+        )
+    return Arrangement(
+        nation=draw(entity_ids),
+        way=way,
+        consent=consent,
+        delegation=draw(offices),
+        censor=draw(offices),
+        portfolio=draw(offices),
+        proposals=tuple(proposals),
+        version=draw(st.integers(0, 5)),
+    )
+
+
 realism_payloads = st.one_of(
     st.builds(
         ev.CampaignCreated,
@@ -1322,6 +1652,8 @@ realism_payloads = st.one_of(
         pipelines=st.lists(pipelines, max_size=2).map(tuple),
         templates=st.lists(mandate_templates(), max_size=2).map(tuple),
         topics=st.lists(topics, max_size=2).map(tuple),
+        remits=st.lists(remits, max_size=2).map(tuple),
+        programs=st.lists(programs, max_size=2).map(tuple),
     ),
     st.builds(ev.FeatureSet, feature=features()),
     st.builds(
@@ -1466,6 +1798,112 @@ realism_payloads = st.one_of(
         seat_id=seat_ids,
         verdict=st.sampled_from(rdef.Verdict),
         on=in_world_dates,
+    ),
+    st.builds(ev.MeasureEnacted, program=labels, measure=labels, on=in_world_dates),
+    st.builds(ev.PoliticalRoundClosed, on=in_world_dates),
+    st.builds(ev.QuestionSet, question=st.deferred(lambda: _questions())),
+    st.builds(ev.BudgetSet, budget=st.deferred(lambda: _budgets()), on=in_world_dates),
+    st.builds(ev.RaisingSet, raising=st.deferred(lambda: _raisings()), on=in_world_dates),
+    st.builds(ev.LoanSet, loan=st.deferred(lambda: _loans()), on=in_world_dates),
+    st.builds(
+        ev.PublicationSet, publication=st.deferred(lambda: _publications()), on=in_world_dates
+    ),
+    st.builds(ev.DelegationSet, delegation=st.deferred(lambda: _delegations()), on=in_world_dates),
+    st.builds(
+        ev.CensorChoiceCast,
+        choice=st.builds(
+            rpub.CensorChoice,
+            publication_id=labels,
+            seat=seat_ids,
+            person=entity_ids,
+            release=st.booleans(),
+            cast=in_world_dates,
+        ),
+    ),
+    st.builds(
+        ev.WakeNarrativeWritten,
+        block=st.one_of(
+            st.builds(
+                NarrativeBlock,
+                wake=st.integers(0, 50),
+                seat_id=st.none(),
+                key=labels,
+                text=short_text,
+                sources=st.tuples(labels),
+                version=labels,
+                channels=st.just(()),
+                fallback=st.booleans(),
+            ),
+            st.builds(
+                NarrativeBlock,
+                wake=st.integers(0, 50),
+                seat_id=seat_ids,
+                key=labels,
+                text=short_text,
+                sources=st.tuples(labels),
+                version=labels,
+                channels=st.tuples(labels),
+                fallback=st.booleans(),
+            ),
+        ),
+    ),
+    st.builds(ev.CrisisSet, run=st.deferred(lambda: _crisis_runs())),
+    st.builds(
+        ev.CrisisChoiceFiled,
+        choice=st.builds(
+            CrisisChoice,
+            crisis=labels,
+            round=st.integers(1, crisis.MAX_ROUNDS),
+            role=labels,
+            seat_id=seat_ids,
+            choice=labels,
+            on=in_world_dates,
+        ),
+    ),
+    st.builds(
+        ev.ArrangementSet,
+        arrangement=st.deferred(lambda: _arrangements()),
+        proposal=labels,
+        question=st.none() | st.deferred(lambda: _questions()),
+    ),
+    st.builds(
+        ev.QuestionChoiceCast,
+        choice=st.builds(
+            QuestionChoice,
+            question=labels,
+            person=entity_ids,
+            seat=seat_ids,
+            version=st.integers(0, 5),
+            choice=st.booleans(),
+            cast=in_world_dates,
+        ),
+    ),
+    st.builds(
+        ev.PoliticalActFiled,
+        act=st.builds(
+            rx.PoliticalAct,
+            request=st.builds(
+                rx.ActRequest,
+                key=labels,
+                verb=st.sampled_from(list(rx.ActVerb)),
+                object=st.sampled_from(list(rx.ActObject)),
+                object_id=labels,
+                params=st.builds(
+                    rx.ActParams,
+                    person=st.none() | entity_ids,
+                    choice=st.none() | st.booleans(),
+                    effect=st.none() | st.deferred(lambda: effects),
+                    words=st.text(max_size=40),
+                    cost=st.none() | st.integers(min_value=0, max_value=100),
+                    day=st.none() | in_world_dates,
+                ),
+                holder=entity_ids,
+                round=in_world_dates,
+                grant=st.none() | labels,
+            ),
+            actor=seat_ids,
+            filed=in_world_dates,
+        ),
     ),
     st.builds(
         ev.OfficeQuestionDecided,
@@ -1947,6 +2385,39 @@ engine_v2_payloads = st.one_of(
     ),
 )
 
+carries = st.builds(
+    Carry,
+    source=campaign_ids,
+    tick=st.integers(0, 50),
+    day=st.none() | in_world_dates,
+    forces=st.lists(
+        st.builds(
+            CarriedForce,
+            feature_id=feature_ids,
+            side=st.none() | entity_ids,
+            piece=st.none() | labels,
+            tier=st.integers(0, 5),
+            places=st.lists(entity_ids, min_size=1, max_size=2).map(tuple),
+        ),
+        max_size=2,
+    ).map(tuple),
+    offices=st.dictionaries(asset_ids, entity_ids, max_size=2),
+    ties=st.lists(relationships, max_size=2).map(lambda rs: {r.relationship_id: r for r in rs}),
+    laws=st.lists(labels, max_size=2).map(tuple),
+    agreements=st.lists(agreements(), max_size=1).map(lambda xs: {x.agreement_id: x for x in xs}),
+    pools=st.dictionaries(
+        entity_ids,
+        st.builds(
+            econ.Pools,
+            output=st.floats(0, 1e6, allow_nan=False),
+            manpower=st.floats(0, 1e6, allow_nan=False),
+        ),
+        max_size=2,
+    ),
+    left=st.dictionaries(labels, st.integers(1, 9), max_size=2),
+)
+
+
 payloads = st.one_of(
     realism_payloads,
     engine_v2_payloads,
@@ -2027,6 +2498,8 @@ payloads = st.one_of(
         winners=st.lists(seat_ids, max_size=3).map(tuple),
         revealed=st.integers(0, 50),
     ),
+    st.builds(ev.SeasonCarried, carry=carries),
+    st.builds(ev.SeasonContinued, carry=carries),
     st.builds(ev.GoalSet, goal=goals()),
     st.builds(ev.GoalProgressed, goal_id=goal_ids, parts_met=st.integers(0, 8)),
     st.builds(ev.GoalMet, goal_id=goal_ids),

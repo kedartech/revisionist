@@ -38,12 +38,125 @@ def test_every_repo_test_file_lands_in_exactly_one_shard(total: int) -> None:
     m = shard()
     files = m.test_files(ROOT)
     shards = m.split(files, m.load_timings(m.TIMINGS), total)
-    flat = [f for s in shards for f in s]
+    flat = [u for s in shards for u in s]
     assert len(shards) == total
-    assert sorted(flat) == files
-    assert len(flat) == len(set(flat))
+    assert flat == list(dict.fromkeys(flat)), "a unit is in two shards"
+    assert sorted(flat) == sorted(m.units(files, m.SPLIT, total))
+    assert sorted(set(map(m.unit_file, flat))) == files
+    for s in shards:
+        assert len(set(map(m.unit_file, s))) == len(s), "a shard holds two parts of one file"
     assert "tests/test_ci_shard.py" in files
     assert all(s for s in shards)
+
+
+def test_the_split_files_are_repo_test_files() -> None:
+    m = shard()
+    assert set(m.SPLIT) <= set(m.test_files(ROOT))
+    assert all(n >= 2 for n in m.SPLIT.values())
+
+
+def test_a_split_file_is_cut_into_parts_on_different_shards() -> None:
+    m = shard()
+    timings = {"tests/test_big.py": 30.0, "tests/test_a.py": 9.0, "tests/test_b.py": 1.0}
+    shards = m.split(sorted(timings), timings, 3, {"tests/test_big.py": 3})
+    assert shards == [
+        ["tests/test_a.py", "tests/test_big.py:1/3"],
+        ["tests/test_b.py", "tests/test_big.py:2/3"],
+        ["tests/test_big.py:3/3"],
+    ]
+
+
+def test_a_file_is_never_cut_into_more_parts_than_shards() -> None:
+    m = shard()
+    timings = {"tests/test_big.py": 30.0, "tests/test_a.py": 1.0}
+    big = {"tests/test_big.py": 5}
+    assert m.split(sorted(timings), timings, 1, big) == [["tests/test_a.py", "tests/test_big.py"]]
+    two = m.split(sorted(timings), timings, 2, big)
+    assert sorted(u for s in two for u in s) == [
+        "tests/test_a.py",
+        "tests/test_big.py:1/2",
+        "tests/test_big.py:2/2",
+    ]
+
+
+def test_a_split_with_parts_is_stable() -> None:
+    m = shard()
+    files = [f"tests/test_{i:02}.py" for i in range(20)]
+    timings = {f: float(i % 7) for i, f in enumerate(files)}
+    parts = {"tests/test_06.py": 3, "tests/test_13.py": 2}
+    first = m.split(files, timings, 4, parts)
+    assert m.split(list(reversed(files)), dict(reversed(timings.items())), 4, parts) == first
+    assert m.split(files, timings, 4, parts) == first
+    assert all(s == sorted(s) for s in first)
+
+
+def test_a_part_is_printed_as_its_option_and_its_file_once(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tree(tmp_path / "repo", "tests/test_a.py", "tests/test_big.py")
+    timings = tmp_path / "timings.json"
+    timings.write_text(json.dumps({"tests/test_a.py": 1.0, "tests/test_big.py": 10.0}))
+    m = shard()
+    monkeypatch.setattr(m, "SPLIT", {"tests/test_big.py": 2})
+    common = ["--root", str(root), "--timings", str(timings), "--total", "2"]
+    outs = []
+    for i in range(2):
+        assert m.main([*common, "--index", str(i)]) == 0
+        outs.append(capsys.readouterr().out.split())
+    assert outs == [
+        ["--ci-part=tests/test_big.py:1/2", "tests/test_a.py", "tests/test_big.py"],
+        ["--ci-part=tests/test_big.py:2/2", "tests/test_big.py"],
+    ]
+
+
+class _Item:
+    def __init__(self, nodeid: str) -> None:
+        self.nodeid = nodeid
+
+
+class _Config:
+    def __init__(self, parts: list[str]) -> None:
+        self.parts = parts
+        self.deselected: list[_Item] = []
+        self.hook = self
+
+    def getoption(self, name: str) -> list[str]:
+        assert name == "--ci-part"
+        return self.parts
+
+    def pytest_deselected(self, items: list[_Item]) -> None:
+        self.deselected += items
+
+
+def _keep(parts: list[str], ids: list[str]) -> list[str]:
+    from tests import conftest
+
+    items = [_Item(i) for i in ids]
+    conftest.pytest_collection_modifyitems(_Config(parts), items)  # type: ignore[arg-type]
+    return [i.nodeid for i in items]
+
+
+def test_the_parts_of_a_file_hold_each_of_its_tests_once() -> None:
+    big = [f"tests/test_big.py::test_x[{i}]" for i in range(7)]
+    other = ["tests/test_a.py::test_one", "tests/test_a.py::test_two"]
+    ids = [other[0], *big, other[1]]
+    kept = [_keep([f"tests/test_big.py:{k}/3"], ids) for k in (1, 2, 3)]
+    assert all(other[0] in k and other[1] in k for k in kept)
+    flat = [i for k in kept for i in k if i not in other]
+    assert sorted(flat) == sorted(big) and len(flat) == len(big)
+    assert [len(k) - len(other) for k in kept] == [3, 2, 2]
+    assert _keep([], ids) == ids
+
+
+@pytest.mark.parametrize("spec", ["tests/test_big.py", "tests/test_big.py:0/3", "x:4/3", ":1/x"])
+def test_a_malformed_part_is_refused(spec: str) -> None:
+    with pytest.raises(pytest.UsageError):
+        _keep([spec], ["tests/test_big.py::test_x"])
+
+
+def test_a_part_of_a_file_with_no_tests_is_refused() -> None:
+    with pytest.raises(pytest.UsageError, match="no collected tests"):
+        _keep(["tests/test_gone.py:1/2"], ["tests/test_a.py::test_one"])
 
 
 def test_the_recorded_times_cover_most_of_the_repo_test_files() -> None:
@@ -133,7 +246,10 @@ def test_record_sums_each_files_setup_call_and_teardown(tmp_path: Path) -> None:
 
 WORKFLOW = ROOT / ".github" / "workflows" / "ci.yml"
 SHARD_COUNT = 8
-HEAVIEST_RECORDED_SECONDS = 650
+# Timed on rook 2026-12-05 (four shards at once), the suite records about 7850 s, so an even
+# eight-way split is about 980 s per shard. CI ran about 1.6x to 1.8x slower than rook, so
+# 1000 s is about 27 to 30 of the job's 40 minutes.
+HEAVIEST_RECORDED_SECONDS = 1000
 
 
 def workflow_shards() -> list[int]:
@@ -152,5 +268,10 @@ def test_the_heaviest_shard_stays_well_under_the_job_limit() -> None:
     m = shard()
     timings = m.load_timings(m.TIMINGS)
     shards = m.split(m.test_files(ROOT), timings, len(workflow_shards()))
-    heaviest = max(sum(timings.get(f, 0.0) for f in s) for s in shards)
+
+    def seconds(unit: str) -> float:
+        parts = int(unit.rsplit("/", 1)[1]) if unit != m.unit_file(unit) else 1
+        return float(timings.get(m.unit_file(unit), 0.0)) / parts
+
+    heaviest = max(sum(map(seconds, s)) for s in shards)
     assert heaviest <= HEAVIEST_RECORDED_SECONDS, f"heaviest shard records {heaviest:.0f}s"

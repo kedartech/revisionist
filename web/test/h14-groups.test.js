@@ -260,7 +260,7 @@ test('typing in the search keeps the forms whose names match, and a form picked 
   const item = over(root).querySelector('.rl-instrument[data-lever="patrol"]');
   item.querySelector('[aria-expanded]').click();
   assert.equal(item.querySelector('[aria-expanded]').getAttribute('aria-expanded'), 'true');
-  assert.ok(item.querySelector('select[name="intel"]'), 'its fields');
+  assert.ok(item.querySelector('[name="intel"]'), 'its fields');
   search().value = 'nothing like it';
   fire(search(), 'input');
   assert.deepEqual(shown(), []);

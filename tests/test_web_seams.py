@@ -181,8 +181,10 @@ EXPECTED: list[tuple[int, str, str, str | None, int, str]] = [
         JSON,
         "no-store",
         None,
-        98,
+        205,
         '{"worlds": [{"key": "autumn-1941", "name": "Autumn 1941", '
+        '"start": "Washington, September 1941"}, '
+        '{"key": "autumn-1941-cabinet", "name": "Autumn 1941, the cabinet", '
         '"start": "Washington, September 1941"}]}',
     ),
     (400, JSON, "no-store", None, 52, f'{{"error": "{NO_GAME}"}}'),

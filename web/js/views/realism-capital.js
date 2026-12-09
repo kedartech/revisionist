@@ -202,7 +202,7 @@ function footingMiddle(q) {
 }
 
 /** Whether the board has anything to show: with nothing, the switch is not drawn. */
-export const hasCapital = (rv) => capitalQuestions(rv).length > 0;
+export const hasCapital = (rv) => capitalQuestions(rv).length > 0 || rv?.cabinet != null;
 
 /**
  * The board the room opens on: the one chosen on this device (`stored`), else the Capital for a
@@ -725,7 +725,104 @@ function sideColumn(rv, q, state, on) {
     h('h3', { class: 'rl-cap-h' }, 'Picked'),
     pickedCard(rv, q, state, on),
     h('h3', { class: 'rl-cap-h' }, 'You hold and owe'),
-    owed(ownHome(rv), rv?.clock?.world_date ?? null));
+    owed(ownHome(rv), rv?.clock?.world_date ?? null),
+    rv?.cabinet != null ? cabinetBoard(rv.cabinet, state, on) : null);
+}
+
+// --- the cabinet --------------------------------------------------------------------------------
+
+/** The cabinet's lists in the order the server's board gives them, each with its heading. */
+export const CABINET_LISTS = Object.freeze([
+  ['questions', 'Questions'], ['programs', 'Programs'], ['groups', 'Groups'],
+  ['arrangements', 'Arrangements'], ['delegations', 'Lent and held'], ['publications', 'Publications'],
+]);
+export const CABINET_EMPTY = 'None today.';
+export const CABINET_SHUT = 'Your office does not read this.';
+export const CABINET_UNREAD = 'Not read yet.';
+export const CABINET_BAD = 'This list could not be read.';
+export const CABINET_ROUND = 'It is sealed until the next round and taken then.'; // [proposed]
+export const CABINET_SEAL = 'Seal it'; // [proposed]
+export const CABINET_NOT_NOW = 'Not now';
+export const CABINET_NEED_CHOICE = 'Choose for or against first.'; // [proposed]
+export const CABINET_NEED_WORDS = 'Write the amendment first.'; // [proposed]
+
+/** The ``object_kind`` the server's act route takes for an item of each list it acts on. */
+const CABINET_KIND = Object.freeze({ questions: 'question', groups: 'group', arrangements: 'arrangement' });
+const CHOICE_VERBS = new Set(['vote', 'decide']);
+const WORDS_MAX = 300;
+
+const spaced = (word) => String(word).replace(/_/g, ' ');
+const verbWord = (verb) => { const w = spaced(verb); return w.charAt(0).toUpperCase() + w.slice(1); };
+
+/** A request id the act route accepts; the same draft keeps it, so a repeat is the same act. */
+function requestId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** The board state for ``seat``: what it held when it is that seat's, else a clean one. */
+export const seatState = (held, seat) => (held?.seat === seat ? held : { seat });
+
+/**
+ * What the seat's office reads of the cabinet, one list under another. The same tree for every
+ * seat: only the lists the server sent decide what is drawn, and each verb it permits on an item
+ * is the one control there is for it.
+ */
+function cabinetBoard(cabinet, state, on) {
+  const c = state.cab;
+  if (c && !cabinet[c.list]?.available) state.cab = null;
+  else if (c && !(cabinet[c.list].items ?? []).some((o) => o.id === c.id && o.actions?.includes(c.verb))) state.cab = null;
+  return h('section', { class: 'rl-cab', 'aria-label': 'The cabinet' },
+    h('h3', { class: 'rl-cap-h' }, 'The cabinet'),
+    CABINET_LISTS.map(([key, word]) => cabinetList(key, word, cabinet[key], state, on)));
+}
+
+function cabinetList(key, word, list, state, on) {
+  const none = (text) => h('p', { class: 'rl-cab-none' }, text);
+  const body = list === undefined ? none(CABINET_UNREAD)
+    : typeof list?.available !== 'boolean' || !Array.isArray(list.items) ? none(CABINET_BAD)
+      : !list.available ? none(CABINET_SHUT)
+        : !list.items.length ? none(CABINET_EMPTY)
+          : h('ul', { class: 'rl-cab-items', role: 'list' }, list.items.map((o) => cabinetItem(key, o, state, on)));
+  return h('div', { class: 'rl-cab-list', 'data-list': key }, h('h4', { class: 'rl-cab-h' }, word), body);
+}
+
+function cabinetItem(list, o, state, on) {
+  const sub = [spaced(o.status), o.due ? `due ${worldDate(o.due)}` : null].filter(Boolean).join(', ');
+  const open = state.cab?.id === o.id ? state.cab : null;
+  const sealed = state.sealed?.[o.id] ?? null;
+  return h('li', { class: 'rl-cab-item' },
+    h('span', { class: 'rl-cap-pname' }, o.label),
+    h('span', { class: 'rl-cap-psub' }, sub),
+    sealed ? h('p', { class: 'rl-cab-sealed' }, sealed) : null,
+    o.actions?.length && CABINET_KIND[list] ? h('div', { class: 'rl-cab-verbs', role: 'group', 'aria-label': `What you may do on ${o.label}` },
+      o.actions.map((v) => h('button', {
+        type: 'button', class: 'rl-cab-verb', 'data-verb': v, 'data-key': `cab:${o.id}:${v}`,
+        'aria-expanded': String(open?.verb === v), onclick: () => on.cabOpen(list, o, v),
+      }, verbWord(v)))) : null,
+    open ? cabinetPanel(o, open, on) : null);
+}
+
+/** The open act: what it is, when it is taken, the choice or words its verb takes, and Seal it. */
+function cabinetPanel(o, c, on) {
+  const verb = verbWord(c.verb);
+  const choice = CHOICE_VERBS.has(c.verb) ? h('div', { class: 'rl-cab-choice', role: 'group', 'aria-label': 'Your choice' },
+    [[true, 'for', 'For'], [false, 'against', 'Against']].map(([value, key, word]) => h('button', {
+      type: 'button', class: 'rl-cab-pick', 'data-key': `cab-choice:${key}`, 'aria-pressed': String(c.choice === value),
+      onclick: () => on.cabChoice(value),
+    }, word))) : null;
+  const amend = c.verb === 'amend' ? h('label', { class: 'rl-cab-words' },
+    h('span', { class: 'rl-field-label' }, 'Your amendment'),
+    h('textarea', { rows: '3', maxlength: String(WORDS_MAX), 'data-key': 'cab-words', oninput: (e) => on.cabWords(e.target.value) }, c.words)) : null;
+  return h('div', { class: 'rl-cab-panel', role: 'group', 'aria-label': `${verb}: ${o.label}` },
+    h('p', { class: 'rl-cab-what' }, `${verb}: ${o.label}`),
+    h('p', { class: 'rl-cap-note' }, [o.due ? `Due ${worldDate(o.due)}.` : null, CABINET_ROUND].filter(Boolean).join(' ')),
+    choice, amend,
+    c.need ? h('p', { class: 'rl-cap-refused rl-cab-need', role: 'status' }, c.need) : null,
+    c.refused ? h('p', { class: 'rl-cap-refused rl-cab-refused', role: 'status' }, c.refused) : null,
+    h('div', { class: 'rl-cap-chip' },
+      h('button', { type: 'button', class: 'primary rl-cap-confirm', 'data-key': 'cab-seal', onclick: () => on.cabSeal() }, CABINET_SEAL),
+      h('button', { type: 'button', class: 'rl-cap-cancel', 'data-key': 'cab-cancel', onclick: () => on.cabCancel() }, CABINET_NOT_NOW)));
 }
 
 /** The promises the seat has made, each with where it stands; with none, the line that nothing is owed. */
@@ -825,6 +922,38 @@ export function capitalBoard(rv, state, on = {}) {
     conference: (c) => on.conference?.(c),
     speak: () => on.speak?.(),
     officeVote: (body) => on.officeVote?.(body),
+    cabOpen: (list, o, verb) => {
+      const c = state.cab;
+      if (c?.id === o.id && c.verb === verb) return set({ cab: null }, `cab:${o.id}:${verb}`);
+      const first = CHOICE_VERBS.has(verb) ? 'cab-choice:for' : verb === 'amend' ? 'cab-words' : 'cab-seal';
+      return set({ cab: { list, id: o.id, verb, choice: null, words: '', rid: requestId(), need: null, refused: null } }, first);
+    },
+    cabChoice: (value) => {
+      Object.assign(state.cab, { choice: value, need: null });
+      draw(`cab-choice:${value ? 'for' : 'against'}`);
+    },
+    cabWords: (text) => { state.cab.words = text; },
+    cabCancel: () => { const c = state.cab; set({ cab: null }, c ? `cab:${c.id}:${c.verb}` : null); },
+    cabSeal: () => {
+      const c = state.cab;
+      if (!c) return;
+      const words = c.words.trim();
+      c.need = CHOICE_VERBS.has(c.verb) && c.choice === null ? CABINET_NEED_CHOICE
+        : c.verb === 'amend' && !words ? CABINET_NEED_WORDS : null;
+      c.refused = null;
+      if (c.need) return draw('cab-seal');
+      const params = CHOICE_VERBS.has(c.verb) ? { choice: c.choice } : c.verb === 'amend' ? { words } : {};
+      draw('cab-seal');
+      on.cabinetAct?.({ object_kind: CABINET_KIND[c.list], object_id: c.id, verb: c.verb, params, request_id: c.rid }, (r) => {
+        if (state.cab !== c) return;
+        if (r?.refused) {
+          c.refused = r.reply;
+          return draw('cab-seal');
+        }
+        state.sealed = { ...state.sealed, [c.id]: `${verbWord(c.verb)}: ${r?.reply ?? ''}` };
+        set({ cab: null }, `cab:${c.id}:${c.verb}`);
+      });
+    },
   };
   function parts() {
     const home = ownHome(rv);

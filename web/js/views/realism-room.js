@@ -19,7 +19,7 @@ import { briefBlock, directiveForm, paceHeader } from './realism.js';
 import { battleAt, battleSheet, battleTitle } from './realism-battle.js';
 import { boardView, piecePanel, viewSwitch, withBoard } from './realism-board.js';
 import { courtBoard } from './realism-court.js';
-import { BOARD_KEY, boardSwitch, capitalBoard, capitalSheet, hasCapital, startBoard } from './realism-capital.js';
+import { BOARD_KEY, boardSwitch, capitalBoard, capitalSheet, hasCapital, seatState, startBoard } from './realism-capital.js';
 import { dismissible, header, liveTwin, openPanel, reportDialog, reportInbox } from './frame.js';
 import { homeSheet, speakNote, themeRead, withHome } from './realism-home.js';
 import { needsAnswer } from './realism-answer.js';
@@ -1625,7 +1625,7 @@ export function realismRoom(ctx) {
   /** The Capital opened at question `q` (a held order's, from its piece's sheet), with focus on its row. */
   function capitalAt(q) {
     if (openSheetOf(ui)) closeSheet(ui);
-    ui.cap = { q };
+    ui.cap = { ...capKept(), q };
     setBoard('capital');
     root.querySelector(`.rl-cap button[data-key="${q}"]`)?.focus();
   }
@@ -1637,7 +1637,7 @@ export function realismRoom(ctx) {
   function openCapitalLine(line) {
     if (line.nation.relation === 'own') {
       if (openSheetOf(ui)) closeSheet(ui);
-      ui.cap = {};
+      ui.cap = capKept();
       return setBoard('capital');
     }
     ui.capital = line.nation.name;
@@ -1645,6 +1645,9 @@ export function realismRoom(ctx) {
     rerender();
     root.querySelector('.rl-over-title')?.focus();
   }
+
+  /** A fresh Capital board for this seat that keeps the receipts of the acts it sealed. */
+  const capKept = () => ({ seat: seatName, sealed: seatState(ui.cap, seatName).sealed });
 
   /** The server's capital line for the nation whose sheet is open; null once it is gone. */
   const capitalOpen = () => (rv.capitals ?? []).find((c) => c.nation.name === ui.capital && c.nation.relation !== 'own') ?? null;
@@ -1667,6 +1670,11 @@ export function realismRoom(ctx) {
     offer: (body) => work('Making the offer…', async () => {
       const r = await api.realism('offer', body);
       ui.said = r.reply || null;
+    }),
+    cabinetAct: (body, settle) => work('Sealing it…', async () => {
+      const r = await api.realism('cabinet-act', body);
+      ui.said = r?.refused ? null : r?.reply || null;
+      settle(r);
     }),
   });
 
@@ -1726,7 +1734,7 @@ export function realismRoom(ctx) {
     const forms = map?.querySelector('.rl-theatre-forms') ?? null;
     forms?.remove();
     if (map && hasCapital(rv)) (map.querySelector('.rl-tm-tools-start') ?? map.querySelector('.rl-bar') ?? map).prepend(boardSwitch('map', setBoard));
-    const drawn = board === 'capital' ? capitalBoard(rv, ui.cap ??= {}, capitalHandlers()) : map;
+    const drawn = board === 'capital' ? capitalBoard(rv, ui.cap = seatState(ui.cap, seatName), capitalHandlers()) : map;
     if (name === 'piece' && !(rv.map?.marks ?? []).some((m) => m.name === ui.piece.name)) { // the force left the map
       closeSheet(ui);
       name = null;

@@ -38,12 +38,26 @@
 .rl-status .rl-dismiss { flex: none; margin: calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-2)) auto; min-height: 44px; padding: 0 var(--space-2); color: inherit; font: 600 13px/1.2 var(--font-chrome); }
 
 /* The cabinet in the Capital's right column (realism-capital.js cabinetBoard): its lists set like
-   the promises above it, words only, nothing to press. */
+   the promises above it; each verb the server permits is a button, and an open act is a panel in
+   its item. */
 .rl-cab-list { margin-bottom: var(--space-3); }
 .rl-cab-h { margin: 0 0 var(--space-1); color: var(--fg); font: 600 13px/1.3 var(--font-chrome); }
 .rl-cab-items { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .rl-cab-item { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2) var(--space-3); border-left: 3px solid var(--rule-strong); overflow-wrap: anywhere; }
-.rl-cab-verbs { color: var(--fg); font-size: 13px; }
+.rl-cab-verbs { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.rl-cab-verb { min-height: 44px; padding: 0 var(--space-3); font: 600 13px/1.2 var(--font-chrome); }
+.rl-cab-verb[aria-expanded="true"] { border-color: var(--accent); }
+.rl-cab-panel { display: grid; gap: var(--space-2); padding: var(--space-2) var(--space-3); background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); overflow-wrap: anywhere; }
+.rl-cab-what { margin: 0; color: var(--fg-strong); font: 600 13px/1.3 var(--font-chrome); }
+.rl-cab-choice { display: flex; gap: var(--space-2); }
+.rl-cab-pick { min-height: 44px; flex: 1 1 0; }
+.rl-cab-pick[aria-pressed="true"] { background: var(--accent-bg); color: var(--on-accent); }
+.rl-cab-words { display: grid; gap: var(--space-1); }
+.rl-cab-words textarea { min-width: 0; font: 14px/1.4 var(--font-chrome); }
+.rl-cab-sealed { margin: 0; color: var(--fg); font-size: 13px; }
+@media (max-width: 767px) {
+  .rl-cab-choice { flex-direction: column; }
+}
 .rl-cab-none { margin: var(--space-1) 0; color: var(--fg-muted); font-size: 13px; }
 
 /* The wake's narrative (NAC): the What happened window's frame, its text read as it types. The

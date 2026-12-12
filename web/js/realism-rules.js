@@ -4,7 +4,7 @@
 import { worldDate } from './rules.js';
 import { boxOf, frameRect, projection, territoryProjection } from './map/projection.js';
 import { ZOOMS, pinchZoom, unitsPerPx, viewWindow } from './map/view.js';
-import { inArea } from './map/hit.js';
+import { areaBox, inArea } from './map/hit.js';
 
 export { boxOf, frameRect, projection, territoryProjection, ZOOMS, pinchZoom, unitsPerPx, viewWindow, inArea };
 
@@ -392,18 +392,6 @@ export const MIN_TAP_PX = 44;
 /** An area's name, in CSS pixels. */
 export const LABEL_PX = 12;
 
-/** The box around every vertex of the rings given (vertex indices into `vertices`). */
-function ringsBox(vertices, rings) {
-  let west = Infinity; let east = -Infinity; let south = Infinity; let north = -Infinity;
-  for (const ring of rings) {
-    for (const i of ring) {
-      const [x, y] = vertices[i];
-      west = Math.min(west, x); east = Math.max(east, x); south = Math.min(south, y); north = Math.max(north, y);
-    }
-  }
-  return { west, south, east, north };
-}
-
 /** The keys of `key` and every region under it in the world's tree. */
 function regionSubtree(regions, key) {
   const out = new Set([key]);
@@ -424,9 +412,14 @@ export function regionFrames(map, shapes) {
   const frames = new Map([['', boxOf(map.box ?? shapes.box)]]);
   for (const r of map.regions ?? []) {
     const within = regionSubtree(map.regions, r.key);
-    const rings = (map.areas ?? []).filter((a) => within.has(a.region) && shapes.areas[a.key])
-      .flatMap((a) => shapes.areas[a.key].rings);
-    if (rings.length) frames.set(r.key, ringsBox(shapes.vertices, rings));
+    const boxes = (map.areas ?? []).filter((a) => within.has(a.region) && shapes.areas[a.key]?.rings.length > 0)
+      .map((a) => areaBox(shapes, a.key));
+    if (boxes.length) {
+      frames.set(r.key, {
+        west: Math.min(...boxes.map((b) => b.west)), south: Math.min(...boxes.map((b) => b.south)),
+        east: Math.max(...boxes.map((b) => b.east)), north: Math.max(...boxes.map((b) => b.north)),
+      });
+    }
   }
   return frames;
 }
@@ -460,12 +453,21 @@ export function hiddenLabels(labels, k) {
   return hidden;
 }
 
+const bordersOf = new WeakMap();
+
 /**
  * Every border of the map file, by the areas on each side: `[{ between: [a, b], edges }]`
  * with `b` null on the map's edge or where the backdrop lies; `a` sorts before `b`; each
  * edge is a pair of vertex indices. A shared edge is found once, from both of its areas.
+ * Worked out once per map file (it never changes in play) and shared, frozen, by every caller.
  */
 export function borders(shapes) {
+  if (!shapes || typeof shapes !== 'object') return findBorders(shapes);
+  if (!bordersOf.has(shapes)) bordersOf.set(shapes, Object.freeze(findBorders(shapes)));
+  return bordersOf.get(shapes);
+}
+
+function findBorders(shapes) {
   const users = new Map();
   for (const [key, area] of Object.entries(shapes.areas ?? {})) {
     for (const ring of area.rings) {

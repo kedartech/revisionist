@@ -369,6 +369,7 @@ export function theatreBoard(rv, ui, { pick, act, open, onCapital, hooks = {} } 
     ...theatre,
     ...hooks,
     theatres: true,
+    slot: 'theatre', // the one live map: a redraw that changes only marks keeps its land (territoryDrawing)
     selected: ui.piece?.kind === 'force' ? ui.piece.name : null,
     openCapital: capitalPick(rv, onCapital),
     standings: rv.home?.standings ?? null, // a held territory's sheet shows its holder's band at home

@@ -161,6 +161,46 @@ function ringsPath(vertices, rings, line) {
   return rings.map((ring) => `M${line(ring.map((i) => vertices[i])).map((xy) => xy.join(' ')).join('L')}Z`).join('');
 }
 
+// Each area's, backdrop ring's and border's path, and the land not in play, per map file and
+// projection: the map file never changes in play, so a redraw at the same frame reuses them.
+const pathsOf = new WeakMap();
+
+/** The path store for map file `shapes` drawn in projection `coords` over `box`. */
+function pathStore(shapes, coords, box) {
+  const key = `${coords} ${box.west} ${box.south} ${box.east} ${box.north}`;
+  if (!pathsOf.has(shapes)) pathsOf.set(shapes, new Map());
+  const byProj = pathsOf.get(shapes);
+  if (!byProj.has(key)) byProj.set(key, { areas: new Map(), backdrop: new Map(), borders: new Map(), coast: new WeakMap() });
+  return byProj.get(key);
+}
+
+// The land last drawn in each slot (`opts.slot`: the theatre's one live map), with what it was
+// drawn from: the next drawing in that slot moves the same nodes over when none of it changed.
+const lands = new Map();
+
+/**
+ * What the land of a drawing shows besides the map file and projection: the layer as drawn (no
+ * layer named draws the Military one), areas, regions, heat and weather.
+ */
+const landSign = (map, opts, wx) => {
+  const layer = opts.layer === 'economy' || opts.layer === 'diplomatic' ? opts.layer : 'military';
+  return JSON.stringify([
+    layer, map.areas ?? [], map.regions ?? [], layer === 'economy' ? opts.heat ?? null : null,
+    [...wx].map(([key, { weather }]) => [key, weather.key]),
+  ]);
+};
+
+/** Forget every slot's land (a new game, or a test starting clean). */
+export function forgetLands() {
+  lands.clear();
+}
+
+/** `make()` kept in `store` under `key`, made the first time it is asked for. */
+function kept(store, key, make) {
+  if (!store.has(key)) store.set(key, make());
+  return store.get(key);
+}
+
 /** A group drawn at (x, y) in the drawing's units, its contents in pixels (`fit` scales it). */
 function atPx(attrs, x, y, ...children) {
   return svg('g', { ...attrs, class: `${attrs.class} rl-tm-px`, 'data-x': r2(x), 'data-y': r2(y) }, ...children);
@@ -589,9 +629,9 @@ function holdMarks(areas, labelAt) {
 }
 
 /** The hatch over each area under weather that changes the seat's kinds there (`weatherAreas`). */
-function weatherHatch(wx, shapes, line, tag) {
+function weatherHatch(wx, areaPath, tag) {
   return [...wx].map(([key, { weather }]) => svg('path', {
-    d: ringsPath(shapes.vertices, shapes.areas[key].rings, line), class: 'rl-wx',
+    d: areaPath(key), class: 'rl-wx',
     'data-area': key, 'data-weather': weather.key, fill: `url(#${tag}-weather)`, 'aria-hidden': 'true',
   }));
 }
@@ -707,8 +747,14 @@ const daysWord = (n) => (n === 1 ? '1 day' : `${n} days`);
  * longitude-latitude map that has a backdrop; null for any other map, or before the coastline is here.
  * A ring is shifted a turn of longitude either way when that brings it into the box.
  */
-function notInPlay(shapes, coast, box, line) {
+function notInPlay(shapes, coast, box, line, paths) {
   if (shapes.coords !== 'lonlat' || !(shapes.backdrop ?? []).length || !Array.isArray(coast?.rings)) return null;
+  const d = kept(paths.coast, coast, () => coastPath(coast, box, line));
+  return d ? svg('path', { d, class: 'rl-tm-notland', 'aria-hidden': 'true' }) : null;
+}
+
+/** The coastline's rings inside `box` as one path string, '' when none falls inside. */
+function coastPath(coast, box, line) {
   const d = [];
   for (const ring of coast.rings) {
     const lons = ring.map(([lon]) => lon);
@@ -719,7 +765,7 @@ function notInPlay(shapes, coast, box, line) {
       d.push(`M${line(ring.map(([lon, lat]) => [lon + turn, lat])).map((xy) => xy.join(' ')).join('L')}Z`);
     }
   }
-  return d.length ? svg('path', { d: d.join(''), class: 'rl-tm-notland', 'aria-hidden': 'true' }) : null;
+  return d.join('');
 }
 
 /**
@@ -749,6 +795,9 @@ export function territoryDrawing(map, shapes, givenOpts = {}) {
   const win = viewWindow(rect, opts.zoom ?? 1, opts.centre ?? null);
   const at = (xy) => proj.point(xy).map(r2);
   const line = (pts) => trace(proj, pts).map(([x, y]) => [r2(x), r2(y)]);
+  const paths = pathStore(shapes, map.coords ?? shapes.coords, box);
+  const areaPath = (key) => kept(paths.areas, key, () => ringsPath(shapes.vertices, shapes.areas[key].rings, line));
+  const borderPath = (border) => kept(paths.borders, border, () => border.edges.map(([p, q]) => `M${line([shapes.vertices[p], shapes.vertices[q]]).map((xy) => xy.join(' ')).join('L')}`).join(''));
   const areas = (map.areas ?? []).filter((a) => shapes.areas?.[a.key]);
   const kinds = new Map(areas.map((a) => [a.key, a.kind]));
   const regions = new Map((map.regions ?? []).map((r) => [r.key, r.name]));
@@ -778,7 +827,6 @@ export function territoryDrawing(map, shapes, givenOpts = {}) {
   };
   clips += 1;
   const clip = `rl-tm-clip-${clips}`;
-  const tag = `rl-hp-${clips}`;
   const byKey = new Map((map.areas ?? []).map((a) => [a.key, a]));
   // on the Economy layer the fills take the holders' place: no stripes or dots under them
   const held = economy ? [] : areas.filter((a) => a.kind === 'land' && a.holder && HOLD_PATTERNS[holderRelation(a)]);
@@ -788,35 +836,53 @@ export function territoryDrawing(map, shapes, givenOpts = {}) {
   const taken = new Set(moving ? areas.filter((a) => changed(shown.holders, a.key, a.holder ? `${a.holder.name} ${a.holder.relation}` : '')).map((a) => a.key) : []);
   // the frame, not the window: land past the window shows while the view moves, none past the frame
   const frameBox = { x: r2(rect.x), y: r2(rect.y), width: r2(rect.w), height: r2(rect.h) };
+  // the land, its borders and the patterns they fill with, as the slot's last drawing left them
+  // when nothing they show has changed (a tap that picks, lifts or fans changes marks alone)
+  const sign = opts.slot && !opts.still && !taken.size ? landSign(map, opts, wx) : null;
+  const prior = sign ? lands.get(opts.slot) : null;
+  const reuse = prior && prior.paths === paths && prior.coast === (opts.coast ?? null) && prior.sign === sign ? prior : null;
+  const hooks = reuse?.hooks ?? {};
+  hooks.tap = (key) => { show(key); opts.onArea?.(key); };
+  const tag = reuse?.tag ?? `rl-hp-${clips}`;
+  const land = reuse ?? {
+    defs: [holdPatterns(new Set(held.map(holderRelation)), tag), wx.size ? weatherPattern(tag) : null],
+    nodes: [
+      proj.step
+        ? svg('path', { d: `M${line([[box.west, box.north], [box.east, box.north], [box.east, box.south], [box.west, box.south], [box.west, box.north]]).map((xy) => xy.join(' ')).join('L')}Z`, class: 'rl-map-sea' })
+        : svg('rect', { x: 0, y: 0, width: proj.width, height: proj.height, class: 'rl-map-sea' }),
+      notInPlay(shapes, opts.coast, box, line, paths),
+      (shapes.backdrop ?? []).map((ring, i) => svg('path', { d: kept(paths.backdrop, i, () => ringsPath(shapes.vertices, [ring], line)), class: 'rl-tm-backdrop' })),
+      areas.map((a) => svg('path', {
+        d: areaPath(a.key), class: `rl-area rl-area-${a.kind === 'sea' ? 'sea' : 'land'}`,
+        'data-area': a.key, 'aria-label': `${a.name}: ${areaKindWord(a)}, ${regions.get(a.region) ?? a.region}${heldBy(a)}${heatOf(a)}`,
+        ...(opts.still ? {} : activate(() => hooks.tap(a.key))),
+      })),
+      heat ? heatFills(heat, areas, areaPath) : null,
+      held.map((a) => svg('path', {
+        d: areaPath(a.key), class: `rl-hold rl-hold-${holderRelation(a)}`,
+        'data-area': a.key, fill: `url(#${tag}-${holderRelation(a)})`, 'aria-hidden': 'true',
+      })).map((path) => (taken.has(path.getAttribute('data-area')) ? (fillIn(path, moving), path) : path)),
+      weatherHatch(wx, areaPath, tag),
+      borders(shapes).filter(({ between }) => kinds.has(between[0])).map((border) => svg('path', {
+        d: borderPath(border),
+        class: `rl-border rl-border-${borderKind(border.between)}${front(border.between) ? ' rl-border-front' : ''}`,
+        'data-between': border.between.filter(Boolean).join(' '), 'data-front': front(border.between) ? 'true' : null,
+      })),
+    ],
+  };
+  if (sign) lands.set(opts.slot, { ...land, sign, paths, coast: opts.coast ?? null, hooks, tag });
+  else if (opts.slot) lands.delete(opts.slot);
+  if (reuse) {
+    for (const el of land.nodes.flat(Infinity)) el?.classList?.remove('rl-drop-over');
+  }
   root = svg('svg', {
     class: 'rl-map-svg rl-tm-svg', viewBox: viewBoxOf(win), preserveAspectRatio: 'xMidYMid meet',
     role: opts.still ? 'img' : 'group', 'aria-label': opts.label ?? 'Map of the board', 'data-frame': opts.frame ?? '',
     tabindex: opts.still ? null : 0,
   },
-  svg('defs', {}, svg('clipPath', { id: clip }, svg('rect', frameBox)), holdPatterns(new Set(held.map(holderRelation)), tag),
-    wx.size ? weatherPattern(tag) : null),
+  svg('defs', {}, svg('clipPath', { id: clip }, svg('rect', frameBox)), land.defs),
   svg('g', { class: 'rl-tm-frame', 'clip-path': `url(#${clip})` },
-  proj.step
-    ? svg('path', { d: `M${line([[box.west, box.north], [box.east, box.north], [box.east, box.south], [box.west, box.south], [box.west, box.north]]).map((xy) => xy.join(' ')).join('L')}Z`, class: 'rl-map-sea' })
-    : svg('rect', { x: 0, y: 0, width: proj.width, height: proj.height, class: 'rl-map-sea' }),
-  notInPlay(shapes, opts.coast, box, line),
-  (shapes.backdrop ?? []).map((ring) => svg('path', { d: ringsPath(shapes.vertices, [ring], line), class: 'rl-tm-backdrop' })),
-  areas.map((a) => svg('path', {
-    d: ringsPath(shapes.vertices, shapes.areas[a.key].rings, line), class: `rl-area rl-area-${a.kind === 'sea' ? 'sea' : 'land'}`,
-    'data-area': a.key, 'aria-label': `${a.name}: ${areaKindWord(a)}, ${regions.get(a.region) ?? a.region}${heldBy(a)}${heatOf(a)}`,
-    ...(opts.still ? {} : activate(() => { show(a.key); opts.onArea?.(a.key); })),
-  })),
-  heat ? heatFills(heat, areas, (key) => ringsPath(shapes.vertices, shapes.areas[key].rings, line)) : null,
-  held.map((a) => svg('path', {
-    d: ringsPath(shapes.vertices, shapes.areas[a.key].rings, line), class: `rl-hold rl-hold-${holderRelation(a)}`,
-    'data-area': a.key, fill: `url(#${tag}-${holderRelation(a)})`, 'aria-hidden': 'true',
-  })).map((path) => (taken.has(path.getAttribute('data-area')) ? (fillIn(path, moving), path) : path)),
-  weatherHatch(wx, shapes, line, tag),
-  borders(shapes).filter(({ between }) => kinds.has(between[0])).map(({ between, edges }) => svg('path', {
-    d: edges.map(([p, q]) => `M${line([shapes.vertices[p], shapes.vertices[q]]).map((xy) => xy.join(' ')).join('L')}`).join(''),
-    class: `rl-border rl-border-${borderKind(between)}${front(between) ? ' rl-border-front' : ''}`,
-    'data-between': between.filter(Boolean).join(' '), 'data-front': front(between) ? 'true' : null,
-  })),
+  land.nodes,
   // what a gesture draws over the moving land, at its pixel size: labels, marks and lit areas
   svg('g', { class: 'rl-tm-over' },
   areas.map((a) => atPx({ class: 'rl-tm-label', 'data-area': a.key, 'data-text': a.name, 'aria-hidden': 'true' },
@@ -827,7 +893,7 @@ export function territoryDrawing(map, shapes, givenOpts = {}) {
   diplomatic || economy ? null : ordersLayer(map, labelAt, new Map(areas.map((a) => [a.name, labelAt.get(a.key)])), at, opts.today, moving, sent),
   diplomatic || economy ? null : routeLayer(opts.route, labelAt),
   diplomatic || economy ? null : ringsAndThreats({
-    map, shapes, at, opts, areaPath: (key) => ringsPath(shapes.vertices, shapes.areas[key].rings, line),
+    map, shapes, at, opts, areaPath,
   }),
   diplomatic ? [capitalsLayer(map, at, opts), marksLayer({ ...map, marks: envoyMarks(map) }, labelAt, at, opts)]
     : marksLayer(map, labelAt, at, opts),
